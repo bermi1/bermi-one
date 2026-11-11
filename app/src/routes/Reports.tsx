@@ -7,13 +7,15 @@ import { useToast } from '../state/ToastContext';
 import { soldOf } from '../lib/calc';
 import { tintVars } from '../lib/types';
 import { buildReport, collectedOf, highlightsOf, presetRange, type PresetId, type ReportData } from '../lib/reporting';
+import { outstanding, type OwedPerson } from '../lib/owed';
+import { sameDebtor, type Debtor } from '../lib/debtors';
 import { buildWhatsappSummary, openComprehensiveReport, openWhatsapp } from '../lib/reportDocs';
 
 const PRESETS: PresetId[] = ['today', 'yesterday', 'last7', 'last30', 'thisMonth'];
 
 export function Reports() {
   const { L, fmt, fmt0, short, lang } = useSettings();
-  const { products, session, businesses, activeBusiness, fetchReportSource } = useData();
+  const { products, session, businesses, activeBusiness, fetchReportSource, fetchOutstanding } = useData();
   const { flash } = useToast();
 
   const [mode, setMode] = useState<'business' | 'products'>('business');
@@ -42,13 +44,15 @@ export function Reports() {
   const run = useCallback(async () => {
     if (picked.length === 0) { setReport(null); return; }
     setLoading(true);
-    const { sessions, ledger } = await fetchReportSource(picked, range.from, range.to);
-    setReport(buildReport({
+    const [{ sessions, ledger }, owed] = await Promise.all([fetchReportSource(picked, range.from, range.to), fetchOutstanding(picked)]);
+    const built = buildReport({
       businesses: businesses.filter((b) => picked.includes(b.id)),
       sessions, ledger, from: range.from, to: range.to,
-    }));
+    });
+    built.now = outstanding(owed.items, owed.payments, lang === 'sw' ? 'Bila jina' : 'Unnamed');
+    setReport(built);
     setLoading(false);
-  }, [picked, range.from, range.to, fetchReportSource, businesses]);
+  }, [picked, range.from, range.to, fetchReportSource, fetchOutstanding, businesses, lang]);
 
   useEffect(() => { void run(); }, [run]);
 
@@ -260,6 +264,7 @@ export function Reports() {
                   { k: L.amountToBank, v: fmt0(totals.banked) },
                   { k: L.sessionExpenses, v: fmt0(totals.sessionExpenses) },
                   { k: L.staffDebtOutstanding, v: fmt0(totals.staffDebts), c: totals.staffDebts > 0 ? 'var(--warn)' : undefined },
+                  ...(totals.held > 0 ? [{ k: lang === 'sw' ? 'Iko kwa watu (haijawekwa)' : 'Held / unbanked', v: fmt(totals.held), c: 'var(--warn)' }] : []),
                   { k: L.losses, v: fmt0(totals.losses), c: totals.losses > 0 ? 'var(--bad)' : undefined },
                   Math.round(totals.balance) !== 0
                     ? { k: L.balanceDifference, v: `${totals.balance > 0 ? L.shortWord : L.overWord} ${fmt(Math.abs(totals.balance))}`, c: totals.balance > 0 ? 'var(--bad)' : 'var(--warn)', big: true }
@@ -272,38 +277,15 @@ export function Reports() {
                 ))}
               </div>
 
-              <div className="card who-owes" style={{ padding: 16, marginBottom: 14 }}>
-                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10 }}>
-                  <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{lang === 'sw' ? 'Nani anadaiwa' : 'Who owes'}</div>
-                  <div style={{ fontSize: 13, fontWeight: 800, color: totals.staffDebts > 0 ? 'var(--warn)' : 'var(--ink3)' }}>{fmt0(totals.staffDebts)}</div>
-                </div>
-                {report!.debtors.length === 0 ? (
-                  <div style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 600 }}>{lang === 'sw' ? 'Hakuna deni la mfanyakazi kipindi hiki.' : 'No staff debt in this period.'}</div>
-                ) : report!.debtors.map((d, i) => (
-                  <div key={d.name + i} className="debtor" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '9px 0', borderTop: i > 0 ? '1px solid var(--line)' : 'none' }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13.5, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                        {d.name}
-                        {d.repeat && (
-                          <span style={{ fontSize: 10, fontWeight: 800, padding: '2px 6px', borderRadius: 6, background: 'var(--warnSoft)', color: 'var(--warn)' }}>
-                            {lang === 'sw' ? `mara ${d.times}` : `${d.times}×`}
-                          </span>
-                        )}
-                      </div>
-                      <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 2 }}>
-                        {lang === 'sw' ? `mara ${d.times}` : `${d.times} time${d.times === 1 ? '' : 's'}`} · {d.first === d.last ? d.last : `${d.first} → ${d.last}`}
-                        {d.businesses.length > 0 && ` · ${d.businesses.join(', ')}`}
-                      </div>
-                      {d.spellings.length > 0 && (
-                        <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600, marginTop: 2 }}>
-                          {lang === 'sw' ? 'Pia imeandikwa: ' : 'Also written: '}{d.spellings.join(', ')}
-                        </div>
-                      )}
-                    </div>
-                    <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--warn)', whiteSpace: 'nowrap' }}>{fmt(d.total)}</div>
-                  </div>
-                ))}
-              </div>
+              <GapsCard gaps={report!.gaps} fmt={fmt} lang={lang} />
+              <PeopleCard cls="who-owes" title={lang === 'sw' ? 'Nani anadaiwa' : 'Who owes'} total={totals.staffDebts} people={report!.debtors} now={report!.now?.debts}
+                empty={lang === 'sw' ? 'Hakuna deni la mfanyakazi kipindi hiki.' : 'No staff debt in this period.'}
+                nowLabel={lang === 'sw' ? 'bado anadaiwa' : 'still owes'} fmt={fmt} fmt0={fmt0} lang={lang} />
+              {(totals.held > 0 || (report!.now?.held || []).some((p) => Math.round(p.outstanding) !== 0)) && (
+                <PeopleCard cls="who-holds" title={lang === 'sw' ? 'Pesa iko kwa nani' : 'Who holds money'} total={totals.held} people={report!.holders} now={report!.now?.held}
+                  empty={lang === 'sw' ? 'Hakuna pesa iliyobaki kwa mtu kipindi hiki.' : 'No money held in this period.'}
+                  nowLabel={lang === 'sw' ? 'bado iko kwake' : 'still held'} fmt={fmt} fmt0={fmt0} lang={lang} />
+              )}
 
               {report!.lossBreakdown.length > 0 && (
                 <div className="card" style={{ padding: 16, marginBottom: 14 }}>
@@ -342,6 +324,89 @@ export function Reports() {
           )}
         </>
       )}
+    </div>
+  );
+}
+
+/** Every closing that did not balance, by date — short in red, over in amber. */
+function GapsCard({ gaps, fmt, lang }: { gaps: ReportData['gaps']; fmt: (n: number) => string; lang: string }) {
+  const sw = lang === 'sw';
+  const short = gaps.filter((g) => g.amount > 0).reduce((s, g) => s + g.amount, 0);
+  const over = gaps.filter((g) => g.amount < 0).reduce((s, g) => s - g.amount, 0);
+  return (
+    <div className="card gaps-card" style={{ padding: 16, marginBottom: 14 }}>
+      <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{sw ? 'Pungufu / ziada kwa siku' : 'Short / over by day'}</div>
+      {gaps.length === 0 ? (
+        <div style={{ fontSize: 12.5, color: 'var(--ok)', fontWeight: 700 }}>{sw ? 'Kila closing imelingana.' : 'Every closing balanced.'}</div>
+      ) : (
+        <>
+          {gaps.map((g, i) => (
+            <div key={g.date + (g.business || '') + i} className="gap-row" style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 0', borderTop: i ? '1px solid var(--line)' : 'none' }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 13, fontWeight: 800 }}>{g.date}</div>
+                {(g.business || g.by) && <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{[g.business, g.by && (sw ? `imehesabiwa na ${g.by}` : `counted by ${g.by}`)].filter(Boolean).join(' · ')}</div>}
+              </div>
+              <div style={{ fontSize: 13, fontWeight: 800, color: g.amount > 0 ? 'var(--bad)' : 'var(--warn)', whiteSpace: 'nowrap' }}>
+                {g.amount > 0 ? (sw ? 'Pungufu ' : 'Short ') : (sw ? 'Ziada ' : 'Over ')}{fmt(Math.abs(g.amount))}
+              </div>
+            </div>
+          ))}
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, paddingTop: 9, marginTop: 4, borderTop: '1px solid var(--line)', fontSize: 12.5, fontWeight: 800 }}>
+            <span style={{ color: 'var(--bad)' }}>{sw ? 'Pungufu' : 'Short'} {fmt(short)}</span>
+            <span style={{ color: 'var(--warn)' }}>{sw ? 'Ziada' : 'Over'} {fmt(over)}</span>
+            <span>{sw ? 'Jumla' : 'Net'} {short - over === 0 ? '—' : `${short > over ? (sw ? 'pungufu' : 'short') : (sw ? 'ziada' : 'over')} ${fmt(Math.abs(short - over))}`}</span>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** People with money against their name in the period (debt or held), with dates and what is still open today. */
+function PeopleCard({ cls, title, total, people, now, empty, nowLabel, fmt, fmt0, lang }: {
+  cls: string; title: string; total: number; people: Debtor[]; now?: OwedPerson[]; empty: string; nowLabel: string;
+  fmt: (n: number) => string; fmt0: (n: number) => string; lang: string;
+}) {
+  const sw = lang === 'sw';
+  const nowOf = (d: Debtor) => now?.find((p) => p.name === d.name || sameDebtor(d.name, p));
+  return (
+    <div className={`card ${cls}`} style={{ padding: 16, marginBottom: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10 }}>
+        <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{title}</div>
+        <div style={{ fontSize: 13, fontWeight: 800, color: total > 0 ? 'var(--warn)' : 'var(--ink3)' }}>{fmt0(total)}</div>
+      </div>
+      {people.length === 0 ? (
+        <div style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 600 }}>{empty}</div>
+      ) : people.map((d, i) => {
+        const n = nowOf(d);
+        return (
+          <div key={d.name + i} className="debtor" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '9px 0', borderTop: i > 0 ? '1px solid var(--line)' : 'none' }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 13.5, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                {d.name}
+                {d.repeat && (
+                  <span style={{ fontSize: 10, fontWeight: 800, padding: '2px 6px', borderRadius: 6, background: 'var(--warnSoft)', color: 'var(--warn)' }}>
+                    {sw ? `mara ${d.times}` : `${d.times}×`}
+                  </span>
+                )}
+              </div>
+              <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 2 }}>
+                {sw ? `mara ${d.times}` : `${d.times} time${d.times === 1 ? '' : 's'}`} · {d.first === d.last ? d.last : `${d.first} → ${d.last}`}
+                {d.businesses.length > 0 && ` · ${d.businesses.join(', ')}`}
+              </div>
+              {d.spellings.length > 0 && (
+                <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600, marginTop: 2 }}>{sw ? 'Pia imeandikwa: ' : 'Also written: '}{d.spellings.join(', ')}</div>
+              )}
+              {n && n.settled > 0 && (
+                <div className="person-now" style={{ fontSize: 11.5, fontWeight: 700, marginTop: 2, color: n.outstanding > 0 ? 'var(--warn)' : 'var(--ok)' }}>
+                  {n.outstanding > 0 ? `${nowLabel} ${fmt(n.outstanding)}` : (sw ? 'Imemalizika' : 'Settled')} · {sw ? 'imelipwa' : 'paid back'} {fmt(n.settled)}
+                </div>
+              )}
+            </div>
+            <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--warn)', whiteSpace: 'nowrap' }}>{fmt(d.total)}</div>
+          </div>
+        );
+      })}
     </div>
   );
 }

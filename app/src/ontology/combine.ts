@@ -69,7 +69,7 @@ export function combineSessions(sessions: StockSession[], byBiz: Record<string, 
 
 export function combineAccounts(rows: Accounts[]): Accounts | null {
   if (!rows.length) return null;
-  return rows.reduce((a, r) => ({ ...a, cash: num(a.cash) + num(r.cash), mobile: num(a.mobile) + num(r.mobile), bank: num(a.bank) + num(r.bank) }));
+  return rows.reduce((a, r) => ({ ...a, cash: num(a.cash) + num(r.cash), mobile: num(a.mobile) + num(r.mobile), bank: num(a.bank) + num(r.bank), held: num(a.held) + num(r.held) }));
 }
 
 /** Stock movements, named by business when there are several. */

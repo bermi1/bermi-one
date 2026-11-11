@@ -7,6 +7,7 @@
 
 import type { Business, LedgerEntry, StockSession } from './types';
 import { groupDebtors, type DebtItem, type Debtor } from './debtors';
+import type { OwedPerson } from './owed';
 
 export interface DayRow {
   date: string;
@@ -20,6 +21,8 @@ export interface DayRow {
   banked: number;
   sessionExpenses: number;
   staffDebts: number;
+  /** Kept by someone after the closing, to bank or hand in later. */
+  held: number;
   losses: number;
   /** Sales the closing's money does not cover: positive is short, negative is over. */
   balance: number;
@@ -32,6 +35,15 @@ export interface NamedAmount {
   amount: number;
 }
 
+/** One closing that did not balance, with its date. */
+export interface GapRow {
+  date: string;
+  business?: string;
+  by: string | null;
+  /** Positive: short. Negative: over. */
+  amount: number;
+}
+
 export interface ReportData {
   businesses: Business[];
   days: DayRow[];
@@ -40,13 +52,19 @@ export interface ReportData {
   expenseBreakdown: NamedAmount[];
   /** Staff debt per person, names matched across spellings. */
   debtors: Debtor[];
+  /** Money kept by people after closings in the period, per person. */
+  holders: Debtor[];
+  /** Every unbalanced closing in the period, oldest first. */
+  gaps: GapRow[];
+  /** All-time balances today: still owed after repayments, still held after hand-ins. Filled in by the screen. */
+  now?: { debts: OwedPerson[]; held: OwedPerson[] };
   from: string;
   to: string;
 }
 
 const ZERO: ReportTotals = {
   sales: 0, profit: 0, cash: 0, mobile: 0, bankIn: 0, banked: 0,
-  sessionExpenses: 0, staffDebts: 0, losses: 0, balance: 0,
+  sessionExpenses: 0, staffDebts: 0, held: 0, losses: 0, balance: 0,
 };
 
 export type PresetId = 'today' | 'yesterday' | 'last7' | 'last30' | 'thisMonth' | 'custom';
@@ -99,6 +117,8 @@ export function buildReport(input: {
   const lossTally = new Map<string, number>();
   const expenseTally = new Map<string, number>();
   const debts: DebtItem[] = [];
+  const holds: DebtItem[] = [];
+  const gaps: GapRow[] = [];
   const bizName = new Map(businesses.map((b) => [b.id, b.name]));
 
   const row = (date: string): DayRow => {
@@ -119,7 +139,11 @@ export function buildReport(input: {
     r.mobile += Number(s.mobile || 0);
     r.bankIn += Number(s.bank_in || 0);
     r.banked += Number(s.amount_to_bank || 0);
-    for (const item of s.closing_items || []) {
+    const items = s.closing_items || [];
+    const gap = Number(s.total_calculated_sales || 0) - (Number(s.cash || 0) + Number(s.mobile || 0) + Number(s.bank_in || 0) + Number(s.amount_to_bank || 0)
+      + items.reduce((t, i) => t + Number(i.amount || 0), 0));
+    if (Math.round(gap) !== 0) gaps.push({ date: s.session_date, business: businesses.length > 1 ? bizName.get(s.business_id) : undefined, by: s.submitted_by_name || null, amount: gap });
+    for (const item of items) {
       const amount = Number(item.amount || 0);
       if (item.kind === 'expense') {
         r.sessionExpenses += amount;
@@ -129,6 +153,9 @@ export function buildReport(input: {
         r.losses += amount;
         const key = item.note?.trim() || 'Loss';
         lossTally.set(key, (lossTally.get(key) || 0) + amount);
+      } else if (item.kind === 'held') {
+        r.held += amount;
+        holds.push({ name: item.note || '', amount, date: s.session_date, business: businesses.length > 1 ? bizName.get(s.business_id) : undefined });
       } else {
         r.staffDebts += amount;
         debts.push({ name: item.note || '', amount, date: s.session_date, business: businesses.length > 1 ? bizName.get(s.business_id) : undefined });
@@ -138,7 +165,7 @@ export function buildReport(input: {
 
   const days = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
   // Short / over, exactly as the closing itself works it out.
-  for (const d of days) d.balance = d.sales - (collectedOf(d) + d.sessionExpenses + d.losses + d.staffDebts);
+  for (const d of days) d.balance = d.sales - (collectedOf(d) + d.sessionExpenses + d.losses + d.staffDebts + d.held);
 
   const totals = days.reduce<ReportTotals>((acc, d) => {
     const next = { ...acc };
@@ -149,7 +176,7 @@ export function buildReport(input: {
   const rank = (m: Map<string, number>): NamedAmount[] =>
     Array.from(m, ([label, amount]) => ({ label, amount })).sort((a, b) => b.amount - a.amount);
 
-  return { businesses, days, totals, lossBreakdown: rank(lossTally), expenseBreakdown: rank(expenseTally), debtors: groupDebtors(debts), from, to };
+  return { businesses, days, totals, lossBreakdown: rank(lossTally), expenseBreakdown: rank(expenseTally), debtors: groupDebtors(debts), holders: groupDebtors(holds), gaps: gaps.sort((a, b) => a.date.localeCompare(b.date)), from, to };
 }
 
 export interface Highlights {

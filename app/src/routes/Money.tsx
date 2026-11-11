@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { Sheet } from '../components/Sheet';
 import { ClosingSummary } from '../components/ClosingSummary';
+import { OwedCard } from '../components/OwedCard';
 import { Icon } from '../lib/icons';
 import { useSettings } from '../lib/useSettings';
 import { useData } from '../state/DataContext';
@@ -17,7 +18,7 @@ interface Line {
 
 export function Money() {
   const { L, fmt, fmt0, short, owner, lang, country } = useSettings();
-  const { accounts, ledger, businesses, activeBusiness, addLedgerLines, deleteLedgerEntry, fetchBooks, plan } = useData();
+  const { accounts, ledger, businesses, activeBusiness, addLedgerLines, deleteLedgerEntry, fetchBooks, plan, heldBook } = useData();
   const { flash } = useToast();
 
   /**
@@ -57,10 +58,12 @@ export function Money() {
   const bookLedger = ownBook ? ledger : combined?.ledger || [];
   const balances: Record<AccountId, number> = !ownBook
     ? (combined?.accounts || []).reduce(
-        (acc, a) => ({ cash: acc.cash + a.cash, mobile: acc.mobile + a.mobile, bank: acc.bank + a.bank }),
-        { cash: 0, mobile: 0, bank: 0 },
+        (acc, a) => ({ cash: acc.cash + a.cash, mobile: acc.mobile + a.mobile, bank: acc.bank + a.bank, held: acc.held + Number(a.held || 0) }),
+        { cash: 0, mobile: 0, bank: 0, held: 0 },
       )
-    : { cash: accounts?.cash || 0, mobile: accounts?.mobile || 0, bank: accounts?.bank || 0 };
+    : { cash: accounts?.cash || 0, mobile: accounts?.mobile || 0, bank: accounts?.bank || 0, held: Number(accounts?.held || 0) };
+  // The Unbanked tile once the held-money SQL has run (or anything is already held).
+  const tiles: AccountId[] = heldBook || balances.held ? ['cash', 'mobile', 'bank', 'held'] : ['cash', 'mobile', 'bank'];
   const bizName = new Map(businesses.map((b) => [b.id, b.name]));
 
   // Any entry can be removed, and removal is final — so it asks first, once.
@@ -74,16 +77,19 @@ export function Money() {
 
   const kindLabel: Record<EntryKind, string> = {
     sale: L.sale, payment: L.payment, purchase: L.purchase, expense: L.expense, withdrawal: L.withdrawal, loss: L.rLoss, stock: L.stock, debt: L.rDebt,
+    held: L.rHeld, settle: lang === 'sw' ? 'Imerudishwa' : 'Handed in', repaid: lang === 'sw' ? 'Deni limelipwa' : 'Debt repaid',
   };
-  const accountLabel: Record<AccountId, string> = { cash: L.cash, mobile: L.mobileMoney, bank: L.bank };
+  const accountLabel: Record<AccountId, string> = { cash: L.cash, mobile: L.mobileMoney, bank: L.bank, held: lang === 'sw' ? 'Haijawekwa' : 'Unbanked' };
 
   const sumKind = (k: EntryKind) => bookLedger.filter((e) => e.kind === k).reduce((s, e) => s + Math.abs(e.amount), 0);
   const book = useMemo(() => {
-    const inflow = bookLedger.filter((e) => e.amount > 0).reduce((s, e) => s + e.amount, 0);
-    const outflow = bookLedger.filter((e) => e.amount < 0).reduce((s, e) => s - e.amount, 0);
+    // A hand-in only moves money between accounts: it is neither in nor out.
+    const moving = bookLedger.filter((e) => e.kind !== 'settle');
+    const inflow = moving.filter((e) => e.amount > 0).reduce((s, e) => s + e.amount, 0);
+    const outflow = moving.filter((e) => e.amount < 0).reduce((s, e) => s - e.amount, 0);
     return { inflow, outflow, net: inflow - outflow };
   }, [bookLedger]);
-  const held = balances.cash + balances.mobile + balances.bank;
+  const held = balances.cash + balances.mobile + balances.bank + balances.held;
 
   function openKindPicker() {
     setKind('expense');
@@ -144,10 +150,10 @@ export function Money() {
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8, marginBottom: 16 }}>
-        {(['cash', 'mobile', 'bank'] as AccountId[]).map((id, i) => {
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${tiles.length === 4 ? 2 : 3},1fr)`, gap: 8, marginBottom: 16 }}>
+        {tiles.map((id, i) => {
           const tv = tintVars(i);
-          const accIcon: Record<AccountId, string> = { cash: 'cash', mobile: 'phone', bank: 'bank' };
+          const accIcon: Record<AccountId, string> = { cash: 'cash', mobile: 'phone', bank: 'bank', held: 'lock' };
           return (
             <div key={id} className="card" style={{ padding: '12px 10px', minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
@@ -172,6 +178,7 @@ export function Money() {
       </div>
 
       {owner && activeBusiness?.type !== 'barber' && <ClosingSummary businessIds={picked} />}
+      {owner && activeBusiness?.type !== 'barber' && <OwedCard businessIds={picked} canSettle={ownBook} />}
 
       {owner && (
         <div className="card" style={{ padding: 16, marginBottom: 18 }}>
@@ -181,8 +188,8 @@ export function Money() {
           </div>
           <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, lineHeight: 1.45, marginTop: -4, marginBottom: 8 }}>
             {lang === 'sw'
-              ? 'Pesa iliyopo: kile ambacho closing zilizo verified ziliweka kwenye cash, mobile na bank, ukiondoa kilicholipwa.'
-              : 'Money held: what verified closings put into cash, mobile and bank, less what was paid out.'}
+              ? `Pesa iliyopo: kile ambacho closing zilizo verified ziliweka kwenye cash, mobile na bank, ukiondoa kilicholipwa.${balances.held ? ` Pamoja na ${fmt(balances.held)} iliyo kwa watu (haijawekwa).` : ''}`
+              : `Money held: what verified closings put into cash, mobile and bank, less what was paid out.${balances.held ? ` Includes ${fmt(balances.held)} still with people (unbanked).` : ''}`}
           </div>
           {[
             { label: L.moneyIn, value: fmt0(book.inflow), color: book.inflow ? 'var(--ok)' : undefined },

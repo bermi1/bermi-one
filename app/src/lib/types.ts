@@ -8,8 +8,9 @@ export type Lang = 'en' | 'sw';
  * terminal and immutable.
  */
 export type SessionStatus = 'open' | 'submitted' | 'verified' | 'rejected';
-export type EntryKind = 'sale' | 'purchase' | 'expense' | 'payment' | 'withdrawal' | 'loss' | 'stock' | 'debt';
-export type AccountId = 'cash' | 'mobile' | 'bank';
+export type EntryKind = 'sale' | 'purchase' | 'expense' | 'payment' | 'withdrawal' | 'loss' | 'stock' | 'debt' | 'held' | 'settle' | 'repaid';
+/** `held`: money someone kept after a closing (to bank or hand in later) — the business's, not yet in an account. */
+export type AccountId = 'cash' | 'mobile' | 'bank' | 'held';
 
 export interface Profile {
   id: string;
@@ -107,6 +108,8 @@ export interface Accounts {
   cash: number;
   mobile: number;
   bank: number;
+  /** Money someone holds after a closing; absent until the held-money SQL is run. */
+  held?: number;
 }
 
 /** Alerts and automation for the whole account — every business it owns follows these. */
@@ -129,10 +132,13 @@ export interface LedgerEntry {
   who_name: string | null;
   /** Set when the line was copied in from a verified closing. */
   session_id?: string | null;
+  /** Who the line is about: the person holding the money, or the one who repaid a debt. */
+  party?: string | null;
   created_at: string;
 }
 
-export type ClosingItemKind = 'expense' | 'loss' | 'debt';
+/** `held`: money a named person kept after the closing, to bank or hand in later. */
+export type ClosingItemKind = 'expense' | 'loss' | 'debt' | 'held';
 
 export interface ClosingItem {
   id: string;
@@ -190,11 +196,11 @@ export interface StockSession {
 }
 
 export const KIND_SIGN: Record<EntryKind, number> = {
-  sale: 1, payment: 1, purchase: -1, expense: -1, withdrawal: -1, loss: 0, stock: 0, debt: 0,
+  sale: 1, payment: 1, purchase: -1, expense: -1, withdrawal: -1, loss: 0, stock: 0, debt: 0, held: 0, settle: 0, repaid: 1,
 };
 
 export const KIND_ICON: Record<EntryKind, string> = {
-  sale: 'cash', payment: 'phone', purchase: 'truck', expense: 'receipt', withdrawal: 'out', loss: 'alert', stock: 'box', debt: 'user',
+  sale: 'cash', payment: 'phone', purchase: 'truck', expense: 'receipt', withdrawal: 'out', loss: 'alert', stock: 'box', debt: 'user', held: 'lock', settle: 'right', repaid: 'cash',
 };
 
 /**

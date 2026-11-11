@@ -19,7 +19,8 @@ import type { Accounts, LedgerEntry, Product, StockSession } from '../lib/types'
 import type { Lang } from '../lib/i18n';
 import type { SaleRow } from './analytics';
 import type { DayPart } from './combine';
-import { groupDebtors, sameDebtor } from '../lib/debtors';
+import { sameDebtor } from '../lib/debtors';
+import { outstanding, type OwedItem, type OwedPayment, type OwedPerson } from '../lib/owed';
 import { analyse, fullAnalysis, type AiAnswer, type AiBlock, type AnalystCtx } from './analyst';
 
 // ------------------------------------------------------------------ language
@@ -42,6 +43,7 @@ const PHRASES: [RegExp, string][] = [
   [/\bthis month\b|\bmwezi huu\b/g, ' THISMONTH '],
   [/\bday before yesterday\b/g, ' JUZI '],
   [/\bamount to bank\b|\bkupeleka bank\b/g, ' MONEY '],
+  [/\bnot (yet )?banked\b|\bhaijawekwa( bank)?\b|\biko kwa (nani|mtu|watu)\b|\bwho (has|holds|is holding) (the )?(money|cash)\b/g, ' HELD '],
 ];
 
 const WORDS: Record<string, string> = {};
@@ -64,6 +66,7 @@ add('TREND', 'trend trending growth growing doing mwenendo inaendaje ukuaji');
 add('FORECAST', 'forecast predict prediction expect tabiri makadirio');
 add('WHY', 'why kwanini sababu reason');
 add('WHO', 'who nani');
+add('HELD', 'held unbanked holding holds');
 add('PRICE', 'price prices bei');
 add('TRANSFER', 'transfer transfers transferred hamisha uhamisho imehamishwa');
 add('SUMMARY', 'summary report ripoti muhtasari habari');
@@ -234,7 +237,7 @@ function buildDocs(data: BrainData, days: Day[]): Doc[] {
 
 export type Intent =
   | 'order' | 'why_gap' | 'debt' | 'expense' | 'loss' | 'money' | 'compare' | 'best' | 'profit_rank' | 'worst' | 'low'
-  | 'product' | 'trend' | 'forecast' | 'day' | 'moves' | 'full' | 'busiest' | 'category' | 'advice' | 'search';
+  | 'product' | 'trend' | 'forecast' | 'day' | 'moves' | 'full' | 'busiest' | 'category' | 'advice' | 'held' | 'search';
 
 export const INTENT_LABELS: Record<Exclude<Intent, 'search'>, { en: string; sw: string }> = {
   day: { en: 'A day’s closing', sw: 'Closing ya siku' },
@@ -249,6 +252,7 @@ export const INTENT_LABELS: Record<Exclude<Intent, 'search'>, { en: string; sw: 
   trend: { en: 'Trend', sw: 'Mwenendo' },
   forecast: { en: 'Forecast', sw: 'Makadirio' },
   debt: { en: 'Who owes', sw: 'Nani anadaiwa' },
+  held: { en: 'Who holds money', sw: 'Pesa iko kwa nani' },
   expense: { en: 'Expenses', sw: 'Matumizi' },
   loss: { en: 'Losses', sw: 'Hasara' },
   money: { en: 'Money held', sw: 'Pesa zilizopo' },
@@ -367,6 +371,7 @@ export function parse(question: string, data: BrainData, memory: BrainMemory): P
   else if (has('FULL')) intent = 'full';
   else if (has('ORDER')) intent = 'order';
   else if (has('SHORT') || has('OVER') || (has('WHY') && (has('MONEY') || date))) intent = 'why_gap';
+  else if (has('HELD')) intent = 'held';
   else if (has('DEBT') || (has('WHO') && has('MONEY'))) intent = 'debt';
   else if (has('TRANSFER')) intent = 'moves';
   else if (has('EXPENSE')) intent = 'expense';
@@ -536,20 +541,32 @@ function respond(p: Parsed, _question: string, data: BrainData, lang: Lang): AiA
       const a = p.range!, b = p.rangeB!;
       return compare(days.filter((d) => d.date >= a.from && d.date <= a.to), days.filter((d) => d.date >= b.from && d.date <= b.to), sw ? a.label.sw : a.label.en, sw ? b.label.sw : b.label.en, data, sw);
     }
-    case 'debt': {
-      // Names matched across spellings (Neema, Nema, NEEMA…), the same grouping as the report.
-      const all = groupDebtors(days.flatMap((d) => d.items.filter((x) => x.kind === 'debt').map((i) => ({ name: i.note, amount: i.amount, date: d.date }))), T('Unnamed', 'Bila jina'));
+    case 'debt':
+    case 'held': {
+      // Names matched across spellings (Neema, Nema, NEEMA…); repayments and hand-ins taken off.
+      const kind = p.intent === 'held' ? 'held' : 'debt';
+      const items: OwedItem[] = days.flatMap((d) => d.items.filter((x) => x.kind === kind).map((i) => ({ kind, name: i.note, amount: i.amount, date: d.date })));
+      const payments: OwedPayment[] = data.ledger.filter((l) => (kind === 'debt' ? l.kind === 'repaid' : l.kind === 'settle' && l.account === 'held'))
+        .map((l) => ({ kind: kind === 'debt' ? 'repaid' as const : 'settle' as const, party: l.party || '', amount: Math.abs(Number(l.amount)), date: l.created_at.slice(0, 10) }));
+      const res = outstanding(items, payments, T('Unnamed', 'Bila jina'));
+      const all = (kind === 'debt' ? res.debts : res.held).filter((d) => Math.round(d.outstanding) !== 0 || d.settled === 0);
       const asked = p.person ? [p.person] : p.words.filter((w) => w.length >= 3 && !WORDS[w] && !STOP.has(w) && !/\d/.test(w));
       const named = all.filter((d) => asked.some((w) => sameDebtor(w, d)));
       const rows = named.length ? named : all;
-      if (!rows.length) return { blocks: [txt(T('No staff debt recorded in the verified closings.', 'Hakuna deni la mfanyakazi kwenye closing zilizo verified.'))] };
-      const total = rows.reduce((s, d) => s + d.total, 0);
-      const head = named.length === 1
-        ? T(`${named[0].name} owes ${fmt(total)} — ${named[0].times} time${named[0].times === 1 ? '' : 's'}, ${named[0].first} to ${named[0].last}.`, `${named[0].name} anadaiwa ${fmt(total)} — mara ${named[0].times}, ${named[0].first} hadi ${named[0].last}.`)
-        : T(`Staff debt recorded: ${fmt(total)}.`, `Deni la wafanyakazi lililoandikwa: ${fmt(total)}.`);
+      if (!rows.length) return { blocks: [txt(kind === 'debt'
+        ? T('No staff debt outstanding in the verified closings.', 'Hakuna deni la mfanyakazi lililobaki kwenye closing zilizo verified.')
+        : T('Nobody is holding business money right now.', 'Hakuna mtu aliye na pesa ya biashara sasa hivi.'))] };
+      const total = rows.reduce((s, d) => s + d.outstanding, 0);
+      const one = named.length === 1 ? named[0] : null;
+      const paid = (d: OwedPerson) => (d.settled > 0 ? (kind === 'debt' ? T(` · repaid ${fmt(d.settled)}`, ` · amelipa ${fmt(d.settled)}`) : T(` · handed in ${fmt(d.settled)}`, ` · amerudisha ${fmt(d.settled)}`)) : '');
+      const head = kind === 'debt'
+        ? (one ? T(`${one.name} owes ${fmt(one.outstanding)} — ${one.times} time${one.times === 1 ? '' : 's'}, ${one.first} to ${one.last}${paid(one)}.`, `${one.name} anadaiwa ${fmt(one.outstanding)} — mara ${one.times}, ${one.first} hadi ${one.last}${paid(one)}.`)
+          : T(`Staff debt still owed: ${fmt(total)}.`, `Deni la wafanyakazi lililobaki: ${fmt(total)}.`))
+        : (one ? T(`${one.name} still holds ${fmt(one.outstanding)} — since ${one.first}${paid(one)}.`, `${one.name} bado ana ${fmt(one.outstanding)} — tangu ${one.first}${paid(one)}.`)
+          : T(`Money still held by people (not yet banked): ${fmt(total)}.`, `Pesa bado iko kwa watu (haijawekwa): ${fmt(total)}.`));
       return { blocks: [txt(head),
-        { kind: 'bars', rows: rows.slice(0, 12).map((d) => ({ label: d.name, value: d.total, display: fmt(d.total),
-          note: T(`${d.times} time${d.times === 1 ? '' : 's'}, last ${d.last}`, `mara ${d.times}, mwisho ${d.last}`) + (d.spellings.length ? T(` · also written ${d.spellings.join(', ')}`, ` · pia ${d.spellings.join(', ')}`) : ''),
+        { kind: 'bars', rows: rows.slice(0, 12).map((d) => ({ label: d.name, value: Math.max(0, d.outstanding), display: fmt(d.outstanding),
+          note: T(`${d.times} time${d.times === 1 ? '' : 's'}, last ${d.last}`, `mara ${d.times}, mwisho ${d.last}`) + paid(d) + (d.spellings.length ? T(` · also written ${d.spellings.join(', ')}`, ` · pia ${d.spellings.join(', ')}`) : ''),
           tone: 'warn' as const })) }] };
     }
     case 'expense':
@@ -567,8 +584,10 @@ function respond(p: Parsed, _question: string, data: BrainData, lang: Lang): AiA
       if (!a) return null;
       return { blocks: [{ kind: 'kpis', items: [
         { label: 'Cash', value: fmt(a.cash) }, { label: 'Mobile', value: fmt(a.mobile) }, { label: 'Bank', value: fmt(a.bank) },
-        { label: T('Total', 'Jumla'), value: fmt(a.cash + a.mobile + a.bank) },
-      ] }, txt(T('Money held, from the verified closings less what was paid out.', 'Pesa zilizopo, kutoka closing zilizo verified ukiondoa zilizolipwa.'))] };
+        ...(Number(a.held || 0) ? [{ label: T('Unbanked (held)', 'Haijawekwa (kwa watu)'), value: fmt(Number(a.held)), tone: 'warn' as const }] : []),
+        { label: T('Total', 'Jumla'), value: fmt(a.cash + a.mobile + a.bank + Number(a.held || 0)) },
+      ] }, txt(T('Money held, from the verified closings less what was paid out.', 'Pesa zilizopo, kutoka closing zilizo verified ukiondoa zilizolipwa.')
+        + (Number(a.held || 0) ? T(' Ask "who holds money" to see who has the unbanked part.', ' Uliza "pesa iko kwa nani" kuona aliye na sehemu ambayo haijawekwa.') : ''))] };
     }
     case 'moves': {
       const moves = data.ledger.filter((e) => e.kind === 'stock' && (!p.product || e.label.toLowerCase().includes(p.product.name.toLowerCase()))).slice(0, 10);

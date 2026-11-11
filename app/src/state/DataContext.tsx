@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 import { businessDayIso, nextClosingDay, roundQty, snapshotLine, soldOf, todayIso } from '../lib/calc';
 import { logAction, fetchRecentActions, purgeActions, type ActionLogEntry } from '../ontology/actions';
+import type { OwedItem, OwedPayment } from '../lib/owed';
 import { fetchMySubscription, trialDaysLeft, type Subscription } from '../lib/platform';
 import { planByCode, type Plan } from '../lib/plans';
 import {
@@ -29,8 +30,16 @@ interface NewEntryLine {
   kind: EntryKind;
   label: string;
   amount: number;
-  account: 'cash' | 'mobile' | 'bank';
+  account: AccountId;
+  /** Who the line is about (holder of the money, person repaying a debt). */
+  party?: string | null;
 }
+
+/** The held-money SQL adds accounts.held and ledger_entries.party; until then neither is sent. */
+const hasHeldBook = (a: Accounts | null | undefined) => !!a && a.held !== undefined && a.held !== null;
+/** The balances to write back, without columns the database does not have yet. */
+const balanceRow = (a: { cash: number; mobile: number; bank: number; held?: number }, withHeld: boolean) =>
+  withHeld ? { cash: a.cash, mobile: a.mobile, bank: a.bank, held: Number(a.held || 0) } : { cash: a.cash, mobile: a.mobile, bank: a.bank };
 
 export interface BusinessSummary {
   business: Business;
@@ -147,6 +156,14 @@ interface DataCtx {
   deleteSession: (id: string) => Promise<string | null>;
   /** Permanently removes one money entry and undoes what it did to the balances. */
   deleteLedgerEntry: (id: string) => Promise<void>;
+  /** True once the held-money SQL has run: the Unbanked account and per-person settlements exist. */
+  heldBook: boolean;
+  /** Every verified closing's held and debt items, and the hand-ins / repayments made against them. */
+  fetchOutstanding: (businessIds: string[]) => Promise<{ items: OwedItem[]; payments: OwedPayment[] }>;
+  /** Someone hands in (or banks) money they held: held account down, the chosen account up. */
+  handInHeld: (party: string, amount: number, to: 'cash' | 'mobile' | 'bank') => Promise<string | null>;
+  /** A staff member pays back a debt into cash, mobile or bank. */
+  repayDebt: (party: string, amount: number, to: 'cash' | 'mobile' | 'bank') => Promise<string | null>;
   fetchReportSource: (businessIds: string[], from: string, to: string) => Promise<{ sessions: StockSession[]; ledger: LedgerEntry[] }>;
 
   addLedgerLines: (lines: NewEntryLine[], sessionId?: string, at?: string) => Promise<void>;
@@ -867,16 +884,17 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (!activeBusiness || lines.length === 0) return;
       // session_id ties a line back to the closing that produced it, so deleting
       // that closing can take its money with it instead of leaving orphans.
-      const rows = lines.map((l) => ({ business_id: activeBusiness.id, kind: l.kind, label: l.label, amount: l.amount, account: l.account, who_name: actorRef.current, session_id: sessionId ?? null, ...(at ? { created_at: at } : {}) }));
+      const v2 = hasHeldBook(accounts);
+      const rows = lines.map((l) => ({ business_id: activeBusiness.id, kind: l.kind, label: l.label, amount: l.amount, account: l.account, who_name: actorRef.current, session_id: sessionId ?? null, ...(v2 && l.party ? { party: l.party } : {}), ...(at ? { created_at: at } : {}) }));
       const { data } = await supabase.from('ledger_entries').insert(rows).select();
       if (data) setLedger((l) => [...(data as LedgerEntry[]), ...l].sort((a, b) => b.created_at.localeCompare(a.created_at)));
 
-      const delta = { cash: 0, mobile: 0, bank: 0 };
+      const delta = { cash: 0, mobile: 0, bank: 0, held: 0 };
       for (const l of lines) delta[l.account] += l.amount;
       if (accounts) {
-        const next = { ...accounts, cash: accounts.cash + delta.cash, mobile: accounts.mobile + delta.mobile, bank: accounts.bank + delta.bank };
+        const next = { ...accounts, cash: accounts.cash + delta.cash, mobile: accounts.mobile + delta.mobile, bank: accounts.bank + delta.bank, ...(v2 ? { held: Number(accounts.held || 0) + delta.held } : {}) };
         setAccounts(next);
-        await supabase.from('accounts').update({ cash: next.cash, mobile: next.mobile, bank: next.bank }).eq('business_id', activeBusiness.id);
+        await supabase.from('accounts').update(balanceRow(next, v2)).eq('business_id', activeBusiness.id);
       }
 
       const total = lines.reduce((s, l) => s + Math.abs(l.amount), 0);
@@ -917,9 +935,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
     if (!rows.length) return [];
     const { data: acc } = await supabase.from('accounts').select('*').eq('business_id', bizId).maybeSingle();
     if (acc) {
-      const next = { cash: Number(acc.cash), mobile: Number(acc.mobile), bank: Number(acc.bank) };
+      const v2 = hasHeldBook(acc as Accounts);
+      const next = { cash: Number(acc.cash), mobile: Number(acc.mobile), bank: Number(acc.bank), held: Number(acc.held || 0) };
       for (const r of rows) next[r.account] -= Number(r.amount);
-      await supabase.from('accounts').update(next).eq('business_id', bizId);
+      await supabase.from('accounts').update(balanceRow(next, v2)).eq('business_id', bizId);
     }
     await supabase.from('ledger_entries').delete().eq('session_id', sessionId);
     return rows.map((r) => r.id);
@@ -1031,7 +1050,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     */
     const day = closingDayLabel(session.session_date);
     const at = `${session.session_date}T12:00:00+03:00`;
-    const closingItemLabel: Record<ClosingItemKind, string> = { expense: 'Expense', loss: 'Loss / breakage', debt: 'Staff debt' };
+    const closingItemLabel: Record<ClosingItemKind, string> = { expense: 'Expense', loss: 'Loss / breakage', debt: 'Staff debt', held: 'Held money' };
     const lines: NewEntryLine[] = [];
     if (session.cash > 0) lines.push({ kind: 'sale', label: `Closing ${day} — cash`, amount: session.cash, account: 'cash' });
     if (session.mobile > 0) lines.push({ kind: 'sale', label: `Closing ${day} — mobile`, amount: session.mobile, account: 'mobile' });
@@ -1039,7 +1058,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
     if (Number(session.amount_to_bank || 0) > 0) lines.push({ kind: 'sale', label: `Closing ${day} — amount to bank`, amount: Number(session.amount_to_bank), account: 'bank' });
     for (const item of session.closing_items || []) {
       if (item.amount <= 0) continue;
-      lines.push({ kind: item.kind, label: `${item.note || closingItemLabel[item.kind]} (closing ${day})`, amount: -item.amount, account: 'cash' });
+      const who = (item.note || '').trim() || null;
+      if (item.kind === 'held') {
+        // Kept by someone to bank or hand in later: still the business's money, in the Unbanked account.
+        lines.push({ kind: 'held', label: `Held by ${who || 'someone'} (closing ${day})`, amount: item.amount, account: hasHeldBook(accounts) ? 'held' : 'cash', party: who });
+        continue;
+      }
+      lines.push({ kind: item.kind, label: `${item.note || closingItemLabel[item.kind]} (closing ${day})`, amount: -item.amount, account: 'cash', party: item.kind === 'debt' ? who : null });
     }
     if (lines.length) await addLedgerLines(lines, session.id, at);
 
@@ -1354,9 +1379,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (!entry) return;
 
       if (accounts) {
-        const next = { ...accounts, [entry.account]: accounts[entry.account] - Number(entry.amount) };
+        const v2 = hasHeldBook(accounts);
+        const next = { ...accounts, [entry.account]: Number(accounts[entry.account] || 0) - Number(entry.amount) };
         setAccounts(next);
-        await supabase.from('accounts').update({ cash: next.cash, mobile: next.mobile, bank: next.bank }).eq('business_id', activeBusiness.id);
+        await supabase.from('accounts').update(balanceRow(next, v2)).eq('business_id', activeBusiness.id);
       }
 
       await supabase.from('ledger_entries').delete().eq('id', id);
@@ -1367,6 +1393,53 @@ export function DataProvider({ children }: { children: ReactNode }) {
     },
     [activeBusiness, ledger, accounts],
   );
+
+  const heldBook = hasHeldBook(accounts);
+
+  const fetchOutstanding = useCallback<DataCtx['fetchOutstanding']>(async (businessIds) => {
+    if (!businessIds.length) return { items: [], payments: [] };
+    const names = new Map(businesses.map((b) => [b.id, b.name]));
+    const several = businessIds.length > 1;
+    const { data: sess } = await supabase.from('stock_sessions').select('session_date, closing_items, business_id, status')
+      .in('business_id', businessIds).eq('status', 'verified');
+    const items: OwedItem[] = [];
+    for (const s of (sess || []) as Pick<StockSession, 'session_date' | 'closing_items' | 'business_id'>[]) {
+      for (const i of s.closing_items || []) {
+        if ((i.kind === 'debt' || i.kind === 'held') && Number(i.amount) > 0) {
+          items.push({ kind: i.kind, name: i.note || '', amount: Number(i.amount), date: s.session_date, business: several ? names.get(s.business_id) : undefined });
+        }
+      }
+    }
+    const payments: OwedPayment[] = [];
+    if (heldBook) {
+      const { data: led } = await supabase.from('ledger_entries').select('kind, amount, account, party, created_at, business_id')
+        .in('business_id', businessIds).in('kind', ['repaid', 'settle']);
+      for (const l of (led || []) as LedgerEntry[]) {
+        // A hand-in is two lines (out of held, into an account); count the held side once.
+        if (l.kind === 'settle' && l.account !== 'held') continue;
+        payments.push({ kind: l.kind as 'repaid' | 'settle', party: l.party || '', amount: Math.abs(Number(l.amount)), date: l.created_at.slice(0, 10), business: several ? names.get(l.business_id) : undefined });
+      }
+    }
+    return { items, payments };
+  }, [businesses, heldBook]);
+
+  const handInHeld = useCallback<DataCtx['handInHeld']>(async (party, amount, to) => {
+    if (!activeBusiness || !heldBook) return 'SETUP_NEEDED';
+    if (!(amount > 0)) return 'BAD_AMOUNT';
+    const label = `Held money handed in — ${party}`;
+    await addLedgerLines([
+      { kind: 'settle', label, amount: -amount, account: 'held', party },
+      { kind: 'settle', label, amount, account: to, party },
+    ]);
+    return null;
+  }, [activeBusiness, heldBook, addLedgerLines]);
+
+  const repayDebt = useCallback<DataCtx['repayDebt']>(async (party, amount, to) => {
+    if (!activeBusiness || !heldBook) return 'SETUP_NEEDED';
+    if (!(amount > 0)) return 'BAD_AMOUNT';
+    await addLedgerLines([{ kind: 'repaid', label: `Debt repaid — ${party}`, amount, account: to, party }]);
+    return null;
+  }, [activeBusiness, heldBook, addLedgerLines]);
 
   const displayName = profile?.full_name || authSession?.user?.email?.split('@')[0] || 'there';
 
@@ -1475,6 +1548,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
     returnSession,
     reopenSession,
     reopenVerified,
+    heldBook,
+    fetchOutstanding,
+    handInHeld,
+    repayDebt,
     restartFromClosing,
     resumeSession,
     sessionDate,

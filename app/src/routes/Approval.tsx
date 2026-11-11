@@ -49,7 +49,7 @@ export function Approval() {
 
   const approved = session.status === 'verified';
   const closingItems = session.closing_items || [];
-  const itemsByKind = { expense: 0, loss: 0, debt: 0 };
+  const itemsByKind = { expense: 0, loss: 0, debt: 0, held: 0 };
   for (const it of closingItems) itemsByKind[it.kind] += it.amount;
 
   const summaryRows = [
@@ -61,6 +61,7 @@ export function Approval() {
     ...(itemsByKind.expense > 0 ? [{ label: L.rExpense, value: fmt(itemsByKind.expense) }] : []),
     ...(itemsByKind.loss > 0 ? [{ label: L.rLoss, value: fmt(itemsByKind.loss) }] : []),
     ...(itemsByKind.debt > 0 ? [{ label: L.rDebt, value: fmt(itemsByKind.debt) }] : []),
+    ...closingItems.filter((it) => it.kind === 'held').map((it) => ({ label: `${L.rHeld}${it.note ? ` — ${it.note}` : ''}`, value: fmt(it.amount) })),
     { label: L.difference, value: fmt(Math.abs(diff)), color: diff === 0 ? 'var(--ok)' : 'var(--bad)' },
     ...(owner ? [{ label: L.grossProfit, value: fmt(gross), color: 'var(--ok)' }] : []),
   ];

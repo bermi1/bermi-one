@@ -14,6 +14,7 @@ const DEDUCTION_SECTIONS: { kind: ClosingItemKind; icon: string }[] = [
   { kind: 'expense', icon: 'receipt' },
   { kind: 'loss', icon: 'alert' },
   { kind: 'debt', icon: 'user' },
+  { kind: 'held', icon: 'lock' },
 ];
 
 export function Close() {
@@ -22,7 +23,7 @@ export function Close() {
   const {
     products, session, activeBusiness, setClosingCount, setSessionMoney,
     addClosingItem, removeClosingItem, reopenSession,
-    sessionDate, openSessionForDate, fetchSessions, canStartDay,
+    sessionDate, openSessionForDate, fetchSessions, canStartDay, heldBook,
   } = useData();
   const { flash } = useToast();
 
@@ -204,7 +205,9 @@ export function Close() {
     { key: 'amount_to_bank', label: L.amountToBank, icon: 'out' },
   ];
 
-  const itemKindLabel: Record<ClosingItemKind, string> = { expense: L.rExpense, loss: L.lossesDamages, debt: L.rDebt };
+  const itemKindLabel: Record<ClosingItemKind, string> = { expense: L.rExpense, loss: L.lossesDamages, debt: L.rDebt, held: L.rHeld };
+  // Held money needs the Unbanked account (the held-money SQL); show it once that exists, or if a held line is already here.
+  const sections = DEDUCTION_SECTIONS.filter((x) => x.kind !== 'held' || heldBook || closingItems.some((it) => it.kind === 'held'));
 
   function openItemSheet(kind: ClosingItemKind) {
     setItemKind(kind);
@@ -453,7 +456,7 @@ export function Close() {
         ))}
       </div>
 
-      {DEDUCTION_SECTIONS.map(({ kind, icon }) => {
+      {sections.map(({ kind, icon }) => {
         const rows = closingItems.filter((it) => it.kind === kind);
         const total = rows.reduce((s, it) => s + it.amount, 0);
         return (
@@ -503,7 +506,7 @@ export function Close() {
       <Sheet open={itemSheetOpen} onClose={() => setItemSheetOpen(false)} title={itemKindLabel[itemKind]}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', gap: 8 }}>
-            {DEDUCTION_SECTIONS.map(({ kind }) => (
+            {sections.map(({ kind }) => (
               <button
                 key={kind}
                 className="tap"
@@ -524,13 +527,14 @@ export function Close() {
             
           />
           <input
-            placeholder={itemKind === 'debt' ? L.whoOwes : L.entryNote}
+            placeholder={itemKind === 'debt' ? L.whoOwes : itemKind === 'held' ? L.whoHolds : L.entryNote}
             value={itemNote}
             onChange={(e) => setItemNote(e.target.value)}
             className="field"
             
           />
-          <button className="btn-primary tap" style={{ width: '100%' }} data-disabled={!Number(itemAmount)} onClick={saveItem}>
+          {itemKind === 'held' && <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, lineHeight: 1.45 }}>{L.heldHint}</div>}
+          <button className="btn-primary tap" style={{ width: '100%' }} data-disabled={!Number(itemAmount) || (itemKind === 'held' && !itemNote.trim())} onClick={saveItem}>
             {L.add}
           </button>
         </div>

@@ -4,6 +4,8 @@
 import { countryByCode } from './countries';
 import { esc, footer, masthead, openPrintable, printButton, printCss } from './printKit';
 import { collectedOf, highlightsOf, type ReportData } from './reporting';
+import { sameDebtor } from './debtors';
+import type { OwedPerson } from './owed';
 import type { Lang } from './types';
 
 const T = {
@@ -17,7 +19,7 @@ const T = {
     lossesTable: 'Losses & damages', topExpenses: 'Top expenses', description: 'Description', amount: 'Amount',
     highlights: 'Key highlights', bestDay: 'Best sales day', avgProfit: 'Avg daily profit', margin: 'Profit margin',
     footer: 'Bermi One', noData: 'No verified closings in this period.', day: 'day', days: 'days',
-    whoOwes: 'Staff debt by person', person: 'Name', times: 'Times', dates: 'Dates', alsoWritten: 'also written', noDebt: 'No staff debt in this period.', timesWord: 'times', timeWord: 'time',
+    whoOwes: 'Staff debt by person', whoHolds: 'Money held by people (unbanked)', held: 'Held / unbanked', gapsTitle: 'Short / over by day', countedBy: 'Counted by', stillNow: 'Still now', allBalanced: 'Every closing balanced.', net: 'Net', person: 'Name', times: 'Times', dates: 'Dates', alsoWritten: 'also written', noDebt: 'No staff debt in this period.', timesWord: 'times', timeWord: 'time',
   },
   sw: {
     title: 'Ripoti ya fedha', period: 'Kipindi', summary: 'Muhtasari',
@@ -29,7 +31,7 @@ const T = {
     lossesTable: 'Hasara na uharibifu', topExpenses: 'Matumizi makubwa', description: 'Maelezo', amount: 'Kiasi',
     highlights: 'Mambo muhimu', bestDay: 'Siku bora ya mauzo', avgProfit: 'Wastani wa faida', margin: 'Kiwango cha faida',
     footer: 'Bermi One', noData: 'Hakuna closing iliyo verified kipindi hiki.', day: 'siku', days: 'siku',
-    whoOwes: 'Madeni kwa kila mtu', person: 'Jina', times: 'Mara', dates: 'Tarehe', alsoWritten: 'pia imeandikwa', noDebt: 'Hakuna deni la mfanyakazi kipindi hiki.', timesWord: 'mara', timeWord: 'mara',
+    whoOwes: 'Madeni kwa kila mtu', whoHolds: 'Pesa iliyo kwa watu (haijawekwa)', held: 'Iko kwa watu', gapsTitle: 'Pungufu / ziada kwa siku', countedBy: 'Imehesabiwa na', stillNow: 'Bado sasa', allBalanced: 'Kila closing imelingana.', net: 'Jumla', person: 'Jina', times: 'Mara', dates: 'Tarehe', alsoWritten: 'pia imeandikwa', noDebt: 'Hakuna deni la mfanyakazi kipindi hiki.', timesWord: 'mara', timeWord: 'mara',
   },
 } as const;
 
@@ -53,6 +55,7 @@ export function buildComprehensiveReportHtml(data: ReportData, lang: Lang): stri
     [L.cashMobile, money0(collectedOf(totals))],
     [L.sessionExp, money0(totals.sessionExpenses)],
     ...(showDebts ? ([[L.staffDebts, money0(totals.staffDebts), 'warn']] as [string, string, string?][]) : []),
+    ...(totals.held > 0 ? ([[L.held, money0(totals.held), 'warn']] as [string, string, string?][]) : []),
     [L.losses, money0(totals.losses), totals.losses > 0 ? 'bad' : undefined],
     [L.banked, money0(totals.banked), 'brand'],
     ...(showBalance ? ([[L.balance, shortOver(totals.balance), 'bad']] as [string, string, string?][]) : []),
@@ -97,18 +100,36 @@ export function buildComprehensiveReportHtml(data: ReportData, lang: Lang): stri
         </table>`
       : '';
 
-  const debtTable = `<h2>${L.whoOwes}</h2>${data.debtors.length ? `
+  const peopleTable = (title: string, people: ReportData['debtors'], now: OwedPerson[] | undefined, total: number, empty: string) => {
+    const nowOf = (name: string) => now?.find((p) => p.name === name || sameDebtor(name, p));
+    const showNow = !!now && people.some((d) => (nowOf(d.name)?.settled || 0) > 0);
+    return `<h2>${title}</h2>${people.length ? `
     <table>
-      <thead><tr><th>${L.person}</th><th class="n">${L.times}</th><th>${L.dates}</th><th class="n">${L.amount}</th></tr></thead>
-      <tbody>${data.debtors.map((d) => `<tr>
+      <thead><tr><th>${L.person}</th><th class="n">${L.times}</th><th>${L.dates}</th><th class="n">${L.amount}</th>${showNow ? `<th class="n">${L.stillNow}</th>` : ''}</tr></thead>
+      <tbody>${people.map((d) => `<tr>
         <td class="b">${esc(d.name)}${d.spellings.length ? ` <span style="color:#888;font-weight:400">(${L.alsoWritten}: ${esc(d.spellings.join(', '))})</span>` : ''}${d.businesses.length ? ` <span style="color:#888;font-weight:400">· ${esc(d.businesses.join(', '))}</span>` : ''}</td>
         <td class="n">${d.times}</td>
         <td>${d.first === d.last ? d.first : `${d.first} → ${d.last}`}</td>
         <td class="n b">${money(d.total)}</td>
+        ${showNow ? `<td class="n">${money0(nowOf(d.name)?.outstanding ?? d.total)}</td>` : ''}
       </tr>`).join('')}
-      <tr class="tot"><td class="b">${L.total}</td><td class="n">${data.debtors.reduce((s, d) => s + d.times, 0)}</td><td></td><td class="n">${money(totals.staffDebts)}</td></tr>
+      <tr class="tot"><td class="b">${L.total}</td><td class="n">${people.reduce((s, d) => s + d.times, 0)}</td><td></td><td class="n">${money(total)}</td>${showNow ? '<td></td>' : ''}</tr>
       </tbody>
-    </table>` : `<div class="note">${L.noDebt}</div>`}`;
+    </table>` : `<div class="note">${empty}</div>`}`;
+  };
+  const debtTable = peopleTable(L.whoOwes, data.debtors, data.now?.debts, totals.staffDebts, L.noDebt);
+  const holdTable = totals.held > 0 ? peopleTable(L.whoHolds, data.holders, data.now?.held, totals.held, '') : '';
+  const shortSum = data.gaps.filter((g) => g.amount > 0).reduce((s, g) => s + g.amount, 0);
+  const overSum = data.gaps.filter((g) => g.amount < 0).reduce((s, g) => s - g.amount, 0);
+  const gapsTable = `<h2>${L.gapsTitle}</h2>${data.gaps.length ? `
+    <table>
+      <thead><tr><th>${L.date}</th>${data.businesses.length > 1 ? `<th>${L.description}</th>` : ''}<th>${L.countedBy}</th><th class="n">${L.balance}</th></tr></thead>
+      <tbody>${data.gaps.map((g) => `<tr>
+        <td>${g.date}</td>${data.businesses.length > 1 ? `<td>${esc(g.business || '')}</td>` : ''}<td>${esc(g.by || '—')}</td>
+        <td class="n b ${g.amount > 0 ? 'bad' : ''}">${shortOver(g.amount)}</td></tr>`).join('')}
+      <tr class="tot"><td class="b">${L.total}</td>${data.businesses.length > 1 ? '<td></td>' : ''}<td>${L.short} ${money(shortSum)} · ${L.over} ${money(overSum)}</td><td class="n">${shortOver(shortSum - overSum)}</td></tr>
+      </tbody>
+    </table>` : `<div class="note">${L.allBalanced}</div>`}`;
 
   const h = highlightsOf(data);
 
@@ -155,7 +176,9 @@ export function buildComprehensiveReportHtml(data: ReportData, lang: Lang): stri
     <tbody>${dayRows}${totalRow}</tbody>
   </table>
 
+  ${gapsTable}
   ${debtTable}
+  ${holdTable}
 
   <div class="cols" style="margin-top:4px">
     <div>${breakdownTable(L.lossesTable, data.lossBreakdown)}</div>
@@ -202,10 +225,26 @@ export function buildWhatsappSummary(data: ReportData, lang: Lang, money: (n: nu
   out.push(`${L.avgProfit}: ${money(h.avgDailyProfit)}`);
   out.push(`${L.margin}: ${h.profitMargin}%`);
 
+  if (totals.held > 0) out.splice(out.indexOf(`${L.losses}: ${money(totals.losses)}`), 0, `${L.held}: ${money(totals.held)}`);
+
+  out.push('');
+  out.push(`*${L.gapsTitle}*`);
+  if (!data.gaps.length) out.push(L.allBalanced);
+  for (const g of data.gaps) out.push(`• ${g.date}${g.business ? ` (${g.business})` : ''}: ${shortOver(g.amount)}${g.by ? ` — ${g.by}` : ''}`);
+
+  const nowLine = (now: OwedPerson[] | undefined, name: string) => {
+    const n = now?.find((p) => p.name === name || sameDebtor(name, p));
+    return n && n.settled > 0 ? `, ${L.stillNow.toLowerCase()} ${money(n.outstanding)}` : '';
+  };
   if (data.debtors.length) {
     out.push('');
     out.push(`*${L.whoOwes}*`);
-    for (const d of data.debtors) out.push(`• ${d.name}: ${money(d.total)} (${d.times} ${d.times === 1 ? L.timeWord : L.timesWord})`);
+    for (const d of data.debtors) out.push(`• ${d.name}: ${money(d.total)} (${d.times} ${d.times === 1 ? L.timeWord : L.timesWord}${nowLine(data.now?.debts, d.name)})`);
+  }
+  if (data.holders.length) {
+    out.push('');
+    out.push(`*${L.whoHolds}*`);
+    for (const d of data.holders) out.push(`• ${d.name}: ${money(d.total)} (${d.times} ${d.times === 1 ? L.timeWord : L.timesWord}${nowLine(data.now?.held, d.name)})`);
   }
 
   if (data.lossBreakdown.length) {

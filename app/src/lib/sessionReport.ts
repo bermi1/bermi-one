@@ -14,7 +14,7 @@ const T = {
     subtotal: 'Subtotal', grand: 'Total', summary: 'Summary', expectedSales: 'Expected sales',
     grossProfit: 'Gross profit', cash: 'Cash', mobile: 'Mobile money', bank: 'Bank', toBank: 'Amount to bank', received: 'Received',
     difference: 'Difference',
-    deductions: 'Expenses, losses & staff debt', expense: 'Expense', loss: 'Loss / breakage', debt: 'Staff debt',
+    deductions: 'Expenses, losses & staff debt', expense: 'Expense', loss: 'Loss / breakage', debt: 'Staff debt', held: 'Held (unbanked)',
     reason: 'Reason given', ownerComments: 'Owner comments',
     submittedBy: 'Counted by', approvedBy: 'Verified by', footer: 'Bermi One',
     statusOpen: 'Open', statusSubmitted: 'Awaiting verification', statusApproved: 'Verified & locked',
@@ -28,7 +28,7 @@ const T = {
     subtotal: 'Jumla ndogo', grand: 'Jumla', summary: 'Muhtasari', expectedSales: 'Mauzo yanayotarajiwa',
     grossProfit: 'Gross profit', cash: 'Cash', mobile: 'Mobile', bank: 'Bank', toBank: 'Ya kupeleka bank', received: 'Zilizopokelewa',
     difference: 'Tofauti',
-    deductions: 'Matumizi, hasara na madeni', expense: 'Matumizi', loss: 'Hasara', debt: 'Deni la mfanyakazi',
+    deductions: 'Matumizi, hasara na madeni', expense: 'Matumizi', loss: 'Hasara', debt: 'Deni la mfanyakazi', held: 'Iko kwa mtu (haijawekwa)',
     reason: 'Sababu', ownerComments: 'Maoni ya mmiliki',
     submittedBy: 'Amehesabu', approvedBy: 'Amethibitisha', footer: 'Bermi One',
     statusOpen: 'Wazi', statusSubmitted: 'Inasubiri uthibitisho', statusApproved: 'Imethibitishwa',
@@ -120,7 +120,7 @@ export function buildSessionReportHtml(opts: SessionReportOptions): string {
     })
     .join('');
 
-  const kindLabel: Record<ClosingItemKind, string> = { expense: L.expense, loss: L.loss, debt: L.debt };
+  const kindLabel: Record<ClosingItemKind, string> = { expense: L.expense, loss: L.loss, debt: L.debt, held: L.held };
   const items = session.closing_items || [];
   const deductionRows = items.length
     ? items.map((i) => `<tr><td class="b">${kindLabel[i.kind]}</td><td class="muted">${esc(i.note || '—')}</td><td class="n b">${money(i.amount)}</td></tr>`).join('')
