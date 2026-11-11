@@ -259,7 +259,7 @@ export function Reports() {
                   { k: L.bank, v: fmt0(totals.bankIn) },
                   { k: L.amountToBank, v: fmt0(totals.banked) },
                   { k: L.sessionExpenses, v: fmt0(totals.sessionExpenses) },
-                  ...(totals.staffDebts > 0 ? [{ k: L.staffDebtOutstanding, v: fmt(totals.staffDebts), c: 'var(--warn)' }] : []),
+                  { k: L.staffDebtOutstanding, v: fmt0(totals.staffDebts), c: totals.staffDebts > 0 ? 'var(--warn)' : undefined },
                   { k: L.losses, v: fmt0(totals.losses), c: totals.losses > 0 ? 'var(--bad)' : undefined },
                   Math.round(totals.balance) !== 0
                     ? { k: L.balanceDifference, v: `${totals.balance > 0 ? L.shortWord : L.overWord} ${fmt(Math.abs(totals.balance))}`, c: totals.balance > 0 ? 'var(--bad)' : 'var(--warn)', big: true }
@@ -268,6 +268,39 @@ export function Reports() {
                   <div key={r.k} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', fontSize: r.big ? 15 : 13.5, borderTop: i > 0 ? '1px solid var(--line)' : 'none' }}>
                     <span style={{ color: 'var(--ink2)', fontWeight: r.big ? 800 : 600 }}>{r.k}</span>
                     <span style={{ fontWeight: 800, color: r.c || 'var(--ink)' }}>{r.v}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="card who-owes" style={{ padding: 16, marginBottom: 14 }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10 }}>
+                  <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{lang === 'sw' ? 'Nani anadaiwa' : 'Who owes'}</div>
+                  <div style={{ fontSize: 13, fontWeight: 800, color: totals.staffDebts > 0 ? 'var(--warn)' : 'var(--ink3)' }}>{fmt0(totals.staffDebts)}</div>
+                </div>
+                {report!.debtors.length === 0 ? (
+                  <div style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 600 }}>{lang === 'sw' ? 'Hakuna deni la mfanyakazi kipindi hiki.' : 'No staff debt in this period.'}</div>
+                ) : report!.debtors.map((d, i) => (
+                  <div key={d.name + i} className="debtor" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '9px 0', borderTop: i > 0 ? '1px solid var(--line)' : 'none' }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 13.5, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        {d.name}
+                        {d.repeat && (
+                          <span style={{ fontSize: 10, fontWeight: 800, padding: '2px 6px', borderRadius: 6, background: 'var(--warnSoft)', color: 'var(--warn)' }}>
+                            {lang === 'sw' ? `mara ${d.times}` : `${d.times}×`}
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 2 }}>
+                        {lang === 'sw' ? `mara ${d.times}` : `${d.times} time${d.times === 1 ? '' : 's'}`} · {d.first === d.last ? d.last : `${d.first} → ${d.last}`}
+                        {d.businesses.length > 0 && ` · ${d.businesses.join(', ')}`}
+                      </div>
+                      {d.spellings.length > 0 && (
+                        <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600, marginTop: 2 }}>
+                          {lang === 'sw' ? 'Pia imeandikwa: ' : 'Also written: '}{d.spellings.join(', ')}
+                        </div>
+                      )}
+                    </div>
+                    <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--warn)', whiteSpace: 'nowrap' }}>{fmt(d.total)}</div>
                   </div>
                 ))}
               </div>

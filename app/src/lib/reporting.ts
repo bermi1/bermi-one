@@ -6,6 +6,7 @@
 // there is nothing to carry over from a day that was never closed.
 
 import type { Business, LedgerEntry, StockSession } from './types';
+import { groupDebtors, type DebtItem, type Debtor } from './debtors';
 
 export interface DayRow {
   date: string;
@@ -37,6 +38,8 @@ export interface ReportData {
   totals: ReportTotals;
   lossBreakdown: NamedAmount[];
   expenseBreakdown: NamedAmount[];
+  /** Staff debt per person, names matched across spellings. */
+  debtors: Debtor[];
   from: string;
   to: string;
 }
@@ -95,6 +98,8 @@ export function buildReport(input: {
   const byDate = new Map<string, DayRow>();
   const lossTally = new Map<string, number>();
   const expenseTally = new Map<string, number>();
+  const debts: DebtItem[] = [];
+  const bizName = new Map(businesses.map((b) => [b.id, b.name]));
 
   const row = (date: string): DayRow => {
     let r = byDate.get(date);
@@ -126,6 +131,7 @@ export function buildReport(input: {
         lossTally.set(key, (lossTally.get(key) || 0) + amount);
       } else {
         r.staffDebts += amount;
+        debts.push({ name: item.note || '', amount, date: s.session_date, business: businesses.length > 1 ? bizName.get(s.business_id) : undefined });
       }
     }
   }
@@ -143,7 +149,7 @@ export function buildReport(input: {
   const rank = (m: Map<string, number>): NamedAmount[] =>
     Array.from(m, ([label, amount]) => ({ label, amount })).sort((a, b) => b.amount - a.amount);
 
-  return { businesses, days, totals, lossBreakdown: rank(lossTally), expenseBreakdown: rank(expenseTally), from, to };
+  return { businesses, days, totals, lossBreakdown: rank(lossTally), expenseBreakdown: rank(expenseTally), debtors: groupDebtors(debts), from, to };
 }
 
 export interface Highlights {

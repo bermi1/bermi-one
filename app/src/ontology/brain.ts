@@ -19,6 +19,7 @@ import type { Accounts, LedgerEntry, Product, StockSession } from '../lib/types'
 import type { Lang } from '../lib/i18n';
 import type { SaleRow } from './analytics';
 import type { DayPart } from './combine';
+import { groupDebtors, sameDebtor } from '../lib/debtors';
 import { analyse, fullAnalysis, type AiAnswer, type AiBlock, type AnalystCtx } from './analyst';
 
 // ------------------------------------------------------------------ language
@@ -536,17 +537,20 @@ function respond(p: Parsed, _question: string, data: BrainData, lang: Lang): AiA
       return compare(days.filter((d) => d.date >= a.from && d.date <= a.to), days.filter((d) => d.date >= b.from && d.date <= b.to), sw ? a.label.sw : a.label.en, sw ? b.label.sw : b.label.en, data, sw);
     }
     case 'debt': {
-      const list = new Map<string, { total: number; dates: string[] }>();
-      for (const d of days) for (const i of d.items.filter((x) => x.kind === 'debt')) {
-        const who = i.note || T('Unnamed', 'Bila jina');
-        const e = list.get(who) || { total: 0, dates: [] };
-        e.total += i.amount; e.dates.push(d.date); list.set(who, e);
-      }
-      const rows = [...list].filter(([who]) => !p.person || who === p.person).sort((a, b) => b[1].total - a[1].total);
+      // Names matched across spellings (Neema, Nema, NEEMA…), the same grouping as the report.
+      const all = groupDebtors(days.flatMap((d) => d.items.filter((x) => x.kind === 'debt').map((i) => ({ name: i.note, amount: i.amount, date: d.date }))), T('Unnamed', 'Bila jina'));
+      const asked = p.person ? [p.person] : p.words.filter((w) => w.length >= 3 && !WORDS[w] && !STOP.has(w) && !/\d/.test(w));
+      const named = all.filter((d) => asked.some((w) => sameDebtor(w, d)));
+      const rows = named.length ? named : all;
       if (!rows.length) return { blocks: [txt(T('No staff debt recorded in the verified closings.', 'Hakuna deni la mfanyakazi kwenye closing zilizo verified.'))] };
-      const total = rows.reduce((s, [, e]) => s + e.total, 0);
-      return { blocks: [txt(T(`Staff debt recorded: ${fmt(total)}.`, `Deni la wafanyakazi lililoandikwa: ${fmt(total)}.`)),
-        { kind: 'bars', rows: rows.slice(0, 10).map(([who, e]) => ({ label: who, value: e.total, display: fmt(e.total), note: T(`${e.dates.length} time${e.dates.length === 1 ? '' : 's'}, last ${e.dates[0]}`, `mara ${e.dates.length}, mwisho ${e.dates[0]}`), tone: 'warn' as const })) }] };
+      const total = rows.reduce((s, d) => s + d.total, 0);
+      const head = named.length === 1
+        ? T(`${named[0].name} owes ${fmt(total)} — ${named[0].times} time${named[0].times === 1 ? '' : 's'}, ${named[0].first} to ${named[0].last}.`, `${named[0].name} anadaiwa ${fmt(total)} — mara ${named[0].times}, ${named[0].first} hadi ${named[0].last}.`)
+        : T(`Staff debt recorded: ${fmt(total)}.`, `Deni la wafanyakazi lililoandikwa: ${fmt(total)}.`);
+      return { blocks: [txt(head),
+        { kind: 'bars', rows: rows.slice(0, 12).map((d) => ({ label: d.name, value: d.total, display: fmt(d.total),
+          note: T(`${d.times} time${d.times === 1 ? '' : 's'}, last ${d.last}`, `mara ${d.times}, mwisho ${d.last}`) + (d.spellings.length ? T(` · also written ${d.spellings.join(', ')}`, ` · pia ${d.spellings.join(', ')}`) : ''),
+          tone: 'warn' as const })) }] };
     }
     case 'expense':
     case 'loss': {

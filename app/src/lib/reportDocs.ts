@@ -17,6 +17,7 @@ const T = {
     lossesTable: 'Losses & damages', topExpenses: 'Top expenses', description: 'Description', amount: 'Amount',
     highlights: 'Key highlights', bestDay: 'Best sales day', avgProfit: 'Avg daily profit', margin: 'Profit margin',
     footer: 'Bermi One', noData: 'No verified closings in this period.', day: 'day', days: 'days',
+    whoOwes: 'Staff debt by person', person: 'Name', times: 'Times', dates: 'Dates', alsoWritten: 'also written', noDebt: 'No staff debt in this period.', timesWord: 'times', timeWord: 'time',
   },
   sw: {
     title: 'Ripoti ya fedha', period: 'Kipindi', summary: 'Muhtasari',
@@ -28,6 +29,7 @@ const T = {
     lossesTable: 'Hasara na uharibifu', topExpenses: 'Matumizi makubwa', description: 'Maelezo', amount: 'Kiasi',
     highlights: 'Mambo muhimu', bestDay: 'Siku bora ya mauzo', avgProfit: 'Wastani wa faida', margin: 'Kiwango cha faida',
     footer: 'Bermi One', noData: 'Hakuna closing iliyo verified kipindi hiki.', day: 'siku', days: 'siku',
+    whoOwes: 'Madeni kwa kila mtu', person: 'Jina', times: 'Mara', dates: 'Tarehe', alsoWritten: 'pia imeandikwa', noDebt: 'Hakuna deni la mfanyakazi kipindi hiki.', timesWord: 'mara', timeWord: 'mara',
   },
 } as const;
 
@@ -39,7 +41,8 @@ export function buildComprehensiveReportHtml(data: ReportData, lang: Lang): stri
   const money0 = (n: number) => (Math.round(n) ? money(n) : '—');
   const names = data.businesses.map((b) => b.name).join(', ');
   const { totals, days } = data;
-  const showDebts = totals.staffDebts > 0;
+  // Staff debt is always part of the report, even when nobody owes anything.
+  const showDebts = true;
   const showBalance = Math.round(totals.balance) !== 0;
   // Positive balance: sales the money does not cover (short). Negative: more money than sales (over).
   const shortOver = (n: number) => (Math.round(n) === 0 ? '—' : `${n > 0 ? L.short : L.over} ${money(Math.abs(n))}`);
@@ -94,6 +97,19 @@ export function buildComprehensiveReportHtml(data: ReportData, lang: Lang): stri
         </table>`
       : '';
 
+  const debtTable = `<h2>${L.whoOwes}</h2>${data.debtors.length ? `
+    <table>
+      <thead><tr><th>${L.person}</th><th class="n">${L.times}</th><th>${L.dates}</th><th class="n">${L.amount}</th></tr></thead>
+      <tbody>${data.debtors.map((d) => `<tr>
+        <td class="b">${esc(d.name)}${d.spellings.length ? ` <span style="color:#888;font-weight:400">(${L.alsoWritten}: ${esc(d.spellings.join(', '))})</span>` : ''}${d.businesses.length ? ` <span style="color:#888;font-weight:400">· ${esc(d.businesses.join(', '))}</span>` : ''}</td>
+        <td class="n">${d.times}</td>
+        <td>${d.first === d.last ? d.first : `${d.first} → ${d.last}`}</td>
+        <td class="n b">${money(d.total)}</td>
+      </tr>`).join('')}
+      <tr class="tot"><td class="b">${L.total}</td><td class="n">${data.debtors.reduce((s, d) => s + d.times, 0)}</td><td></td><td class="n">${money(totals.staffDebts)}</td></tr>
+      </tbody>
+    </table>` : `<div class="note">${L.noDebt}</div>`}`;
+
   const h = highlightsOf(data);
 
   return `<!doctype html>
@@ -139,6 +155,8 @@ export function buildComprehensiveReportHtml(data: ReportData, lang: Lang): stri
     <tbody>${dayRows}${totalRow}</tbody>
   </table>
 
+  ${debtTable}
+
   <div class="cols" style="margin-top:4px">
     <div>${breakdownTable(L.lossesTable, data.lossBreakdown)}</div>
     <div>${breakdownTable(L.topExpenses, data.expenseBreakdown.slice(0, 10))}</div>
@@ -173,7 +191,7 @@ export function buildWhatsappSummary(data: ReportData, lang: Lang, money: (n: nu
   out.push(`${L.mobile}: ${money(totals.mobile)}`);
   if (totals.bankIn) out.push(`${L.bankIn}: ${money(totals.bankIn)}`);
   out.push(`${L.sessionExp}: ${money(totals.sessionExpenses)}`);
-  if (totals.staffDebts > 0) out.push(`${L.staffDebts}: ${money(totals.staffDebts)}`);
+  out.push(`${L.staffDebts}: ${money(totals.staffDebts)}`);
   out.push(`${L.losses}: ${money(totals.losses)}`);
   out.push(`${L.banked}: ${money(totals.banked)}`);
   if (Math.round(totals.balance) !== 0) out.push(`${L.balance}: ${shortOver(totals.balance)}`);
@@ -183,6 +201,12 @@ export function buildWhatsappSummary(data: ReportData, lang: Lang, money: (n: nu
   out.push(`${L.bestDay}: ${h.bestDay ? `${h.bestDay.date} — ${money(h.bestDay.sales)}` : '—'}`);
   out.push(`${L.avgProfit}: ${money(h.avgDailyProfit)}`);
   out.push(`${L.margin}: ${h.profitMargin}%`);
+
+  if (data.debtors.length) {
+    out.push('');
+    out.push(`*${L.whoOwes}*`);
+    for (const d of data.debtors) out.push(`• ${d.name}: ${money(d.total)} (${d.times} ${d.times === 1 ? L.timeWord : L.timesWord})`);
+  }
 
   if (data.lossBreakdown.length) {
     out.push('');
