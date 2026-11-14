@@ -82,6 +82,20 @@ export function snapshotLine(p: Product): SessionLine {
   };
 }
 
+/**
+ * Products priced as the day being counted started. A price changed after the
+ * count began applies from the next closing, so bottles already sold at the
+ * old price are not re-priced (and nobody looks short for it).
+ */
+export function pricedForDay(products: Product[], session: Pick<StockSession, 'lines' | 'status'> | null | undefined): Product[] {
+  if (!session || session.status === 'verified' || !session.lines?.length) return products;
+  const byId = new Map(session.lines.map((l) => [l.id, l]));
+  return products.map((p) => {
+    const l = byId.get(p.id);
+    return l ? { ...p, price: Number(l.price || 0), profit: Number(l.profit || 0) } : p;
+  });
+}
+
 /** What came in for this line before anything was sold. */
 export function availableOf(l: SessionLine): number {
   return roundQty(Number(l.opening || 0) + Number(l.added || 0));

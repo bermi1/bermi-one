@@ -77,7 +77,7 @@ export function Money() {
 
   const kindLabel: Record<EntryKind, string> = {
     sale: L.sale, payment: L.payment, purchase: L.purchase, expense: L.expense, withdrawal: L.withdrawal, loss: L.rLoss, stock: L.stock, debt: L.rDebt,
-    held: L.rHeld, settle: lang === 'sw' ? 'Imerudishwa' : 'Handed in', repaid: lang === 'sw' ? 'Deni limelipwa' : 'Debt repaid',
+    held: L.rHeld, settle: lang === 'sw' ? 'Imerudishwa' : 'Handed in', repaid: lang === 'sw' ? 'Deni limelipwa' : 'Debt repaid', credit: L.rCredit, credit_paid: lang === 'sw' ? 'Mteja amelipa' : 'Customer paid',
   };
   const accountLabel: Record<AccountId, string> = { cash: L.cash, mobile: L.mobileMoney, bank: L.bank, held: lang === 'sw' ? 'Haijawekwa' : 'Unbanked' };
 

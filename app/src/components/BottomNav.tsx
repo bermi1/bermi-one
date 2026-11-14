@@ -6,7 +6,9 @@ import { chunkForPath, preload } from '../lib/routeChunks';
 
 export function BottomNav() {
   const { owner, L, lang } = useSettings();
-  const { activeBusiness } = useData();
+  const { activeBusiness, pendingReviews } = useData();
+  // Closings waiting for the owner, shown on the Home tab so they are never missed.
+  const waitingCount = pendingReviews.length;
   const sw = lang === 'sw';
   const salon = activeBusiness?.type === 'barber';
 
@@ -44,12 +46,16 @@ export function BottomNav() {
             onPointerDown={() => { const c = chunkForPath(it.to, salon); if (c) preload(c); }}
             className="nav-item"
             style={({ isActive }) => ({
+              position: 'relative',
               background: isActive ? 'var(--brandSoft)' : 'transparent',
               color: isActive ? 'var(--brand)' : 'var(--ink3)',
             })}
           >
             <Icon name={it.icon} size={19} />
             <span>{it.label}</span>
+            {owner && it.to === '/home' && waitingCount > 0 && (
+              <span className="nav-badge" aria-label={`${waitingCount} waiting`} style={{ position: 'absolute', top: 4, right: '50%', marginRight: -18, minWidth: 16, height: 16, padding: '0 4px', borderRadius: 8, background: 'var(--bad)', color: '#fff', fontSize: 10, fontWeight: 800, lineHeight: '16px', textAlign: 'center' }}>{waitingCount}</span>
+            )}
           </NavLink>
         ))}
       </div>

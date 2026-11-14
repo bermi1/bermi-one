@@ -30,7 +30,7 @@ begin
     select unnest(array['cash', 'mobile', 'bank', 'held']) as v
     union select distinct account from public.ledger_entries where account is not null) x;
   select string_agg(quote_literal(v), ', ') into kinds from (
-    select unnest(array['sale', 'purchase', 'expense', 'payment', 'withdrawal', 'loss', 'stock', 'debt', 'transfer', 'held', 'settle', 'repaid']) as v
+    select unnest(array['sale', 'purchase', 'expense', 'payment', 'withdrawal', 'loss', 'stock', 'debt', 'transfer', 'held', 'settle', 'repaid', 'credit', 'credit_paid']) as v
     union select distinct kind from public.ledger_entries where kind is not null) x;
   execute format('alter table public.ledger_entries add constraint ledger_entries_account_check check (account in (%s))', accts);
   execute format('alter table public.ledger_entries add constraint ledger_entries_kind_check check (kind in (%s))', kinds);

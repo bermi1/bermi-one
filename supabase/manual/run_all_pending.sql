@@ -183,13 +183,62 @@ begin
     select unnest(array['cash', 'mobile', 'bank', 'held']) as v
     union select distinct account from public.ledger_entries where account is not null) x;
   select string_agg(quote_literal(v), ', ') into kinds from (
-    select unnest(array['sale', 'purchase', 'expense', 'payment', 'withdrawal', 'loss', 'stock', 'debt', 'transfer', 'held', 'settle', 'repaid']) as v
+    select unnest(array['sale', 'purchase', 'expense', 'payment', 'withdrawal', 'loss', 'stock', 'debt', 'transfer', 'held', 'settle', 'repaid', 'credit', 'credit_paid']) as v
     union select distinct kind from public.ledger_entries where kind is not null) x;
   execute format('alter table public.ledger_entries add constraint ledger_entries_account_check check (account in (%s))', accts);
   execute format('alter table public.ledger_entries add constraint ledger_entries_kind_check check (kind in (%s))', kinds);
 end $$;
 
 create index if not exists ledger_entries_party_idx on public.ledger_entries (business_id, kind) where party is not null;
+
+
+-- =========================================================================
+-- 5. Cash book correction: expenses, losses and staff debt were taken off cash twice
+--    (adds one 'sales paid out or owed' line per past closing; safe to re-run)
+-- =========================================================================
+do $$
+declare
+  b record;
+  v_before numeric;
+  v_after numeric;
+  v_total numeric;
+begin
+  for b in
+    select distinct l.business_id
+    from public.ledger_entries l
+    join public.stock_sessions s on s.id = l.session_id and s.status = 'verified'
+    where l.kind in ('expense', 'loss', 'debt', 'credit') and l.account = 'cash' and l.amount < 0
+  loop
+    select cash into v_before from public.accounts where business_id = b.business_id;
+
+    with missing as (
+      select l.session_id, min(l.created_at) as at, -sum(l.amount) as amount
+      from public.ledger_entries l
+      join public.stock_sessions s on s.id = l.session_id and s.status = 'verified'
+      where l.business_id = b.business_id
+        and l.kind in ('expense', 'loss', 'debt', 'credit') and l.account = 'cash' and l.amount < 0
+        and not exists (
+          select 1 from public.ledger_entries x
+          where x.session_id = l.session_id and x.label like '%— sales paid out or owed')
+      group by l.session_id
+    ), ins as (
+      insert into public.ledger_entries (business_id, kind, label, amount, account, who_name, session_id, created_at)
+      select b.business_id, 'sale',
+             'Closing ' || extract(day from s.session_date)::int || ' ' || to_char(s.session_date, 'Mon') || ' — sales paid out or owed',
+             m.amount, 'cash', 'Correction', m.session_id, m.at
+      from missing m join public.stock_sessions s on s.id = m.session_id
+      returning amount
+    )
+    select coalesce(sum(amount), 0) into v_total from ins;
+
+    -- Raise the balance, unless a trigger on the cash book already did.
+    select cash into v_after from public.accounts where business_id = b.business_id;
+    if v_total > 0 and v_after = v_before then
+      update public.accounts set cash = cash + v_total where business_id = b.business_id;
+    end if;
+    raise notice 'business %: added % to cash', b.business_id, v_total;
+  end loop;
+end $$;
 
 
 -- =========================================================================

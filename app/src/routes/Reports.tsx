@@ -264,6 +264,7 @@ export function Reports() {
                   { k: L.amountToBank, v: fmt0(totals.banked) },
                   { k: L.sessionExpenses, v: fmt0(totals.sessionExpenses) },
                   { k: L.staffDebtOutstanding, v: fmt0(totals.staffDebts), c: totals.staffDebts > 0 ? 'var(--warn)' : undefined },
+                  ...(totals.credit > 0 ? [{ k: lang === 'sw' ? 'Mikopo ya wateja' : 'Customer credit', v: fmt(totals.credit), c: 'var(--warn)' }] : []),
                   ...(totals.held > 0 ? [{ k: lang === 'sw' ? 'Iko kwa watu (haijawekwa)' : 'Held / unbanked', v: fmt(totals.held), c: 'var(--warn)' }] : []),
                   { k: L.losses, v: fmt0(totals.losses), c: totals.losses > 0 ? 'var(--bad)' : undefined },
                   Math.round(totals.balance) !== 0
@@ -281,6 +282,11 @@ export function Reports() {
               <PeopleCard cls="who-owes" title={lang === 'sw' ? 'Nani anadaiwa' : 'Who owes'} total={totals.staffDebts} people={report!.debtors} now={report!.now?.debts}
                 empty={lang === 'sw' ? 'Hakuna deni la mfanyakazi kipindi hiki.' : 'No staff debt in this period.'}
                 nowLabel={lang === 'sw' ? 'bado anadaiwa' : 'still owes'} fmt={fmt} fmt0={fmt0} lang={lang} />
+              {(totals.credit > 0 || (report!.now?.credit || []).some((p) => Math.round(p.outstanding) !== 0)) && (
+                <PeopleCard cls="who-credit" title={lang === 'sw' ? 'Wateja wanaodaiwa' : 'Customers on credit'} total={totals.credit} people={report!.creditors} now={report!.now?.credit}
+                  empty={lang === 'sw' ? 'Hakuna mkopo wa mteja kipindi hiki.' : 'No customer credit in this period.'}
+                  nowLabel={lang === 'sw' ? 'bado anadaiwa' : 'still owes'} fmt={fmt} fmt0={fmt0} lang={lang} />
+              )}
               {(totals.held > 0 || (report!.now?.held || []).some((p) => Math.round(p.outstanding) !== 0)) && (
                 <PeopleCard cls="who-holds" title={lang === 'sw' ? 'Pesa iko kwa nani' : 'Who holds money'} total={totals.held} people={report!.holders} now={report!.now?.held}
                   empty={lang === 'sw' ? 'Hakuna pesa iliyobaki kwa mtu kipindi hiki.' : 'No money held in this period.'}

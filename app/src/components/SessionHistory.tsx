@@ -110,7 +110,7 @@ export function SessionHistory() {
     setBusy(false);
     setConfirmReopen(null);
     if (err) { flash(explain(err)); return; }
-    flash(sw ? 'Imefunguliwa — rekebisha kisha verify tena' : 'Reopened — correct it and verify again');
+    flash(sw ? 'Imefunguliwa — rekebisha na u-submit; ikishawasilishwa itaonekana Nyumbani → Kagua' : 'Reopened — correct and submit it; once submitted it shows on Home → Review');
     nav('/close');
   }
 
@@ -213,7 +213,7 @@ export function SessionHistory() {
                   {L.report}
                 </button>
                 {s.status === 'submitted' && (
-                  <button className="chip tap" style={{ padding: '6px 11px', fontSize: 11.5, color: 'var(--brand)' }} onClick={() => nav('/approval')}>
+                  <button className="chip tap" style={{ padding: '6px 11px', fontSize: 11.5, color: 'var(--brand)' }} onClick={() => { resumeSession(s); nav('/approval'); }}>
                     {L.reviewClosing}
                   </button>
                 )}

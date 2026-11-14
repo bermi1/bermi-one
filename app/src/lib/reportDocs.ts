@@ -19,7 +19,7 @@ const T = {
     lossesTable: 'Losses & damages', topExpenses: 'Top expenses', description: 'Description', amount: 'Amount',
     highlights: 'Key highlights', bestDay: 'Best sales day', avgProfit: 'Avg daily profit', margin: 'Profit margin',
     footer: 'Bermi One', noData: 'No verified closings in this period.', day: 'day', days: 'days',
-    whoOwes: 'Staff debt by person', whoHolds: 'Money held by people (unbanked)', held: 'Held / unbanked', gapsTitle: 'Short / over by day', countedBy: 'Counted by', stillNow: 'Still now', allBalanced: 'Every closing balanced.', net: 'Net', person: 'Name', times: 'Times', dates: 'Dates', alsoWritten: 'also written', noDebt: 'No staff debt in this period.', timesWord: 'times', timeWord: 'time',
+    whoOwes: 'Staff debt by person', whoHolds: 'Money held by people (unbanked)', held: 'Held / unbanked', whoCredit: 'Customers on credit', credit: 'Customer credit', gapsTitle: 'Short / over by day', countedBy: 'Counted by', stillNow: 'Still now', allBalanced: 'Every closing balanced.', net: 'Net', person: 'Name', times: 'Times', dates: 'Dates', alsoWritten: 'also written', noDebt: 'No staff debt in this period.', timesWord: 'times', timeWord: 'time',
   },
   sw: {
     title: 'Ripoti ya fedha', period: 'Kipindi', summary: 'Muhtasari',
@@ -31,7 +31,7 @@ const T = {
     lossesTable: 'Hasara na uharibifu', topExpenses: 'Matumizi makubwa', description: 'Maelezo', amount: 'Kiasi',
     highlights: 'Mambo muhimu', bestDay: 'Siku bora ya mauzo', avgProfit: 'Wastani wa faida', margin: 'Kiwango cha faida',
     footer: 'Bermi One', noData: 'Hakuna closing iliyo verified kipindi hiki.', day: 'siku', days: 'siku',
-    whoOwes: 'Madeni kwa kila mtu', whoHolds: 'Pesa iliyo kwa watu (haijawekwa)', held: 'Iko kwa watu', gapsTitle: 'Pungufu / ziada kwa siku', countedBy: 'Imehesabiwa na', stillNow: 'Bado sasa', allBalanced: 'Kila closing imelingana.', net: 'Jumla', person: 'Jina', times: 'Mara', dates: 'Tarehe', alsoWritten: 'pia imeandikwa', noDebt: 'Hakuna deni la mfanyakazi kipindi hiki.', timesWord: 'mara', timeWord: 'mara',
+    whoOwes: 'Madeni kwa kila mtu', whoHolds: 'Pesa iliyo kwa watu (haijawekwa)', held: 'Iko kwa watu', whoCredit: 'Wateja wanaodaiwa', credit: 'Mikopo ya wateja', gapsTitle: 'Pungufu / ziada kwa siku', countedBy: 'Imehesabiwa na', stillNow: 'Bado sasa', allBalanced: 'Kila closing imelingana.', net: 'Jumla', person: 'Jina', times: 'Mara', dates: 'Tarehe', alsoWritten: 'pia imeandikwa', noDebt: 'Hakuna deni la mfanyakazi kipindi hiki.', timesWord: 'mara', timeWord: 'mara',
   },
 } as const;
 
@@ -55,6 +55,7 @@ export function buildComprehensiveReportHtml(data: ReportData, lang: Lang): stri
     [L.cashMobile, money0(collectedOf(totals))],
     [L.sessionExp, money0(totals.sessionExpenses)],
     ...(showDebts ? ([[L.staffDebts, money0(totals.staffDebts), 'warn']] as [string, string, string?][]) : []),
+    ...(totals.credit > 0 ? ([[L.credit, money0(totals.credit), 'warn']] as [string, string, string?][]) : []),
     ...(totals.held > 0 ? ([[L.held, money0(totals.held), 'warn']] as [string, string, string?][]) : []),
     [L.losses, money0(totals.losses), totals.losses > 0 ? 'bad' : undefined],
     [L.banked, money0(totals.banked), 'brand'],
@@ -118,6 +119,7 @@ export function buildComprehensiveReportHtml(data: ReportData, lang: Lang): stri
     </table>` : `<div class="note">${empty}</div>`}`;
   };
   const debtTable = peopleTable(L.whoOwes, data.debtors, data.now?.debts, totals.staffDebts, L.noDebt);
+  const creditTable = totals.credit > 0 ? peopleTable(L.whoCredit, data.creditors, data.now?.credit, totals.credit, '') : '';
   const holdTable = totals.held > 0 ? peopleTable(L.whoHolds, data.holders, data.now?.held, totals.held, '') : '';
   const shortSum = data.gaps.filter((g) => g.amount > 0).reduce((s, g) => s + g.amount, 0);
   const overSum = data.gaps.filter((g) => g.amount < 0).reduce((s, g) => s - g.amount, 0);
@@ -178,6 +180,7 @@ export function buildComprehensiveReportHtml(data: ReportData, lang: Lang): stri
 
   ${gapsTable}
   ${debtTable}
+  ${creditTable}
   ${holdTable}
 
   <div class="cols" style="margin-top:4px">
@@ -225,6 +228,7 @@ export function buildWhatsappSummary(data: ReportData, lang: Lang, money: (n: nu
   out.push(`${L.avgProfit}: ${money(h.avgDailyProfit)}`);
   out.push(`${L.margin}: ${h.profitMargin}%`);
 
+  if (totals.credit > 0) out.splice(out.indexOf(`${L.losses}: ${money(totals.losses)}`), 0, `${L.credit}: ${money(totals.credit)}`);
   if (totals.held > 0) out.splice(out.indexOf(`${L.losses}: ${money(totals.losses)}`), 0, `${L.held}: ${money(totals.held)}`);
 
   out.push('');
@@ -240,6 +244,11 @@ export function buildWhatsappSummary(data: ReportData, lang: Lang, money: (n: nu
     out.push('');
     out.push(`*${L.whoOwes}*`);
     for (const d of data.debtors) out.push(`• ${d.name}: ${money(d.total)} (${d.times} ${d.times === 1 ? L.timeWord : L.timesWord}${nowLine(data.now?.debts, d.name)})`);
+  }
+  if (data.creditors.length) {
+    out.push('');
+    out.push(`*${L.whoCredit}*`);
+    for (const d of data.creditors) out.push(`• ${d.name}: ${money(d.total)} (${d.times} ${d.times === 1 ? L.timeWord : L.timesWord}${nowLine(data.now?.credit, d.name)})`);
   }
   if (data.holders.length) {
     out.push('');

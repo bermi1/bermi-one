@@ -5,7 +5,7 @@ import { Icon } from '../lib/icons';
 import { useSettings } from '../lib/useSettings';
 import { useData } from '../state/DataContext';
 import { useToast } from '../state/ToastContext';
-import { diffOf, expectedSales, moneyReceived } from '../lib/calc';
+import { diffOf, expectedSales, moneyReceived, pricedForDay } from '../lib/calc';
 import { tintVars } from '../lib/types';
 
 export function Difference() {
@@ -19,9 +19,9 @@ export function Difference() {
 
   const counts = session?.counts || {};
   const sessionMoney = { cash: session?.cash || 0, mobile: session?.mobile || 0, bank_in: session?.bank_in || 0, amount_to_bank: session?.amount_to_bank || 0, closing_items: session?.closing_items || [] };
-  const expected = expectedSales(products, counts);
+  const expected = expectedSales(pricedForDay(products, session), counts);
   const received = moneyReceived(sessionMoney);
-  const diff = diffOf(products, counts, sessionMoney);
+  const diff = diffOf(pricedForDay(products, session), counts, sessionMoney);
   const ok = diff === 0;
 
   const reasons = [

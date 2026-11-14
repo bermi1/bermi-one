@@ -7,13 +7,15 @@ import { Icon } from '../lib/icons';
 import { useSettings } from '../lib/useSettings';
 import { useData } from '../state/DataContext';
 import { useToast } from '../state/ToastContext';
-import { addDaysIso, todayIso, roundQty, expectedSales, profitOf, soldOf, closingItemsTotal, groupByCategory } from '../lib/calc';
+import { addDaysIso, todayIso, roundQty, expectedSales, profitOf, soldOf, closingItemsTotal, groupByCategory, pricedForDay } from '../lib/calc';
 import { tintVars, type ClosingItemKind } from '../lib/types';
+import { OwedCard } from '../components/OwedCard';
 
 const DEDUCTION_SECTIONS: { kind: ClosingItemKind; icon: string }[] = [
   { kind: 'expense', icon: 'receipt' },
   { kind: 'loss', icon: 'alert' },
   { kind: 'debt', icon: 'user' },
+  { kind: 'credit', icon: 'user' },
   { kind: 'held', icon: 'lock' },
 ];
 
@@ -192,11 +194,12 @@ export function Close() {
   const [itemAmount, setItemAmount] = useState('');
   const [itemNote, setItemNote] = useState('');
 
-  const expected = expectedSales(products, counts);
-  const grossProfit = profitOf(products, counts);
+  const dayProducts = useMemo(() => pricedForDay(products, session), [products, session]);
+  const expected = expectedSales(dayProducts, counts);
+  const grossProfit = profitOf(dayProducts, counts);
   const soldUnits = roundQty(products.reduce((s, p) => s + soldOf(p, counts), 0));
   const countedItems = products.filter((p) => counts[p.id] !== undefined).length;
-  const groups = useMemo(() => groupByCategory(products), [products]);
+  const groups = useMemo(() => groupByCategory(dayProducts), [dayProducts]);
 
   const moneyFields: { key: 'cash' | 'mobile' | 'bank_in' | 'amount_to_bank'; label: string; icon: string }[] = [
     { key: 'cash', label: L.cashReceived, icon: 'cash' },
@@ -205,9 +208,9 @@ export function Close() {
     { key: 'amount_to_bank', label: L.amountToBank, icon: 'out' },
   ];
 
-  const itemKindLabel: Record<ClosingItemKind, string> = { expense: L.rExpense, loss: L.lossesDamages, debt: L.rDebt, held: L.rHeld };
+  const itemKindLabel: Record<ClosingItemKind, string> = { expense: L.rExpense, loss: L.lossesDamages, debt: L.rDebt, held: L.rHeld, credit: L.rCredit };
   // Held money needs the Unbanked account (the held-money SQL); show it once that exists, or if a held line is already here.
-  const sections = DEDUCTION_SECTIONS.filter((x) => x.kind !== 'held' || heldBook || closingItems.some((it) => it.kind === 'held'));
+  const sections = DEDUCTION_SECTIONS.filter((x) => (x.kind !== 'held' && x.kind !== 'credit') || heldBook || closingItems.some((it) => it.kind === x.kind));
 
   function openItemSheet(kind: ClosingItemKind) {
     setItemKind(kind);
@@ -456,6 +459,8 @@ export function Close() {
         ))}
       </div>
 
+      {activeBusiness && <OwedCard businessIds={[activeBusiness.id]} canSettle={false} compact />}
+
       {sections.map(({ kind, icon }) => {
         const rows = closingItems.filter((it) => it.kind === kind);
         const total = rows.reduce((s, it) => s + it.amount, 0);
@@ -527,14 +532,14 @@ export function Close() {
             
           />
           <input
-            placeholder={itemKind === 'debt' ? L.whoOwes : itemKind === 'held' ? L.whoHolds : L.entryNote}
+            placeholder={itemKind === 'debt' ? L.whoOwes : itemKind === 'held' ? L.whoHolds : itemKind === 'credit' ? L.whichCustomer : L.entryNote}
             value={itemNote}
             onChange={(e) => setItemNote(e.target.value)}
             className="field"
             
           />
-          {itemKind === 'held' && <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, lineHeight: 1.45 }}>{L.heldHint}</div>}
-          <button className="btn-primary tap" style={{ width: '100%' }} data-disabled={!Number(itemAmount) || (itemKind === 'held' && !itemNote.trim())} onClick={saveItem}>
+          {(itemKind === 'held' || itemKind === 'credit') && <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, lineHeight: 1.45 }}>{itemKind === 'held' ? L.heldHint : L.creditHint}</div>}
+          <button className="btn-primary tap" style={{ width: '100%' }} data-disabled={!Number(itemAmount) || ((itemKind === 'held' || itemKind === 'credit') && !itemNote.trim())} onClick={saveItem}>
             {L.add}
           </button>
         </div>

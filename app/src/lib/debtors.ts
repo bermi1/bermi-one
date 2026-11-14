@@ -21,6 +21,8 @@ export interface Debtor {
   businesses: string[];
   /** Owed three or more times in the period. */
   repeat: boolean;
+  /** Each amount with its date, oldest first. */
+  entries: { date: string; amount: number }[];
 }
 
 const FILLER = new Set(['deni', 'debt', 'la', 'ya', 'of', 'for', 'mdaiwa', 'anadaiwa']);
@@ -115,6 +117,7 @@ export function groupDebtors(items: DebtItem[], unnamed = 'Unnamed'): Debtor[] {
       spellings,
       businesses: [...new Set(all.map((i) => i.business).filter((b): b is string => !!b))],
       repeat: all.length >= 3,
+      entries: all.map((i) => ({ date: i.date, amount: Number(i.amount) })).sort((a, b) => a.date.localeCompare(b.date)),
     };
   }).sort((a, b) => b.total - a.total);
 }

@@ -8,7 +8,7 @@ export type Lang = 'en' | 'sw';
  * terminal and immutable.
  */
 export type SessionStatus = 'open' | 'submitted' | 'verified' | 'rejected';
-export type EntryKind = 'sale' | 'purchase' | 'expense' | 'payment' | 'withdrawal' | 'loss' | 'stock' | 'debt' | 'held' | 'settle' | 'repaid';
+export type EntryKind = 'sale' | 'purchase' | 'expense' | 'payment' | 'withdrawal' | 'loss' | 'stock' | 'debt' | 'held' | 'settle' | 'repaid' | 'credit' | 'credit_paid';
 /** `held`: money someone kept after a closing (to bank or hand in later) — the business's, not yet in an account. */
 export type AccountId = 'cash' | 'mobile' | 'bank' | 'held';
 
@@ -138,7 +138,7 @@ export interface LedgerEntry {
 }
 
 /** `held`: money a named person kept after the closing, to bank or hand in later. */
-export type ClosingItemKind = 'expense' | 'loss' | 'debt' | 'held';
+export type ClosingItemKind = 'expense' | 'loss' | 'debt' | 'held' | 'credit';
 
 export interface ClosingItem {
   id: string;
@@ -196,11 +196,11 @@ export interface StockSession {
 }
 
 export const KIND_SIGN: Record<EntryKind, number> = {
-  sale: 1, payment: 1, purchase: -1, expense: -1, withdrawal: -1, loss: 0, stock: 0, debt: 0, held: 0, settle: 0, repaid: 1,
+  sale: 1, payment: 1, purchase: -1, expense: -1, withdrawal: -1, loss: 0, stock: 0, debt: 0, held: 0, settle: 0, repaid: 1, credit: 0, credit_paid: 1,
 };
 
 export const KIND_ICON: Record<EntryKind, string> = {
-  sale: 'cash', payment: 'phone', purchase: 'truck', expense: 'receipt', withdrawal: 'out', loss: 'alert', stock: 'box', debt: 'user', held: 'lock', settle: 'right', repaid: 'cash',
+  sale: 'cash', payment: 'phone', purchase: 'truck', expense: 'receipt', withdrawal: 'out', loss: 'alert', stock: 'box', debt: 'user', held: 'lock', settle: 'right', repaid: 'cash', credit: 'user', credit_paid: 'cash',
 };
 
 /**

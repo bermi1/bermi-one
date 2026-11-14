@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthContext';
-import { businessDayIso, nextClosingDay, roundQty, snapshotLine, soldOf, todayIso } from '../lib/calc';
+import { businessDayIso, nextClosingDay, pricedForDay, roundQty, snapshotLine, soldOf, todayIso } from '../lib/calc';
 import { logAction, fetchRecentActions, purgeActions, type ActionLogEntry } from '../ontology/actions';
 import type { OwedItem, OwedPayment } from '../lib/owed';
 import { fetchMySubscription, trialDaysLeft, type Subscription } from '../lib/platform';
@@ -34,6 +34,9 @@ interface NewEntryLine {
   /** Who the line is about (holder of the money, person repaying a debt). */
   party?: string | null;
 }
+
+/** The book line that carries a closing's expenses, losses, debts and credit as sales (the SQL correction matches it). */
+const COVERED_LABEL = 'sales paid out or owed';
 
 /** The held-money SQL adds accounts.held and ledger_entries.party; until then neither is sent. */
 const hasHeldBook = (a: Accounts | null | undefined) => !!a && a.held !== undefined && a.held !== null;
@@ -147,6 +150,10 @@ interface DataCtx {
    * money leaves the cash book until it is verified again, counts stay filled in.
    */
   reopenVerified: (id: string) => Promise<string | null>;
+  /** Closings of the active business waiting for the owner, oldest first — read fresh, not from this phone's memory. */
+  pendingReviews: StockSession[];
+  /** Re-read what is waiting (also runs on focus and every minute), so a day submitted on another phone shows up. */
+  refreshPending: () => Promise<StockSession[]>;
   /** Owner repair: every product opens on this (latest verified) closing's count; deliveries since are re-entered. */
   restartFromClosing: (id: string) => Promise<string | null>;
   returnSession: (comments?: string) => Promise<void>;
@@ -164,6 +171,8 @@ interface DataCtx {
   handInHeld: (party: string, amount: number, to: 'cash' | 'mobile' | 'bank') => Promise<string | null>;
   /** A staff member pays back a debt into cash, mobile or bank. */
   repayDebt: (party: string, amount: number, to: 'cash' | 'mobile' | 'bank') => Promise<string | null>;
+  /** A customer pays what they took on credit. */
+  receiveCredit: (party: string, amount: number, to: 'cash' | 'mobile' | 'bank') => Promise<string | null>;
   fetchReportSource: (businessIds: string[], from: string, to: string) => Promise<{ sessions: StockSession[]; ledger: LedgerEntry[] }>;
 
   addLedgerLines: (lines: NewEntryLine[], sessionId?: string, at?: string) => Promise<void>;
@@ -207,6 +216,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [accounts, setAccounts] = useState<Accounts | null>(null);
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
   const [session, setSession] = useState<StockSession | null>(null);
+  const [pendingReviews, setPendingReviews] = useState<StockSession[]>([]);
   const [recentClosings, setRecentClosings] = useState<StockSession[]>([]);
   const [accountSettings, setAccountSettings] = useState<AccountSettings | null>(null);
   // Which business the latest load is for: an answer for any other is dropped.
@@ -970,12 +980,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
     async (reason: string | null, note: string): Promise<string | null> => {
       const s = (await ensureSession()) || session;
       if (!s) return null;
+      // Prices as the day started; a change made during the count waits for the next closing.
+      const dayProducts = pricedForDay(products, s);
       if (activeBusiness) {
         const waiting = await earlierUnverified(activeBusiness.id, s.session_date);
         if (waiting) return `VERIFY_FIRST:${waiting}`;
       }
       // Freeze what the day was worth at the moment it was submitted.
-      const counted = products.filter((p) => s.counts[p.id] !== undefined);
+      const counted = dayProducts.filter((p) => s.counts[p.id] !== undefined);
       const patch = {
         status: 'submitted' as const,
         reason,
@@ -991,7 +1003,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
           quantities, and the printed sheet somebody signed stops matching the
           screen.
         */
-        lines: products.map(snapshotLine),
+        lines: dayProducts.map(snapshotLine),
         total_calculated_sales: counted.reduce((sum, p) => sum + soldOf(p, s.counts) * p.price, 0),
         total_calculated_profit: counted.reduce((sum, p) => sum + soldOf(p, s.counts) * p.profit, 0),
         submitted_by_name: actorRef.current || 'Staff',
@@ -1050,12 +1062,21 @@ export function DataProvider({ children }: { children: ReactNode }) {
     */
     const day = closingDayLabel(session.session_date);
     const at = `${session.session_date}T12:00:00+03:00`;
-    const closingItemLabel: Record<ClosingItemKind, string> = { expense: 'Expense', loss: 'Loss / breakage', debt: 'Staff debt', held: 'Held money' };
+    const closingItemLabel: Record<ClosingItemKind, string> = { expense: 'Expense', loss: 'Loss / breakage', debt: 'Staff debt', held: 'Held money', credit: 'Customer credit' };
     const lines: NewEntryLine[] = [];
     if (session.cash > 0) lines.push({ kind: 'sale', label: `Closing ${day} — cash`, amount: session.cash, account: 'cash' });
     if (session.mobile > 0) lines.push({ kind: 'sale', label: `Closing ${day} — mobile`, amount: session.mobile, account: 'mobile' });
     if (session.bank_in > 0) lines.push({ kind: 'sale', label: `Closing ${day} — bank`, amount: session.bank_in, account: 'bank' });
     if (Number(session.amount_to_bank || 0) > 0) lines.push({ kind: 'sale', label: `Closing ${day} — amount to bank`, amount: Number(session.amount_to_bank), account: 'bank' });
+    /*
+      Cash, mobile and bank are the money actually collected. Expenses paid
+      from the takings, breakages, staff debt and customer credit are the rest
+      of the day's sales: they are written into the book as sales covered, then
+      each one out, so the cash account ends exactly on the cash counted —
+      never taken off it a second time.
+    */
+    const covered = (session.closing_items || []).filter((i) => i.kind !== 'held' && i.amount > 0).reduce((t, i) => t + Number(i.amount), 0);
+    if (covered > 0) lines.push({ kind: 'sale', label: `Closing ${day} — ${COVERED_LABEL}`, amount: covered, account: 'cash' });
     for (const item of session.closing_items || []) {
       if (item.amount <= 0) continue;
       const who = (item.note || '').trim() || null;
@@ -1064,7 +1085,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
         lines.push({ kind: 'held', label: `Held by ${who || 'someone'} (closing ${day})`, amount: item.amount, account: hasHeldBook(accounts) ? 'held' : 'cash', party: who });
         continue;
       }
-      lines.push({ kind: item.kind, label: `${item.note || closingItemLabel[item.kind]} (closing ${day})`, amount: -item.amount, account: 'cash', party: item.kind === 'debt' ? who : null });
+      const label = item.kind === 'credit' ? `Customer credit — ${who || 'customer'} (closing ${day})` : `${item.note || closingItemLabel[item.kind]} (closing ${day})`;
+      lines.push({ kind: item.kind, label, amount: -item.amount, account: 'cash', party: item.kind === 'debt' || item.kind === 'credit' ? who : null });
     }
     if (lines.length) await addLedgerLines(lines, session.id, at);
 
@@ -1396,6 +1418,47 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const heldBook = hasHeldBook(accounts);
 
+  /*
+    Staff submit from their own phone. This phone only learns about it by
+    asking again, so the waiting list is re-read on load, whenever the app
+    comes back to the front, and every minute while it is open. The day on
+    screen is swapped for the fresh row when its status moved underneath.
+  */
+  const refreshPending = useCallback<DataCtx['refreshPending']>(async () => {
+    const bizId = activeBusiness?.id;
+    if (!bizId || activeBusiness?.type === 'barber') { setPendingReviews([]); return []; }
+    const { data } = await supabase.from('stock_sessions').select('*').eq('business_id', bizId).eq('status', 'submitted')
+      .order('session_date', { ascending: true });
+    if (loadingFor.current && loadingFor.current !== bizId) return [];
+    const rows = (data || []) as StockSession[];
+    setPendingReviews(rows);
+    const currentId = sessionIdRef.current;
+    if (currentId) {
+      const fresh = rows.find((r) => r.id === currentId);
+      if (fresh) setSession((cur) => (cur && cur.id === fresh.id && cur.status !== fresh.status ? fresh : cur));
+      else {
+        const { data: row } = await supabase.from('stock_sessions').select('*').eq('id', currentId).maybeSingle();
+        if (row) setSession((cur) => (cur && cur.id === row.id && cur.status !== (row as StockSession).status ? (row as StockSession) : cur));
+      }
+    }
+    return rows;
+  }, [activeBusiness]);
+
+  const sessionIdRef = useRef<string | null>(null);
+  sessionIdRef.current = session?.id ?? null;
+  useEffect(() => {
+    void refreshPending();
+    const onFront = () => { if (document.visibilityState !== 'hidden') void refreshPending(); };
+    window.addEventListener('focus', onFront);
+    document.addEventListener('visibilitychange', onFront);
+    const timer = window.setInterval(onFront, 60_000);
+    return () => {
+      window.removeEventListener('focus', onFront);
+      document.removeEventListener('visibilitychange', onFront);
+      window.clearInterval(timer);
+    };
+  }, [refreshPending, session?.id, session?.status]);
+
   const fetchOutstanding = useCallback<DataCtx['fetchOutstanding']>(async (businessIds) => {
     if (!businessIds.length) return { items: [], payments: [] };
     const names = new Map(businesses.map((b) => [b.id, b.name]));
@@ -1405,7 +1468,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const items: OwedItem[] = [];
     for (const s of (sess || []) as Pick<StockSession, 'session_date' | 'closing_items' | 'business_id'>[]) {
       for (const i of s.closing_items || []) {
-        if ((i.kind === 'debt' || i.kind === 'held') && Number(i.amount) > 0) {
+        if ((i.kind === 'debt' || i.kind === 'held' || i.kind === 'credit') && Number(i.amount) > 0) {
           items.push({ kind: i.kind, name: i.note || '', amount: Number(i.amount), date: s.session_date, business: several ? names.get(s.business_id) : undefined });
         }
       }
@@ -1413,11 +1476,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const payments: OwedPayment[] = [];
     if (heldBook) {
       const { data: led } = await supabase.from('ledger_entries').select('kind, amount, account, party, created_at, business_id')
-        .in('business_id', businessIds).in('kind', ['repaid', 'settle']);
+        .in('business_id', businessIds).in('kind', ['repaid', 'settle', 'credit_paid']);
       for (const l of (led || []) as LedgerEntry[]) {
         // A hand-in is two lines (out of held, into an account); count the held side once.
         if (l.kind === 'settle' && l.account !== 'held') continue;
-        payments.push({ kind: l.kind as 'repaid' | 'settle', party: l.party || '', amount: Math.abs(Number(l.amount)), date: l.created_at.slice(0, 10), business: several ? names.get(l.business_id) : undefined });
+        payments.push({ kind: l.kind as OwedPayment['kind'], party: l.party || '', amount: Math.abs(Number(l.amount)), date: l.created_at.slice(0, 10), business: several ? names.get(l.business_id) : undefined });
       }
     }
     return { items, payments };
@@ -1438,6 +1501,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
     if (!activeBusiness || !heldBook) return 'SETUP_NEEDED';
     if (!(amount > 0)) return 'BAD_AMOUNT';
     await addLedgerLines([{ kind: 'repaid', label: `Debt repaid — ${party}`, amount, account: to, party }]);
+    return null;
+  }, [activeBusiness, heldBook, addLedgerLines]);
+
+  const receiveCredit = useCallback<DataCtx['receiveCredit']>(async (party, amount, to) => {
+    if (!activeBusiness || !heldBook) return 'SETUP_NEEDED';
+    if (!(amount > 0)) return 'BAD_AMOUNT';
+    await addLedgerLines([{ kind: 'credit_paid', label: `Customer paid — ${party}`, amount, account: to, party }]);
     return null;
   }, [activeBusiness, heldBook, addLedgerLines]);
 
@@ -1548,10 +1618,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
     returnSession,
     reopenSession,
     reopenVerified,
+    pendingReviews,
+    refreshPending,
     heldBook,
     fetchOutstanding,
     handInHeld,
     repayDebt,
+    receiveCredit,
     restartFromClosing,
     resumeSession,
     sessionDate,

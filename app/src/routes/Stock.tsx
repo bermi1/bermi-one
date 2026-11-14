@@ -117,8 +117,13 @@ export function Stock() {
   }
 
   async function saveEdit(p: Product) {
+    const priceChanged = Number(editPrice || 0) !== p.price;
     await updateProductFields(p.id, { price: Number(editPrice || 0), profit: Number(editProfit || 0) });
     setEditId(null);
+    // A day already being counted keeps the prices it started with.
+    if (priceChanged && session && session.status !== 'verified' && session.lines?.some((l) => l.id === p.id)) {
+      flash(lang === 'sw' ? 'Bei mpya itaanza closing inayofuata — hesabu ya leo inabaki na bei ya zamani.' : 'New price applies from the next closing — today’s count keeps the old price.');
+    }
   }
 
   async function submitNewProduct() {

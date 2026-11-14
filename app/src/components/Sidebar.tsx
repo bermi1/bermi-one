@@ -19,7 +19,8 @@ import { RolePanel } from './StaffAccess';
  */
 export function Sidebar() {
   const { owner, L, lang, theme } = useSettings();
-  const { activeBusiness, activeStaff, setTheme, plan, onTrial, trialDays, staffAccount } = useData();
+  const { activeBusiness, activeStaff, setTheme, plan, onTrial, trialDays, staffAccount, pendingReviews } = useData();
+  const waitingCount = pendingReviews.length;
   const nav = useNavigate();
   const sw = lang === 'sw';
   const [switching, setSwitching] = useState(false);
@@ -70,6 +71,7 @@ export function Sidebar() {
             { to: '/home', icon: 'home', label: L.home },
             { to: '/stock', icon: 'box', label: L.stock },
             { to: '/close', icon: 'check', label: L.closeDay },
+            ...(owner ? [{ to: '/approval', icon: 'lock', label: sw ? 'Kagua closing' : 'Approve closings' }] : []),
             { to: '/money', icon: 'wallet', label: L.money },
             { to: '/reports', icon: 'chart', label: L.reports },
             { to: '/ai', icon: 'spark', label: L.bermiAI },
@@ -128,6 +130,9 @@ export function Sidebar() {
               <NavLink key={it.to} to={it.to} className="sidebar-item" onPointerEnter={() => { const c = chunkForPath(it.to, salon); if (c) preload(c); }} onPointerDown={() => { const c = chunkForPath(it.to, salon); if (c) preload(c); }}>
                 <Icon name={it.icon} size={18} />
                 <span>{it.label}</span>
+                {owner && (it.to === '/approval' || it.to === '/home') && waitingCount > 0 && (
+                  <span className="nav-badge" style={{ marginLeft: 'auto', minWidth: 18, height: 18, padding: '0 5px', borderRadius: 9, background: 'var(--bad)', color: '#fff', fontSize: 10.5, fontWeight: 800, lineHeight: '18px', textAlign: 'center' }}>{waitingCount}</span>
+                )}
               </NavLink>
             ))}
           </div>

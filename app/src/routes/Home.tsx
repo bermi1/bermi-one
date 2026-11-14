@@ -6,12 +6,13 @@ import { useSettings } from '../lib/useSettings';
 import { closingDayLabel, useData } from '../state/DataContext';
 import { businessDayIso, currentQty, localDayIso, stockValueOf } from '../lib/calc';
 import { tintVars } from '../lib/types';
+import { HeldAlert } from '../components/OwedCard';
 
 
 export function Home() {
   const nav = useNavigate();
-  const { L, fmt, fmt0, short, lang } = useSettings();
-  const { products, session, recentClosings, displayName, trialDays, onTrial } = useData();
+  const { L, fmt, fmt0, short, lang, owner } = useSettings();
+  const { products, session, recentClosings, displayName, trialDays, onTrial, activeBusiness } = useData();
 
   const counts = session?.counts || {};
 
@@ -29,7 +30,9 @@ export function Home() {
   const salesLabel = latest ? `${L.sales} · ${heroDay}` : L.salesToday;
   const profitLabel = latest ? `${L.profit} · ${heroDay}` : L.profit;
   const latestExpenses = (latest?.closing_items || []).filter((i) => i.kind === 'expense').reduce((n, i) => n + Number(i.amount || 0), 0);
-  const waiting = session?.status === 'submitted' ? session.session_date : null;
+  const { pendingReviews } = useData();
+  // What is waiting, read fresh — a day submitted on a staff phone counts too.
+  const waiting = pendingReviews[0]?.session_date || (session?.status === 'submitted' ? session.session_date : null);
 
   const stockValue = stockValueOf(products, counts);
   const lowItems = useMemo(() => products.filter((p) => currentQty(p, counts) < p.low), [products, counts]);
@@ -51,7 +54,12 @@ export function Home() {
 
   let alertText = '';
   let alertGo = '/close';
-  if (!session || session.status === 'open') {
+  if (owner && pendingReviews.length > 0) {
+    alertText = pendingReviews.length > 1
+      ? (lang === 'sw' ? `Closing ${pendingReviews.length} zinasubiri idhini yako — gusa kukagua.` : `${pendingReviews.length} closings are waiting for your approval — tap to review.`)
+      : (lang === 'sw' ? `Closing ya ${closingDayLabel(pendingReviews[0].session_date)} inasubiri idhini yako — gusa kukagua.` : `${closingDayLabel(pendingReviews[0].session_date)} is waiting for your approval — tap to review.`);
+    alertGo = '/approval';
+  } else if (!session || session.status === 'open') {
     alertText = Object.keys(counts).length > 0
       ? lang === 'sw' ? 'Bidhaa zimehesabiwa lakini hazijafungwa.' : 'Stock counted but the day is not closed.'
       : lang === 'sw' ? 'Bidhaa za leo hazijahesabiwa.' : "Today's stock hasn't been counted.";
@@ -80,6 +88,7 @@ export function Home() {
 
       <div className="desk">
       <div className="desk-main">
+      {owner && activeBusiness && activeBusiness.type !== 'barber' && <HeldAlert businessId={activeBusiness.id} />}
       <div style={{ marginTop: 14, borderRadius: 26, background: 'var(--grad)', padding: 22, boxShadow: '0 20px 44px rgba(47,91,255,.3)', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', width: 180, height: 180, borderRadius: '50%', background: 'rgba(255,255,255,.1)', top: -60, right: -50 }} />
         <div style={{ display: 'flex', gap: 24, position: 'relative' }}>

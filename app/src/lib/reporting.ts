@@ -23,6 +23,8 @@ export interface DayRow {
   staffDebts: number;
   /** Kept by someone after the closing, to bank or hand in later. */
   held: number;
+  /** Drinks customers took on credit. */
+  credit: number;
   losses: number;
   /** Sales the closing's money does not cover: positive is short, negative is over. */
   balance: number;
@@ -54,17 +56,19 @@ export interface ReportData {
   debtors: Debtor[];
   /** Money kept by people after closings in the period, per person. */
   holders: Debtor[];
+  /** Customers who took drinks on credit in the period, per person. */
+  creditors: Debtor[];
   /** Every unbalanced closing in the period, oldest first. */
   gaps: GapRow[];
   /** All-time balances today: still owed after repayments, still held after hand-ins. Filled in by the screen. */
-  now?: { debts: OwedPerson[]; held: OwedPerson[] };
+  now?: { debts: OwedPerson[]; held: OwedPerson[]; credit: OwedPerson[] };
   from: string;
   to: string;
 }
 
 const ZERO: ReportTotals = {
   sales: 0, profit: 0, cash: 0, mobile: 0, bankIn: 0, banked: 0,
-  sessionExpenses: 0, staffDebts: 0, held: 0, losses: 0, balance: 0,
+  sessionExpenses: 0, staffDebts: 0, held: 0, credit: 0, losses: 0, balance: 0,
 };
 
 export type PresetId = 'today' | 'yesterday' | 'last7' | 'last30' | 'thisMonth' | 'custom';
@@ -118,6 +122,7 @@ export function buildReport(input: {
   const expenseTally = new Map<string, number>();
   const debts: DebtItem[] = [];
   const holds: DebtItem[] = [];
+  const credits: DebtItem[] = [];
   const gaps: GapRow[] = [];
   const bizName = new Map(businesses.map((b) => [b.id, b.name]));
 
@@ -153,6 +158,9 @@ export function buildReport(input: {
         r.losses += amount;
         const key = item.note?.trim() || 'Loss';
         lossTally.set(key, (lossTally.get(key) || 0) + amount);
+      } else if (item.kind === 'credit') {
+        r.credit += amount;
+        credits.push({ name: item.note || '', amount, date: s.session_date, business: businesses.length > 1 ? bizName.get(s.business_id) : undefined });
       } else if (item.kind === 'held') {
         r.held += amount;
         holds.push({ name: item.note || '', amount, date: s.session_date, business: businesses.length > 1 ? bizName.get(s.business_id) : undefined });
@@ -165,7 +173,7 @@ export function buildReport(input: {
 
   const days = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
   // Short / over, exactly as the closing itself works it out.
-  for (const d of days) d.balance = d.sales - (collectedOf(d) + d.sessionExpenses + d.losses + d.staffDebts + d.held);
+  for (const d of days) d.balance = d.sales - (collectedOf(d) + d.sessionExpenses + d.losses + d.staffDebts + d.held + d.credit);
 
   const totals = days.reduce<ReportTotals>((acc, d) => {
     const next = { ...acc };
@@ -176,7 +184,7 @@ export function buildReport(input: {
   const rank = (m: Map<string, number>): NamedAmount[] =>
     Array.from(m, ([label, amount]) => ({ label, amount })).sort((a, b) => b.amount - a.amount);
 
-  return { businesses, days, totals, lossBreakdown: rank(lossTally), expenseBreakdown: rank(expenseTally), debtors: groupDebtors(debts), holders: groupDebtors(holds), gaps: gaps.sort((a, b) => a.date.localeCompare(b.date)), from, to };
+  return { businesses, days, totals, lossBreakdown: rank(lossTally), expenseBreakdown: rank(expenseTally), debtors: groupDebtors(debts), holders: groupDebtors(holds), creditors: groupDebtors(credits), gaps: gaps.sort((a, b) => a.date.localeCompare(b.date)), from, to };
 }
 
 export interface Highlights {

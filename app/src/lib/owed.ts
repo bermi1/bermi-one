@@ -8,38 +8,54 @@
 */
 import { groupDebtors, sameDebtor, type Debtor } from './debtors';
 
-export interface OwedItem { kind: 'debt' | 'held'; name: string; amount: number; date: string; business?: string }
-export interface OwedPayment { kind: 'repaid' | 'settle'; party: string; amount: number; date: string; business?: string }
+export interface OwedItem { kind: 'debt' | 'held' | 'credit'; name: string; amount: number; date: string; business?: string }
+export interface OwedPayment { kind: 'repaid' | 'settle' | 'credit_paid'; party: string; amount: number; date: string; business?: string }
 
 export interface OwedPerson extends Debtor {
   /** Repaid (debt) or handed in (held), all time. */
   settled: number;
   outstanding: number;
   payments: { date: string; amount: number }[];
+  /** Date of the oldest amount not yet paid back (payments clear the oldest first). */
+  since: string | null;
 }
 
 function settle(group: Debtor[], pays: OwedPayment[]): OwedPerson[] {
-  const out: OwedPerson[] = group.map((d) => ({ ...d, settled: 0, outstanding: d.total, payments: [] }));
+  const out: OwedPerson[] = group.map((d) => ({ ...d, settled: 0, outstanding: d.total, payments: [], since: d.first || null }));
   for (const p of pays) {
     let who = out.find((d) => sameDebtor(p.party, d));
     if (!who) {
       // Paid by a name never written at a closing: show it rather than lose it.
-      who = { name: p.party || '—', total: 0, times: 0, first: p.date, last: p.date, spellings: [], businesses: [], repeat: false, settled: 0, outstanding: 0, payments: [] };
+      who = { name: p.party || '—', total: 0, times: 0, first: p.date, last: p.date, spellings: [], businesses: [], repeat: false, entries: [], settled: 0, outstanding: 0, payments: [], since: null };
       out.push(who);
     }
     who.settled += p.amount;
     who.outstanding = who.total - who.settled;
     who.payments.push({ date: p.date, amount: p.amount });
   }
-  for (const d of out) d.payments.sort((a, b) => a.date.localeCompare(b.date));
+  for (const d of out) {
+    d.payments.sort((a, b) => a.date.localeCompare(b.date));
+    let left = d.settled;
+    d.since = null;
+    for (const e of d.entries) { if (left >= e.amount) { left -= e.amount; continue; } d.since = e.date; break; }
+  }
   return out.sort((a, b) => b.outstanding - a.outstanding || b.total - a.total);
 }
 
-export function outstanding(items: OwedItem[], payments: OwedPayment[], unnamed = 'Unnamed'): { debts: OwedPerson[]; held: OwedPerson[] } {
-  const debts = groupDebtors(items.filter((i) => i.kind === 'debt'), unnamed);
-  const held = groupDebtors(items.filter((i) => i.kind === 'held'), unnamed);
+/** Whole days from a date to today (Tanzanian calendar dates, YYYY-MM-DD). */
+export function daysSince(date: string | null, today: string): number {
+  if (!date) return 0;
+  return Math.max(0, Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${date}T12:00:00Z`)) / 86_400_000));
+}
+
+export interface Outstanding { debts: OwedPerson[]; held: OwedPerson[]; credit: OwedPerson[] }
+
+export function outstanding(items: OwedItem[], payments: OwedPayment[], unnamed = 'Unnamed'): Outstanding {
+  const group = (k: OwedItem['kind']) => groupDebtors(items.filter((i) => i.kind === k), unnamed);
+  const paid = (k: OwedPayment['kind']) => payments.filter((p) => p.kind === k && p.amount > 0);
   return {
-    debts: settle(debts, payments.filter((p) => p.kind === 'repaid' && p.amount > 0)),
-    held: settle(held, payments.filter((p) => p.kind === 'settle' && p.amount > 0)),
+    debts: settle(group('debt'), paid('repaid')),
+    held: settle(group('held'), paid('settle')),
+    credit: settle(group('credit'), paid('credit_paid')),
   };
 }

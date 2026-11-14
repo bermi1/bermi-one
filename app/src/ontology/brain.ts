@@ -42,6 +42,7 @@ const PHRASES: [RegExp, string][] = [
   [/\blast month\b|\bmwezi uliopita\b|\bprevious month\b/g, ' LASTMONTH '],
   [/\bthis month\b|\bmwezi huu\b/g, ' THISMONTH '],
   [/\bday before yesterday\b/g, ' JUZI '],
+  [/\bcustomers? (owe|owes|owing|on credit)\b|\bwateja (wanadaiwa|wanaodaiwa)\b|\bmteja (anadaiwa|anayedaiwa)\b/g, ' CREDIT '],
   [/\bamount to bank\b|\bkupeleka bank\b/g, ' MONEY '],
   [/\bnot (yet )?banked\b|\bhaijawekwa( bank)?\b|\biko kwa (nani|mtu|watu)\b|\bwho (has|holds|is holding) (the )?(money|cash)\b/g, ' HELD '],
 ];
@@ -67,6 +68,7 @@ add('FORECAST', 'forecast predict prediction expect tabiri makadirio');
 add('WHY', 'why kwanini sababu reason');
 add('WHO', 'who nani');
 add('HELD', 'held unbanked holding holds');
+add('CREDIT', 'credit mkopo mikopo wakopaji');
 add('PRICE', 'price prices bei');
 add('TRANSFER', 'transfer transfers transferred hamisha uhamisho imehamishwa');
 add('SUMMARY', 'summary report ripoti muhtasari habari');
@@ -237,7 +239,7 @@ function buildDocs(data: BrainData, days: Day[]): Doc[] {
 
 export type Intent =
   | 'order' | 'why_gap' | 'debt' | 'expense' | 'loss' | 'money' | 'compare' | 'best' | 'profit_rank' | 'worst' | 'low'
-  | 'product' | 'trend' | 'forecast' | 'day' | 'moves' | 'full' | 'busiest' | 'category' | 'advice' | 'held' | 'search';
+  | 'product' | 'trend' | 'forecast' | 'day' | 'moves' | 'full' | 'busiest' | 'category' | 'advice' | 'held' | 'credit' | 'search';
 
 export const INTENT_LABELS: Record<Exclude<Intent, 'search'>, { en: string; sw: string }> = {
   day: { en: 'A day’s closing', sw: 'Closing ya siku' },
@@ -253,6 +255,7 @@ export const INTENT_LABELS: Record<Exclude<Intent, 'search'>, { en: string; sw: 
   forecast: { en: 'Forecast', sw: 'Makadirio' },
   debt: { en: 'Who owes', sw: 'Nani anadaiwa' },
   held: { en: 'Who holds money', sw: 'Pesa iko kwa nani' },
+  credit: { en: 'Customers on credit', sw: 'Wateja wanaodaiwa' },
   expense: { en: 'Expenses', sw: 'Matumizi' },
   loss: { en: 'Losses', sw: 'Hasara' },
   money: { en: 'Money held', sw: 'Pesa zilizopo' },
@@ -372,6 +375,7 @@ export function parse(question: string, data: BrainData, memory: BrainMemory): P
   else if (has('ORDER')) intent = 'order';
   else if (has('SHORT') || has('OVER') || (has('WHY') && (has('MONEY') || date))) intent = 'why_gap';
   else if (has('HELD')) intent = 'held';
+  else if (has('CREDIT')) intent = 'credit';
   else if (has('DEBT') || (has('WHO') && has('MONEY'))) intent = 'debt';
   else if (has('TRANSFER')) intent = 'moves';
   else if (has('EXPENSE')) intent = 'expense';
@@ -542,24 +546,30 @@ function respond(p: Parsed, _question: string, data: BrainData, lang: Lang): AiA
       return compare(days.filter((d) => d.date >= a.from && d.date <= a.to), days.filter((d) => d.date >= b.from && d.date <= b.to), sw ? a.label.sw : a.label.en, sw ? b.label.sw : b.label.en, data, sw);
     }
     case 'debt':
+    case 'credit':
     case 'held': {
       // Names matched across spellings (Neema, Nema, NEEMA…); repayments and hand-ins taken off.
-      const kind = p.intent === 'held' ? 'held' : 'debt';
+      const kind = p.intent === 'held' ? 'held' : p.intent === 'credit' ? 'credit' : 'debt';
+      const payKind = kind === 'debt' ? 'repaid' as const : kind === 'credit' ? 'credit_paid' as const : 'settle' as const;
       const items: OwedItem[] = days.flatMap((d) => d.items.filter((x) => x.kind === kind).map((i) => ({ kind, name: i.note, amount: i.amount, date: d.date })));
-      const payments: OwedPayment[] = data.ledger.filter((l) => (kind === 'debt' ? l.kind === 'repaid' : l.kind === 'settle' && l.account === 'held'))
-        .map((l) => ({ kind: kind === 'debt' ? 'repaid' as const : 'settle' as const, party: l.party || '', amount: Math.abs(Number(l.amount)), date: l.created_at.slice(0, 10) }));
+      const payments: OwedPayment[] = data.ledger.filter((l) => l.kind === payKind && (payKind !== 'settle' || l.account === 'held'))
+        .map((l) => ({ kind: payKind, party: l.party || '', amount: Math.abs(Number(l.amount)), date: l.created_at.slice(0, 10) }));
       const res = outstanding(items, payments, T('Unnamed', 'Bila jina'));
-      const all = (kind === 'debt' ? res.debts : res.held).filter((d) => Math.round(d.outstanding) !== 0 || d.settled === 0);
+      const all = (kind === 'debt' ? res.debts : kind === 'credit' ? res.credit : res.held).filter((d) => Math.round(d.outstanding) !== 0 || d.settled === 0);
       const asked = p.person ? [p.person] : p.words.filter((w) => w.length >= 3 && !WORDS[w] && !STOP.has(w) && !/\d/.test(w));
       const named = all.filter((d) => asked.some((w) => sameDebtor(w, d)));
       const rows = named.length ? named : all;
+      if (!rows.length && kind === 'credit') return { blocks: [txt(T('No customer owes anything right now.', 'Hakuna mteja anayedaiwa sasa hivi.'))] };
       if (!rows.length) return { blocks: [txt(kind === 'debt'
         ? T('No staff debt outstanding in the verified closings.', 'Hakuna deni la mfanyakazi lililobaki kwenye closing zilizo verified.')
         : T('Nobody is holding business money right now.', 'Hakuna mtu aliye na pesa ya biashara sasa hivi.'))] };
       const total = rows.reduce((s, d) => s + d.outstanding, 0);
       const one = named.length === 1 ? named[0] : null;
-      const paid = (d: OwedPerson) => (d.settled > 0 ? (kind === 'debt' ? T(` · repaid ${fmt(d.settled)}`, ` · amelipa ${fmt(d.settled)}`) : T(` · handed in ${fmt(d.settled)}`, ` · amerudisha ${fmt(d.settled)}`)) : '');
-      const head = kind === 'debt'
+      const paid = (d: OwedPerson) => (d.settled > 0 ? (kind !== 'held' ? T(` · repaid ${fmt(d.settled)}`, ` · amelipa ${fmt(d.settled)}`) : T(` · handed in ${fmt(d.settled)}`, ` · amerudisha ${fmt(d.settled)}`)) : '');
+      const head = kind === 'credit'
+        ? (one ? T(`${one.name} owes ${fmt(one.outstanding)} on credit — since ${one.since || one.first}${paid(one)}.`, `${one.name} anadaiwa ${fmt(one.outstanding)} kwa mkopo — tangu ${one.since || one.first}${paid(one)}.`)
+          : T(`Customers owe ${fmt(total)} on credit.`, `Wateja wanadaiwa ${fmt(total)} kwa mkopo.`))
+        : kind === 'debt'
         ? (one ? T(`${one.name} owes ${fmt(one.outstanding)} — ${one.times} time${one.times === 1 ? '' : 's'}, ${one.first} to ${one.last}${paid(one)}.`, `${one.name} anadaiwa ${fmt(one.outstanding)} — mara ${one.times}, ${one.first} hadi ${one.last}${paid(one)}.`)
           : T(`Staff debt still owed: ${fmt(total)}.`, `Deni la wafanyakazi lililobaki: ${fmt(total)}.`))
         : (one ? T(`${one.name} still holds ${fmt(one.outstanding)} — since ${one.first}${paid(one)}.`, `${one.name} bado ana ${fmt(one.outstanding)} — tangu ${one.first}${paid(one)}.`)

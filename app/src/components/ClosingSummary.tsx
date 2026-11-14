@@ -52,6 +52,7 @@ export function ClosingSummary({ businessIds }: { businessIds: string[] }) {
     { k: sw ? 'Bank' : 'Bank', v: fmt0(x.bankIn), sub: true },
     { k: sw ? 'Ya kupeleka bank' : 'Amount to bank', v: fmt0(x.banked), sub: true },
     { k: sw ? 'Matumizi, hasara na madeni (kwenye kufunga)' : 'Expenses, losses and staff debt (in the closing)', v: fmt0(out), sub: true },
+    ...(x.credit > 0 ? [{ k: sw ? 'Mikopo ya wateja' : 'Customer credit', v: fmt0(x.credit), sub: true }] : []),
     ...(x.held > 0 ? [{ k: sw ? 'Iko kwa watu (haijawekwa)' : 'Held by people (unbanked)', v: fmt0(x.held), sub: true }] : []),
     {
       k: sw ? 'Pungufu / ziada' : 'Short / over',
