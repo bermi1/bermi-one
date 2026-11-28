@@ -2,7 +2,7 @@
 // someone on WhatsApp. Both read the same aggregated ReportData.
 
 import { countryByCode } from './countries';
-import { esc, footer, masthead, openPrintable, printButton, printCss } from './printKit';
+import { brandCover, brandCss, brandFooter, esc, openPrintable, printButton, printCss } from './printKit';
 import { collectedOf, highlightsOf, type ReportData } from './reporting';
 import { sameDebtor } from './debtors';
 import type { OwedPerson } from './owed';
@@ -18,7 +18,7 @@ const T = {
     oExp: 'O.Exp', sDebt: 'S.Debt', total: 'TOTAL',
     lossesTable: 'Losses & damages', topExpenses: 'Top expenses', description: 'Description', amount: 'Amount',
     highlights: 'Key highlights', bestDay: 'Best sales day', avgProfit: 'Avg daily profit', margin: 'Profit margin',
-    footer: 'Bermi One', noData: 'No verified closings in this period.', day: 'day', days: 'days',
+    footer: 'Bermi One', noData: 'No verified closings in this period.', day: 'day', days: 'days', prepared: 'Prepared', downloadPdf: 'Download PDF / Print', businessCol: 'Business',
     whoOwes: 'Staff debt by person', whoHolds: 'Money held by people (unbanked)', held: 'Held / unbanked', whoCredit: 'Customers on credit', credit: 'Customer credit', gapsTitle: 'Short / over by day', countedBy: 'Counted by', stillNow: 'Still now', allBalanced: 'Every closing balanced.', net: 'Net', person: 'Name', times: 'Times', dates: 'Dates', alsoWritten: 'also written', noDebt: 'No staff debt in this period.', timesWord: 'times', timeWord: 'time',
   },
   sw: {
@@ -30,10 +30,15 @@ const T = {
     oExp: 'Meng.', sDebt: 'Deni', total: 'JUMLA',
     lossesTable: 'Hasara na uharibifu', topExpenses: 'Matumizi makubwa', description: 'Maelezo', amount: 'Kiasi',
     highlights: 'Mambo muhimu', bestDay: 'Siku bora ya mauzo', avgProfit: 'Wastani wa faida', margin: 'Kiwango cha faida',
-    footer: 'Bermi One', noData: 'Hakuna closing iliyo verified kipindi hiki.', day: 'siku', days: 'siku',
+    footer: 'Bermi One', noData: 'Hakuna closing iliyo verified kipindi hiki.', day: 'siku', days: 'siku', prepared: 'Imeandaliwa', downloadPdf: 'Pakua PDF / Chapisha', businessCol: 'Biashara',
     whoOwes: 'Madeni kwa kila mtu', whoHolds: 'Pesa iliyo kwa watu (haijawekwa)', held: 'Iko kwa watu', whoCredit: 'Wateja wanaodaiwa', credit: 'Mikopo ya wateja', gapsTitle: 'Pungufu / ziada kwa siku', countedBy: 'Imehesabiwa na', stillNow: 'Bado sasa', allBalanced: 'Kila closing imelingana.', net: 'Jumla', person: 'Jina', times: 'Mara', dates: 'Tarehe', alsoWritten: 'pia imeandikwa', noDebt: 'Hakuna deni la mfanyakazi kipindi hiki.', timesWord: 'mara', timeWord: 'mara',
   },
 } as const;
+
+/** 1 Nov 2026 / 1 Nov 2026 (sw-TZ month names). */
+function prettyDate(iso: string, lang: Lang): string {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === 'sw' ? 'sw-TZ' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
 
 export function buildComprehensiveReportHtml(data: ReportData, lang: Lang): string {
   const L = T[lang];
@@ -125,7 +130,7 @@ export function buildComprehensiveReportHtml(data: ReportData, lang: Lang): stri
   const overSum = data.gaps.filter((g) => g.amount < 0).reduce((s, g) => s - g.amount, 0);
   const gapsTable = `<h2>${L.gapsTitle}</h2>${data.gaps.length ? `
     <table>
-      <thead><tr><th>${L.date}</th>${data.businesses.length > 1 ? `<th>${L.description}</th>` : ''}<th>${L.countedBy}</th><th class="n">${L.balance}</th></tr></thead>
+      <thead><tr><th>${L.date}</th>${data.businesses.length > 1 ? `<th>${L.businessCol}</th>` : ''}<th>${L.countedBy}</th><th class="n">${L.balance}</th></tr></thead>
       <tbody>${data.gaps.map((g) => `<tr>
         <td>${g.date}</td>${data.businesses.length > 1 ? `<td>${esc(g.business || '')}</td>` : ''}<td>${esc(g.by || '—')}</td>
         <td class="n b ${g.amount > 0 ? 'bad' : ''}">${shortOver(g.amount)}</td></tr>`).join('')}
@@ -140,17 +145,18 @@ export function buildComprehensiveReportHtml(data: ReportData, lang: Lang): stri
 <head>
 <meta charset="utf-8" />
 <title>${esc(names)} — ${L.title}</title>
-<style>${printCss('landscape')}
+<style>${printCss('landscape')}${brandCss()}
   .kpis { grid-template-columns: repeat(5, 1fr); }
 </style>
 </head>
-<body>
-  ${printButton()}
-  ${masthead({
-    business: names,
-    meta: `${L.period}: ${data.from} → ${data.to}`,
-    kind: L.title,
-    badge: { text: `${days.length} ${days.length === 1 ? L.day : L.days}`, tone: 'plain' },
+<body class="brand-report">
+  ${printButton(L.downloadPdf)}
+  ${brandCover({
+    business: data.businesses.map((b) => b.name).join(' · '),
+    title: L.title,
+    period: `${prettyDate(data.from, lang)} – ${prettyDate(data.to, lang)}`,
+    badge: `${days.length} ${days.length === 1 ? L.day : L.days}`,
+    prepared: `${L.prepared} ${prettyDate(new Date().toISOString().slice(0, 10), lang)}`,
   })}
 
   ${days.length === 0 ? `<div class="note" style="margin-top:16px">${L.noData}</div>` : `
@@ -189,7 +195,7 @@ export function buildComprehensiveReportHtml(data: ReportData, lang: Lang): stri
   </div>
   `}
 
-  ${footer(names, `${data.from} → ${data.to}`, lang, L.footer)}
+  ${brandFooter(names, `${prettyDate(data.from, lang)} – ${prettyDate(data.to, lang)}`, lang)}
 </body>
 </html>`;
 }
