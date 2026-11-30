@@ -275,12 +275,12 @@ export function Stock() {
   const statsBlock = (
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 16 }}>
         <div className="card" style={{ padding: 14 }}>
-          <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 700 }}>{L.totalStock}</div>
-          <div style={{ marginTop: 4, fontSize: 17, fontWeight: 800 }}>{totalUnits || '—'}</div>
+          <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>{L.totalStock}</div>
+          <div style={{ marginTop: 4, fontSize: 17, fontWeight: 700 }}>{totalUnits || '—'}</div>
         </div>
         <div className="card" style={{ padding: 14 }}>
-          <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 700 }}>{L.stockValue}</div>
-          <div style={{ marginTop: 4, fontSize: 17, fontWeight: 800 }}>{fmt0(totalValue)}</div>
+          <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>{L.stockValue}</div>
+          <div style={{ marginTop: 4, fontSize: 17, fontWeight: 700 }}>{fmt0(totalValue)}</div>
         </div>
       </div>
   );
@@ -294,7 +294,7 @@ export function Stock() {
         >
           <Icon name="in" size={18} />
           <span style={{ flex: 1 }}>
-            <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800 }}>{L.addStockCta}</span>
+            <span style={{ display: 'block', fontSize: 14.5, fontWeight: 700 }}>{L.addStockCta}</span>
             <span style={{ display: 'block', marginTop: 2, fontSize: 11.5, fontWeight: 600, opacity: 0.8 }}>{stockDestinationNote}</span>
           </span>
           <Icon name="right" size={16} style={{ opacity: 0.7 }} />
@@ -307,7 +307,7 @@ export function Stock() {
         </button>
       )}
       {!reorderMode && !editAllMode && canTransfer && owner && (
-        <button id="open-transfers" type="button" className="tap" style={{ width: '100%', marginTop: -6, marginBottom: 12, fontSize: 12.5, fontWeight: 800, color: 'var(--brand)', background: 'none' }} onClick={() => setHistoryOpen(true)}>
+        <button id="open-transfers" type="button" className="tap" style={{ width: '100%', marginTop: -6, marginBottom: 12, fontSize: 12.5, fontWeight: 700, color: 'var(--brand)', background: 'none' }} onClick={() => setHistoryOpen(true)}>
           {lang === 'sw' ? 'Ona na rudisha uhamisho' : 'See and undo transfers'}
         </button>
       )}
@@ -369,7 +369,7 @@ export function Stock() {
               key={id}
               className="tap"
               onClick={() => setTab(id)}
-              style={{ flex: 1, padding: '9px 0', borderRadius: 10, fontSize: 13, fontWeight: 700, background: tab === id ? 'var(--card2)' : 'transparent', color: tab === id ? 'var(--ink)' : 'var(--ink3)' }}
+              style={{ flex: 1, padding: '9px 0', borderRadius: 10, fontSize: 13, fontWeight: 600, background: tab === id ? 'var(--card2)' : 'transparent', color: tab === id ? 'var(--ink)' : 'var(--ink3)' }}
             >
               {label}
             </button>
@@ -390,7 +390,7 @@ export function Stock() {
 
       {editAllMode && (
         <div className="card" style={{ padding: 12, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 10, background: 'var(--brandSoft)' }}>
-          <div style={{ flex: 1, fontSize: 12.5, fontWeight: 700, color: 'var(--brand)' }}>
+          <div style={{ flex: 1, fontSize: 12.5, fontWeight: 600, color: 'var(--brand)' }}>
             {pendingCount} {L.changed}
           </div>
           <button className="chip tap" style={{ padding: '6px 12px', fontSize: 12 }} onClick={cancelEditAll}>{L.cancel}</button>
@@ -412,13 +412,13 @@ export function Stock() {
                 key={c}
                 className="tap"
                 onClick={() => setCat(c)}
-                style={{ flexShrink: 0, padding: '8px 14px', borderRadius: 12, fontSize: 12.5, fontWeight: 700, background: cat === c ? 'var(--brand)' : 'var(--card)', color: cat === c ? 'var(--brandInk)' : 'var(--ink2)', border: '1px solid var(--line)', textTransform: 'capitalize' }}
+                style={{ flexShrink: 0, padding: '8px 14px', borderRadius: 12, fontSize: 12.5, fontWeight: 600, background: cat === c ? 'var(--brand)' : 'var(--card)', color: cat === c ? 'var(--brandInk)' : 'var(--ink2)', border: '1px solid var(--line)', textTransform: 'capitalize' }}
               >
                 {c}
               </button>
             ))}
             <button className="tap" onClick={() => setReorderMode(true)}
-              style={{ flexShrink: 0, marginLeft: 'auto', padding: '8px 12px', borderRadius: 12, fontSize: 12.5, fontWeight: 700, background: 'var(--card)', color: 'var(--ink2)', border: '1px solid var(--line)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              style={{ flexShrink: 0, marginLeft: 'auto', padding: '8px 12px', borderRadius: 12, fontSize: 12.5, fontWeight: 600, background: 'var(--card)', color: 'var(--ink2)', border: '1px solid var(--line)', display: 'flex', alignItems: 'center', gap: 6 }}>
               <Icon name="grip" size={13} /> {L.reorderProducts}
             </button>
           </div>
@@ -431,8 +431,8 @@ export function Stock() {
             <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 8px', borderBottom: i === products.length - 1 ? 'none' : '1px solid var(--line)' }}>
               <Icon name="grip" size={16} style={{ color: 'var(--ink3)' }} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 14, fontWeight: 700 }}>{p.name}</div>
-                <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600, textTransform: 'capitalize' }}>{p.cat}</div>
+                <div style={{ fontSize: 14, fontWeight: 600 }}>{p.name}</div>
+                <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 500, textTransform: 'capitalize' }}>{p.cat}</div>
               </div>
               <button className="icon-btn tap" style={{ width: 32, height: 32 }} onClick={() => move(p, -1)} disabled={i === 0}>
                 <Icon name="up" size={14} />
@@ -452,10 +452,10 @@ export function Stock() {
             <div key={groupCat} style={{ marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px 8px' }}>
                 <div style={{ width: 8, height: 8, borderRadius: 3, background: tv.ink, flexShrink: 0 }} />
-                <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{groupCat}</div>
-                <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 700 }}>{items.length}</div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{groupCat}</div>
+                <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>{items.length}</div>
                 <div style={{ flex: 1 }} />
-                <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700 }}>{groupUnits || '—'} · {groupValue ? short(groupValue) : '—'}</div>
+                <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{groupUnits || '—'} · {groupValue ? short(groupValue) : '—'}</div>
               </div>
 
               <div className="card" style={{ padding: 6 }}>
@@ -472,7 +472,7 @@ export function Stock() {
                         <input
                           value={e.name !== undefined ? e.name : p.name}
                           onChange={(ev) => editField(p.id, { name: ev.target.value })}
-                          style={{ width: '100%', padding: '7px 9px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--card2)', fontSize: 13, fontWeight: 700, marginBottom: 6 }}
+                          style={{ width: '100%', padding: '7px 9px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--card2)', fontSize: 13, fontWeight: 600, marginBottom: 6 }}
                         />
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
                           {([
@@ -481,19 +481,19 @@ export function Stock() {
                             ['profit', L.profitPerUnit, p.profit],
                           ] as const).map(([key, label, fallback]) => (
                             <label key={key} style={{ display: 'block' }}>
-                              <span style={{ fontSize: 9.5, color: 'var(--ink3)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.3 }}>{label}</span>
+                              <span style={{ fontSize: 9.5, color: 'var(--ink3)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.3 }}>{label}</span>
                               {key === 'opening' ? (
                                 <QtyInput
                                   value={e[key] ?? fallback}
                                   onValue={(n) => editField(p.id, { opening: n ?? 0 })}
-                                  style={{ width: '100%', padding: '6px 8px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--card2)', fontSize: 12.5, fontWeight: 700 }}
+                                  style={{ width: '100%', padding: '6px 8px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--card2)', fontSize: 12.5, fontWeight: 600 }}
                                 />
                               ) : (
                                 <input
                                   inputMode="numeric"
                                   value={num(e[key], fallback)}
                                   onChange={(ev) => editField(p.id, { [key]: Number(ev.target.value.replace(/[^0-9]/g, '') || 0) })}
-                                  style={{ width: '100%', padding: '6px 8px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--card2)', fontSize: 12.5, fontWeight: 700 }}
+                                  style={{ width: '100%', padding: '6px 8px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--card2)', fontSize: 12.5, fontWeight: 600 }}
                                 />
                               )}
                             </label>
@@ -525,7 +525,7 @@ export function Stock() {
                           <Icon name={p.icon} size={16} />
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: 14, fontWeight: 700 }}>{p.name}</div>
+                          <div style={{ fontSize: 14, fontWeight: 600 }}>{p.name}</div>
                           {editing ? (
                             <div style={{ display: 'flex', gap: 6, marginTop: 5, alignItems: 'center' }} onClick={(e) => e.stopPropagation()}>
                               <input
@@ -548,11 +548,11 @@ export function Stock() {
                               </button>
                             </div>
                           ) : (
-                            <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
+                            <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
                               {fmt(p.price)}
                               {owner && <> · {lang === 'sw' ? 'faida' : 'profit'} {fmt(p.profit)}</>}
                               {p.incoming > 0 && (
-                                <span style={{ fontSize: 9.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.3, color: 'var(--warn)', background: 'var(--warnSoft)', padding: '2px 6px', borderRadius: 5, whiteSpace: 'nowrap' }}>
+                                <span style={{ fontSize: 9.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.3, color: 'var(--warn)', background: 'var(--warnSoft)', padding: '2px 6px', borderRadius: 5, whiteSpace: 'nowrap' }}>
                                   +{p.incoming} {L.heldForNextCount}
                                 </span>
                               )}
@@ -567,8 +567,8 @@ export function Stock() {
                           )}
                         </div>
                         <div style={{ textAlign: 'right' }}>
-                          <div style={{ fontSize: 14, fontWeight: 800, color: qty < p.low ? 'var(--warn)' : 'var(--ink)' }}>{qty || '—'}</div>
-                          <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 600 }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: qty < p.low ? 'var(--warn)' : 'var(--ink)' }}>{qty || '—'}</div>
+                          <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 500 }}>
                             {p.unit}{p.added > 0 ? ` · +${roundQty(p.added)}` : p.added < 0 ? ` · −${roundQty(-p.added)} ${lang === 'sw' ? 'zimetolewa' : 'sent out'}` : ''}
                           </div>
                         </div>
@@ -598,8 +598,8 @@ export function Stock() {
         {confirmDelete && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div className="card" style={{ padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 13, color: 'var(--ink2)', fontWeight: 600, textTransform: 'capitalize' }}>{confirmDelete.cat}</span>
-              <span style={{ fontSize: 14, fontWeight: 800 }}>{currentQty(confirmDelete, counts)} {confirmDelete.unit}</span>
+              <span style={{ fontSize: 13, color: 'var(--ink2)', fontWeight: 500, textTransform: 'capitalize' }}>{confirmDelete.cat}</span>
+              <span style={{ fontSize: 14, fontWeight: 700 }}>{currentQty(confirmDelete, counts)} {confirmDelete.unit}</span>
             </div>
             <div style={{ fontSize: 13.5, color: 'var(--ink2)', lineHeight: 1.5 }}>{L.deleteProductWarning}</div>
             <div style={{ display: 'flex', gap: 10 }}>
@@ -667,7 +667,7 @@ export function Stock() {
 
           {bulkTable && bulkColumnMap.length > 0 && (
             <div className="card" style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>
+              <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>
                 {L.matchColumns}
               </div>
               {bulkColumnMap.map((field, ix) => {
@@ -676,7 +676,7 @@ export function Stock() {
                 return (
                   <div key={ix} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 12.5, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{headerLabel}</div>
+                      <div style={{ fontSize: 12.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{headerLabel}</div>
                       {sample && (
                         <div style={{ fontSize: 11, color: 'var(--ink3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {lang === 'sw' ? 'mfano' : 'e.g.'} {sample}
@@ -708,12 +708,12 @@ export function Stock() {
           {bulkRows.length > 0 && (
             <div style={{ display: 'flex', gap: 8 }}>
               <div className="card" style={{ flex: 1, padding: 10, textAlign: 'center' }}>
-                <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--brand)' }}>{bulkSplit.fresh.length}</div>
-                <div style={{ fontSize: 10, color: 'var(--ink3)', fontWeight: 700 }}>{lang === 'sw' ? 'MPYA' : 'NEW'}</div>
+                <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--brand)' }}>{bulkSplit.fresh.length}</div>
+                <div style={{ fontSize: 10, color: 'var(--ink3)', fontWeight: 600 }}>{lang === 'sw' ? 'MPYA' : 'NEW'}</div>
               </div>
               <div className="card" style={{ flex: 1, padding: 10, textAlign: 'center' }}>
-                <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--ok)' }}>{bulkSplit.updates.length}</div>
-                <div style={{ fontSize: 10, color: 'var(--ink3)', fontWeight: 700 }}>{(lang === 'sw' ? 'SASISHO' : 'UPDATES')}</div>
+                <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--ok)' }}>{bulkSplit.updates.length}</div>
+                <div style={{ fontSize: 10, color: 'var(--ink3)', fontWeight: 600 }}>{(lang === 'sw' ? 'SASISHO' : 'UPDATES')}</div>
               </div>
             </div>
           )}
@@ -725,9 +725,9 @@ export function Stock() {
             <div className="card" style={{ padding: 6, maxHeight: 220, overflowY: 'auto' }}>
               {bulkRows.slice(0, 20).map((r, i) => (
                 <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '8px 8px', borderBottom: i === Math.min(bulkRows.length, 20) - 1 ? 'none' : '1px solid var(--line)', fontSize: 12.5 }}>
-                  <div style={{ flex: 1, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</div>
+                  <div style={{ flex: 1, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</div>
                   <div style={{ color: 'var(--ink3)' }}>{r.opening} {r.unit}</div>
-                  <div style={{ fontWeight: 700 }}>{fmt(r.price)}</div>
+                  <div style={{ fontWeight: 600 }}>{fmt(r.price)}</div>
                 </div>
               ))}
               {bulkRows.length > 20 && (

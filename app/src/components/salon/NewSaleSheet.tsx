@@ -137,10 +137,10 @@ export function NewSaleSheet({ open, onClose, fromAppointment, initialServiceId,
       <div className="s-label">{sw ? 'Mteja' : 'Client'}</div>
       {client ? (
         <div className="card s-row" style={{ padding: '10px 12px' }}>
-          <div style={{ width: 34, height: 34, borderRadius: 11, background: 'var(--brandSoft)', color: 'var(--brand)', display: 'grid', placeItems: 'center', fontWeight: 800 }}>{client.name.slice(0, 1).toUpperCase()}</div>
+          <div style={{ width: 34, height: 34, borderRadius: 11, background: 'var(--brandSoft)', color: 'var(--brand)', display: 'grid', placeItems: 'center', fontWeight: 700 }}>{client.name.slice(0, 1).toUpperCase()}</div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontWeight: 800, fontSize: 14 }}>{client.name}</div>
-            <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700 }}>{client.visits} {sw ? 'ziara' : 'visits'} · {fmt(client.total_spent)}{client.notes ? ` · ${client.notes}` : ''}</div>
+            <div style={{ fontWeight: 700, fontSize: 14 }}>{client.name}</div>
+            <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{client.visits} {sw ? 'ziara' : 'visits'} · {fmt(client.total_spent)}{client.notes ? ` · ${client.notes}` : ''}</div>
           </div>
           <button type="button" className="chip tap" onClick={() => setClient(null)}>{sw ? 'Badilisha' : 'Change'}</button>
         </div>
@@ -152,8 +152,8 @@ export function NewSaleSheet({ open, onClose, fromAppointment, initialServiceId,
               {matches.map((c) => (
                 <button key={c.id} type="button" className="s-svc tap" onClick={() => { setClient(c); setQuery(''); }}>
                   <Icon name="user" size={14} />
-                  <span style={{ flex: 1, fontWeight: 800, fontSize: 13.5 }}>{c.name}</span>
-                  <span style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700 }}>{c.phone || ''}</span>
+                  <span style={{ flex: 1, fontWeight: 700, fontSize: 13.5 }}>{c.name}</span>
+                  <span style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{c.phone || ''}</span>
                 </button>
               ))}
             </div>
@@ -162,7 +162,7 @@ export function NewSaleSheet({ open, onClose, fromAppointment, initialServiceId,
             <input className="s-input" placeholder={sw ? 'Jina (hiari)' : 'Name (optional)'} value={name} onChange={(e) => setName(e.target.value)} />
             <input className="s-input" placeholder={sw ? 'Simu (hiari)' : 'Phone (optional)'} inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
           </div>
-          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 5 }}>
+          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500, marginTop: 5 }}>
             {sw ? 'Ukiacha wazi ni "mteja wa kupita". Ukiweka simu, mteja anahifadhiwa na historia yake.' : 'Leave blank for a walk-in. Add a phone and the client is saved with their history.'}
           </div>
         </>
@@ -193,8 +193,8 @@ export function NewSaleSheet({ open, onClose, fromAppointment, initialServiceId,
                 {on && <Icon name="check" size={11} />}
               </span>
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'block', fontSize: 13, fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.name}</span>
-                <span style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700 }}>{fmt(Number(s.price))} · {s.duration_min}′</span>
+                <span style={{ display: 'block', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.name}</span>
+                <span style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{fmt(Number(s.price))} · {s.duration_min}′</span>
               </span>
             </button>
           );
@@ -207,9 +207,9 @@ export function NewSaleSheet({ open, onClose, fromAppointment, initialServiceId,
           {lines.map((l, i) => (
             <div key={l.service_id || i} className="s-row" style={{ padding: '6px 0', borderTop: i ? '1px solid var(--line)' : undefined }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 800 }}>{l.name}</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700 }}>{l.name}</div>
                 {l.price_charged !== l.list_price && (
-                  <div style={{ fontSize: 11, fontWeight: 700, color: l.price_charged > l.list_price ? 'var(--ok)' : 'var(--warn)' }}>
+                  <div style={{ fontSize: 11, fontWeight: 600, color: l.price_charged > l.list_price ? 'var(--ok)' : 'var(--warn)' }}>
                     {sw ? 'Bei ya orodha' : 'List'} {fmt(l.list_price)}
                   </div>
                 )}
@@ -233,10 +233,10 @@ export function NewSaleSheet({ open, onClose, fromAppointment, initialServiceId,
             <input className="s-input" inputMode="numeric" placeholder={sw ? 'Bakshishi' : 'Tip'} value={tip} onChange={(e) => setTip(e.target.value.replace(/[^0-9.]/g, ''))} />
           </div>
           <div className="s-row" style={{ marginTop: 10, justifyContent: 'space-between' }}>
-            <span style={{ fontSize: 12.5, color: 'var(--ink2)', fontWeight: 700 }}>
+            <span style={{ fontSize: 12.5, color: 'var(--ink2)', fontWeight: 600 }}>
               {owner && barberId ? `${sw ? 'Kamisheni' : 'Commission'} ${fmt(commission)}` : `${lines.length} ${sw ? 'huduma' : lines.length === 1 ? 'service' : 'services'}`}
             </span>
-            <span style={{ fontSize: 20, fontWeight: 800, letterSpacing: -0.4 }}>{fmt(totals.total)}</span>
+            <span style={{ fontSize: 20, fontWeight: 700, letterSpacing: -0.4 }}>{fmt(totals.total)}</span>
           </div>
         </div>
       )}
@@ -260,7 +260,7 @@ export function NewSaleSheet({ open, onClose, fromAppointment, initialServiceId,
       )}
       <input className="s-input" style={{ marginTop: 8 }} placeholder={sw ? 'Maelezo (hiari) — mfano "#1 pembeni, #3 juu"' : 'Note (optional) — e.g. "#1 sides, #3 top"'} value={note} onChange={(e) => setNote(e.target.value)} />
 
-      {error && <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 12, background: 'var(--badSoft)', color: 'var(--bad)', fontSize: 12.5, fontWeight: 700 }}>{error}</div>}
+      {error && <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 12, background: 'var(--badSoft)', color: 'var(--bad)', fontSize: 12.5, fontWeight: 600 }}>{error}</div>}
       <button type="button" className="btn-primary tap" style={{ width: '100%', marginTop: 14, border: 'none' }} data-disabled={busy || !lines.length} onClick={save}>
         {busy ? (sw ? 'Inahifadhi…' : 'Saving…') : `${sw ? 'Lipwa' : 'Paid'} · ${fmt(totals.total)}`}
       </button>

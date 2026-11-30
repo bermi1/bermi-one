@@ -59,8 +59,8 @@ export function Services() {
             {list.map((s, i) => (
               <div key={s.id} className={owner ? 's-row tap' : 's-row'} onClick={owner ? () => setEdit(s) : undefined} style={{ padding: '11px 0', borderTop: i ? '1px solid var(--line)' : undefined, opacity: s.active ? 1 : 0.5 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 800 }}>{s.name}{!s.active && <span style={{ fontSize: 11, color: 'var(--ink3)' }}> · {sw ? 'imezimwa' : 'hidden'}</span>}</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700 }}>{s.duration_min} {sw ? 'dakika' : 'min'}{owner && s.commission_pct ? ` · ${s.commission_pct}% ${sw ? 'kamisheni' : 'commission'}` : ''}</div>
+                  <div style={{ fontSize: 14, fontWeight: 700 }}>{s.name}{!s.active && <span style={{ fontSize: 11, color: 'var(--ink3)' }}> · {sw ? 'imezimwa' : 'hidden'}</span>}</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{s.duration_min} {sw ? 'dakika' : 'min'}{owner && s.commission_pct ? ` · ${s.commission_pct}% ${sw ? 'kamisheni' : 'commission'}` : ''}</div>
                 </div>
                 <b style={{ fontSize: 14 }}>{fmt(Number(s.price))}</b>
               </div>
@@ -72,7 +72,7 @@ export function Services() {
       {owner && (
         <>
           <div className="s-label">{sw ? 'Timu' : 'Team'}</div>
-          <div style={{ fontSize: 12, color: 'var(--ink2)', fontWeight: 600, marginBottom: 8, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 12, color: 'var(--ink2)', fontWeight: 500, marginBottom: 8, lineHeight: 1.5 }}>
             {sw ? 'Kinyozi anarekodi kazi yake tu. Keshia anarekodi kwa kinyozi yeyote. Asilimia ya kamisheni ikiwekwa hapa inachukua nafasi ya asilimia ya kila huduma; bakshishi yote ni ya kinyozi.' : 'A barber records their own work. A cashier records for any barber. A commission rate here overrides each service’s rate; tips always go to the barber.'}
           </div>
           {staffMembers.length === 0 ? (
@@ -84,12 +84,12 @@ export function Services() {
                 return (
                   <div key={m.id} style={{ padding: '10px 0', borderTop: i ? '1px solid var(--line)' : undefined }}>
                     <div className="s-row">
-                      <span style={{ flex: 1, fontWeight: 800, fontSize: 13.5 }}>{m.name}</span>
+                      <span style={{ flex: 1, fontWeight: 700, fontSize: 13.5 }}>{m.name}</span>
                       {role !== 'cashier' && (
                         <>
                           <input className="s-input" inputMode="numeric" aria-label={`${m.name} commission`} style={{ width: 70, textAlign: 'right', padding: '7px 10px' }} placeholder="—" value={rates[m.id] || ''}
                             onChange={(e) => setRates((r) => ({ ...r, [m.id]: e.target.value.replace(/[^0-9.]/g, '') }))} />
-                          <span style={{ fontWeight: 800, color: 'var(--ink3)' }}>%</span>
+                          <span style={{ fontWeight: 700, color: 'var(--ink3)' }}>%</span>
                         </>
                       )}
                     </div>
@@ -114,7 +114,7 @@ export function Services() {
               [sw ? 'Kutoa punguzo' : 'Give discounts', discountOk, setDiscountOk],
             ].map(([label, on, set], i) => (
               <label key={String(label)} className="s-row" style={{ padding: '11px 0', borderTop: i ? '1px solid var(--line)' : undefined, cursor: 'pointer' }}>
-                <span style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>{label as string}</span>
+                <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600 }}>{label as string}</span>
                 <input type="checkbox" checked={on as boolean} onChange={(e) => (set as (v: boolean) => void)(e.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--brand)' }} />
               </label>
             ))}
@@ -123,15 +123,15 @@ export function Services() {
           <div className="s-label">{sw ? 'Foleni na miadi' : 'Queue & appointments'}</div>
           <label className="card s-row" style={{ padding: '12px 14px', cursor: 'pointer', marginBottom: 8 }}>
             <span style={{ flex: 1 }}>
-              <span style={{ display: 'block', fontSize: 13.5, fontWeight: 800 }}>{sw ? 'Foleni ya namba (wateja wa kupita)' : 'Walk-in queue with numbers'}</span>
-              <span style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{sw ? 'Wateja wanaona foleni ya leo mtandaoni na kupata namba — bila msimbo.' : 'Clients see today’s queue online and get a number — no codes.'}</span>
+              <span style={{ display: 'block', fontSize: 13.5, fontWeight: 700 }}>{sw ? 'Foleni ya namba (wateja wa kupita)' : 'Walk-in queue with numbers'}</span>
+              <span style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>{sw ? 'Wateja wanaona foleni ya leo mtandaoni na kupata namba — bila msimbo.' : 'Clients see today’s queue online and get a number — no codes.'}</span>
             </span>
             <input type="checkbox" checked={queueOn} onChange={(e) => setQueueOn(e.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--brand)' }} />
           </label>
           <label className="card s-row" style={{ padding: '12px 14px', cursor: 'pointer' }}>
             <span style={{ flex: 1 }}>
-              <span style={{ display: 'block', fontSize: 13.5, fontWeight: 800 }}>{sw ? 'Pokea miadi na booking mtandaoni' : 'Take appointments and online bookings'}</span>
-              <span style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{sw ? 'Zima kama duka lako ni la wateja wa kupita tu.' : 'Leave off if your shop runs on walk-ins.'}</span>
+              <span style={{ display: 'block', fontSize: 13.5, fontWeight: 700 }}>{sw ? 'Pokea miadi na booking mtandaoni' : 'Take appointments and online bookings'}</span>
+              <span style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>{sw ? 'Zima kama duka lako ni la wateja wa kupita tu.' : 'Leave off if your shop runs on walk-ins.'}</span>
             </span>
             <input type="checkbox" checked={bookingsOn} onChange={(e) => setBookingsOn(e.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--brand)' }} />
           </label>
@@ -146,7 +146,7 @@ export function Services() {
               const h = hours[k];
               return (
                 <div key={k} className="s-row" style={{ padding: '8px 0', borderTop: i ? '1px solid var(--line)' : undefined }}>
-                  <span style={{ width: 38, fontWeight: 800, fontSize: 13 }}>{sw ? DAYS_SW[i] : d}</span>
+                  <span style={{ width: 38, fontWeight: 700, fontSize: 13 }}>{sw ? DAYS_SW[i] : d}</span>
                   {h ? (
                     <>
                       <input type="time" aria-label={`${d} open`} className="s-input" style={{ padding: '7px 8px', width: 'auto', flex: 1 }} value={h[0]} onChange={(e) => setHours((x) => ({ ...x, [k]: [e.target.value, h[1]] }))} />
@@ -156,7 +156,7 @@ export function Services() {
                     </>
                   ) : (
                     <>
-                      <span style={{ flex: 1, color: 'var(--ink3)', fontWeight: 700, fontSize: 13 }}>{sw ? 'Imefungwa' : 'Closed'}</span>
+                      <span style={{ flex: 1, color: 'var(--ink3)', fontWeight: 600, fontSize: 13 }}>{sw ? 'Imefungwa' : 'Closed'}</span>
                       <button type="button" className="chip tap" onClick={() => setHours((x) => ({ ...x, [k]: DEFAULT_HOURS[k] }))}>{sw ? 'Fungua' : 'Open'}</button>
                     </>
                   )}
@@ -205,11 +205,11 @@ function ServiceSheet({ service, onClose, onSave }: { service: Partial<SalonServ
           {['Hair', 'Beard', 'Care', 'Colour', 'Kids', 'Ladies'].map((c) => <button key={c} type="button" aria-pressed={f.category === c} onClick={() => set('category', c)}>{c}</button>)}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-          <label style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--ink3)' }}>{sw ? 'Bei' : 'Price'}
+          <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink3)' }}>{sw ? 'Bei' : 'Price'}
             <input className="s-input" inputMode="numeric" value={String(f.price ?? '')} onChange={(e) => set('price', e.target.value.replace(/[^0-9.]/g, ''))} /></label>
-          <label style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--ink3)' }}>{sw ? 'Dakika' : 'Minutes'}
+          <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink3)' }}>{sw ? 'Dakika' : 'Minutes'}
             <input className="s-input" inputMode="numeric" value={String(f.duration_min ?? '')} onChange={(e) => set('duration_min', e.target.value.replace(/[^0-9]/g, ''))} /></label>
-          <label style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--ink3)' }}>{sw ? 'Kamisheni %' : 'Commission %'}
+          <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink3)' }}>{sw ? 'Kamisheni %' : 'Commission %'}
             <input className="s-input" inputMode="numeric" value={String(f.commission_pct ?? '')} onChange={(e) => set('commission_pct', e.target.value.replace(/[^0-9.]/g, ''))} /></label>
         </div>
         {service.id && (
@@ -218,7 +218,7 @@ function ServiceSheet({ service, onClose, onSave }: { service: Partial<SalonServ
           </button>
         )}
       </div>
-      {error && <div style={{ marginTop: 10, color: 'var(--bad)', fontSize: 12.5, fontWeight: 700 }}>{error}</div>}
+      {error && <div style={{ marginTop: 10, color: 'var(--bad)', fontSize: 12.5, fontWeight: 600 }}>{error}</div>}
       <button type="button" className="btn-primary tap" style={{ width: '100%', marginTop: 14, border: 'none' }} onClick={async () => {
         if (!f.name?.trim()) { setError(sw ? 'Weka jina.' : 'Add a name.'); return; }
         const err = await onSave({ ...f, name: f.name });

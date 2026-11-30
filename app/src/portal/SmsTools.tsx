@@ -57,7 +57,7 @@ export function SmsTools() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <span className="hq-dot" style={{ background: on ? 'var(--ok)' : 'var(--bad)' }} />
         <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 800 }}>SMS (BRIQ)</div>
+          <div style={{ fontWeight: 700 }}>SMS (BRIQ)</div>
           <div style={{ fontSize: 12.5, color: 'var(--ink2)' }}>
             {!o ? '…' : on ? (sw ? 'Imewashwa — ujumbe unatumwa.' : 'On — messages are going out.')
               : (sw ? 'Imezimwa — hakuna ufunguo wa SMS. Ujumbe unasubiri kwenye foleni.' : 'Off — no SMS key. Messages wait in the queue until one is saved.')}
@@ -68,7 +68,7 @@ export function SmsTools() {
       </div>
 
       {o && (
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 10, fontSize: 12.5, fontWeight: 700 }}>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 10, fontSize: 12.5, fontWeight: 600 }}>
           {['queued', 'sent', 'failed', 'skipped'].map((k) => (
             <span key={k} style={{ color: tone(k) }}>{o.counts[k] || 0} {k}</span>
           ))}
@@ -80,19 +80,19 @@ export function SmsTools() {
         <input className="hq-input" type="password" autoComplete="off" placeholder={o?.key_saved ? (sw ? 'Ufunguo umehifadhiwa — weka mpya kubadilisha' : 'Key saved — paste a new one to replace it') : (sw ? 'Ufunguo wa API wa BRIQ' : 'BRIQ API key')} value={key} onChange={(e) => setKey(e.target.value)} />
         <input className="hq-input" placeholder={o?.url || 'https://karibu.briq.tz/v1/message/send-instant'} value={url} onChange={(e) => setUrl(e.target.value)} />
         <input className="hq-input" maxLength={11} placeholder={`${sw ? 'Jina la mtumaji' : 'Sender name'} (${o?.sender || 'Bermi Techs'})`} value={sender} onChange={(e) => setSender(e.target.value)} />
-        <button className="hq-nav-item" style={{ justifyContent: 'center', background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 800 }} disabled={busy || (!key.trim() && !url.trim() && !sender.trim())} onClick={() => void save()}>
+        <button className="hq-nav-item" style={{ justifyContent: 'center', background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 700 }} disabled={busy || (!key.trim() && !url.trim() && !sender.trim())} onClick={() => void save()}>
           <Icon name="check" size={14} /> {busy ? '…' : (sw ? 'Hifadhi' : 'Save')}
         </button>
       </div>
-      {notice && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, color: 'var(--ok)' }}>{notice}</div>}
-      {error && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, color: 'var(--bad)' }}>{error}</div>}
+      {notice && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 600, color: 'var(--ok)' }}>{notice}</div>}
+      {error && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 600, color: 'var(--bad)' }}>{error}</div>}
 
       {o && o.recent.length > 0 && (
         <div style={{ marginTop: 14 }}>
           <div className="hq-section-sub">{sw ? 'Ujumbe wa karibuni' : 'Recent messages'}</div>
           {o.recent.map((r, i) => (
             <div key={i} style={{ display: 'flex', gap: 10, padding: '7px 0', borderTop: '1px solid var(--line)', fontSize: 12.5 }}>
-              <span style={{ width: 64, fontWeight: 800, color: tone(r.status) }}>{r.status}</span>
+              <span style={{ width: 64, fontWeight: 700, color: tone(r.status) }}>{r.status}</span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <b>{r.kind}</b> → {r.recipient || '—'}
                 {r.provider_message && <span style={{ display: 'block', color: 'var(--ink3)', wordBreak: 'break-word' }}>{r.provider_message}</span>}

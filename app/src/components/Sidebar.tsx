@@ -166,7 +166,7 @@ export function Sidebar() {
                 <Icon name={it.icon} size={18} />
                 <span>{it.label}</span>
                 {owner && (it.to === '/approval' || it.to === '/home') && waitingCount > 0 && (
-                  <span className="nav-badge" style={{ marginLeft: 'auto', minWidth: 18, height: 18, padding: '0 5px', borderRadius: 9, background: 'var(--bad)', color: '#fff', fontSize: 10.5, fontWeight: 800, lineHeight: '18px', textAlign: 'center' }}>{waitingCount}</span>
+                  <span className="nav-badge" style={{ marginLeft: 'auto', minWidth: 18, height: 18, padding: '0 5px', borderRadius: 9, background: 'var(--bad)', color: '#fff', fontSize: 10.5, fontWeight: 700, lineHeight: '18px', textAlign: 'center' }}>{waitingCount}</span>
                 )}
               </NavLink>
             ))}

@@ -92,15 +92,15 @@ export function ReceiveStock({ open, onClose, note, heldForNext }: { open: boole
           style={{ padding: '10px 13px', display: 'flex', alignItems: 'center', gap: 9, background: heldForNext ? 'var(--warnSoft)' : 'var(--brandSoft)' }}
         >
           <Icon name={heldForNext ? 'clock' : 'check'} size={14} style={{ color: heldForNext ? 'var(--warn)' : 'var(--brand)', flexShrink: 0 }} />
-          <span style={{ fontSize: 12, fontWeight: 700, color: heldForNext ? 'var(--warn)' : 'var(--brand)' }}>{note}</span>
+          <span style={{ fontSize: 12, fontWeight: 600, color: heldForNext ? 'var(--warn)' : 'var(--brand)' }}>{note}</span>
         </div>
         <div className="s-seg" role="group" aria-label={sw ? 'Ongeza au ondoa' : 'Add or remove'} style={{ display: 'flex', gap: 6 }}>
           <button id="mode-add" type="button" className="chip tap" aria-pressed={!removing} onClick={() => setRemoving(false)}
-            style={{ flex: 1, padding: '9px 0', fontWeight: 800, background: !removing ? 'var(--brand)' : 'var(--card)', color: !removing ? 'var(--brandInk)' : 'var(--ink2)' }}>
+            style={{ flex: 1, padding: '9px 0', fontWeight: 700, background: !removing ? 'var(--brand)' : 'var(--card)', color: !removing ? 'var(--brandInk)' : 'var(--ink2)' }}>
             + {sw ? 'Ongeza' : 'Add'}
           </button>
           <button id="mode-remove" type="button" className="chip tap" aria-pressed={removing} onClick={() => setRemoving(true)}
-            style={{ flex: 1, padding: '9px 0', fontWeight: 800, background: removing ? 'var(--bad)' : 'var(--card)', color: removing ? '#fff' : 'var(--ink2)' }}>
+            style={{ flex: 1, padding: '9px 0', fontWeight: 700, background: removing ? 'var(--bad)' : 'var(--card)', color: removing ? '#fff' : 'var(--ink2)' }}>
             − {sw ? 'Ondoa (kosa au kurudisha)' : 'Remove (mistake or return)'}
           </button>
         </div>
@@ -117,15 +117,15 @@ export function ReceiveStock({ open, onClose, note, heldForNext }: { open: boole
         <div className="card sb" style={{ padding: 6, maxHeight: 300, overflowY: 'auto' }}>
           {groups.map(({ cat, items }) => (
             <div key={cat}>
-              <div style={{ padding: '8px 8px 4px', fontSize: 10.5, fontWeight: 800, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{cat}</div>
+              <div style={{ padding: '8px 8px 4px', fontSize: 10.5, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{cat}</div>
               {items.map((p) => {
                 const v = qty[p.id] || '';
                 const neg = removing || v.startsWith('-');
                 return (
                   <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px', borderBottom: '1px solid var(--line)' }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
-                      <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 600 }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
+                      <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 500 }}>
                         {roundQty(p.opening + p.added + p.incoming)} {p.unit} {lang === 'sw' ? 'zilizopo' : 'on hand'}
                       </div>
                     </div>
@@ -134,7 +134,7 @@ export function ReceiveStock({ open, onClose, note, heldForNext }: { open: boole
                       placeholder={removing ? '−' : '—'}
                       value={v}
                       onChange={(e) => setQty((q) => ({ ...q, [p.id]: cleanSignedQty(e.target.value) }))}
-                      style={{ width: 56, textAlign: 'center', padding: '7px 0', borderRadius: 9, border: `1px solid ${v ? (neg ? 'var(--bad)' : 'var(--brand)') : 'var(--line)'}`, background: 'var(--card2)', color: v && neg ? 'var(--bad)' : undefined, fontSize: 13.5, fontWeight: 700 }}
+                      style={{ width: 56, textAlign: 'center', padding: '7px 0', borderRadius: 9, border: `1px solid ${v ? (neg ? 'var(--bad)' : 'var(--brand)') : 'var(--line)'}`, background: 'var(--card2)', color: v && neg ? 'var(--bad)' : undefined, fontSize: 13.5, fontWeight: 600 }}
                     />
                   </div>
                 );
@@ -163,7 +163,7 @@ export function ReceiveStock({ open, onClose, note, heldForNext }: { open: boole
 
         {lines.length > 0 && (
           <div className="card" style={{ padding: 12, background: 'var(--brandSoft)' }}>
-            <div style={{ fontSize: 12.5, fontWeight: 800, color: 'var(--brand)' }}>
+            <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--brand)' }}>
               {lines.length} {lang === 'sw' ? 'bidhaa' : 'products'} · {summary()}
               {Number(spend) > 0 ? ` · ${fmt(Number(spend))}` : ''}
             </div>

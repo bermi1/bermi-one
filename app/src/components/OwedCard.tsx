@@ -68,14 +68,14 @@ export function OwedCard({ businessIds, canSettle, compact = false }: { business
   };
   const section = (title: string, rows: OwedPerson[], mode: Mode) => rows.length > 0 && (
     <div style={{ marginBottom: 6 }}>
-      <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4, margin: '6px 0 4px' }}>
+      <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4, margin: '6px 0 4px' }}>
         {title} · {fmt(rows.reduce((s, p) => s + p.outstanding, 0))}
       </div>
       {rows.map((p, i) => (
         <div key={p.name + i} className={`owed-${mode}`} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderTop: i ? '1px solid var(--line)' : 'none' }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 800 }}>{p.name}</div>
-            <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 2 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 700 }}>{p.name}</div>
+            <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500, marginTop: 2 }}>
               {p.times > 0 && (sw ? `mara ${p.times} · tangu ${p.since || p.first} (${ageText(p)})` : `${p.times} time${p.times === 1 ? '' : 's'} · since ${p.since || p.first} (${ageText(p)})`)}
               {p.settled > 0 && (mode === 'held'
                 ? (sw ? ` · imerudishwa ${fmt(p.settled)}` : ` · handed in ${fmt(p.settled)}`)
@@ -83,7 +83,7 @@ export function OwedCard({ businessIds, canSettle, compact = false }: { business
               {p.businesses.length > 0 && ` · ${p.businesses.join(', ')}`}
             </div>
           </div>
-          <div className="owed-amount-txt" data-age={age(p)} style={{ fontSize: 13.5, fontWeight: 800, color: p.outstanding < 0 ? 'var(--ok)' : ageTone(mode, p), whiteSpace: 'nowrap' }}>{fmt(p.outstanding)}</div>
+          <div className="owed-amount-txt" data-age={age(p)} style={{ fontSize: 13.5, fontWeight: 700, color: p.outstanding < 0 ? 'var(--ok)' : ageTone(mode, p), whiteSpace: 'nowrap' }}>{fmt(p.outstanding)}</div>
           {!compact && canSettle && heldBook && p.outstanding > 0 && (
             <button className="chip tap" data-settle={mode} onClick={() => open(mode, p)} style={{ padding: '6px 10px', fontSize: 11.5, color: 'var(--brand)' }}>
               {mode === 'held' ? (sw ? 'Rudisha' : 'Hand in') : mode === 'credit' ? (sw ? 'Amelipa' : 'Paid') : (sw ? 'Amelipa' : 'Repaid')}
@@ -98,18 +98,18 @@ export function OwedCard({ businessIds, canSettle, compact = false }: { business
     <div className="card owed-card" style={{ padding: 16, marginBottom: 18 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
         <Icon name="user" size={14} style={{ color: 'var(--brand)' }} />
-        <div style={{ fontSize: 13, fontWeight: 800 }}>{compact ? (sw ? 'Bado iko kwa watu' : 'Still with people') : sw ? 'Pesa iliyo kwa watu' : 'Owed to the business'}</div>
+        <div style={{ fontSize: 13, fontWeight: 700 }}>{compact ? (sw ? 'Bado iko kwa watu' : 'Still with people') : sw ? 'Pesa iliyo kwa watu' : 'Owed to the business'}</div>
       </div>
       {section(sw ? 'Haijawekwa (iko kwa mtu)' : 'Unbanked — held by', held, 'held')}
       {section(sw ? 'Madeni ya wafanyakazi' : 'Staff debt — still owed', debts, 'debt')}
       {section(sw ? 'Mikopo ya wateja' : 'Customer credit — still owed', credit, 'credit')}
       {compact && (
-        <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 4 }}>
+        <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500, marginTop: 4 }}>
           {sw ? 'Owner anarekodi pesa iliyorudishwa na malipo kwenye Cash book.' : 'The owner records hand-ins and payments in the Cash book.'}
         </div>
       )}
       {!compact && !heldBook && (
-        <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 6 }}>
+        <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500, marginTop: 6 }}>
           {sw ? 'Kurekodi malipo ya deni na pesa iliyorudishwa, endesha held_money_and_repayments.sql kwenye Supabase.' : 'To record repayments and hand-ins, run held_money_and_repayments.sql in Supabase.'}
         </div>
       )}
@@ -119,11 +119,11 @@ export function OwedCard({ businessIds, canSettle, compact = false }: { business
         {pay && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <input className="field owed-amount" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ''))} placeholder={sw ? 'Kiasi' : 'Amount'} />
-            <div style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--ink3)' }}>{pay.mode === 'held' ? (sw ? 'Imewekwa wapi?' : 'Where did it go?') : (sw ? 'Imelipwa kupitia' : 'Paid into')}</div>
+            <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink3)' }}>{pay.mode === 'held' ? (sw ? 'Imewekwa wapi?' : 'Where did it go?') : (sw ? 'Imelipwa kupitia' : 'Paid into')}</div>
             <div style={{ display: 'flex', gap: 8 }}>
               {(['cash', 'mobile', 'bank'] as const).map((a) => (
                 <button key={a} className="tap" data-to={a} onClick={() => setTo(a)}
-                  style={{ flex: 1, padding: '10px 0', borderRadius: 12, fontSize: 12.5, fontWeight: 700, background: to === a ? 'var(--brandSoft)' : 'var(--card2)', color: to === a ? 'var(--brand)' : 'var(--ink2)', border: `1.5px solid ${to === a ? 'var(--brand)' : 'transparent'}` }}>
+                  style={{ flex: 1, padding: '10px 0', borderRadius: 12, fontSize: 12.5, fontWeight: 600, background: to === a ? 'var(--brandSoft)' : 'var(--card2)', color: to === a ? 'var(--brand)' : 'var(--ink2)', border: `1.5px solid ${to === a ? 'var(--brand)' : 'transparent'}` }}>
                   {a === 'cash' ? 'Cash' : a === 'mobile' ? 'Mobile' : 'Bank'}
                 </button>
               ))}
@@ -156,12 +156,12 @@ export function HeldAlert({ businessId }: { businessId: string }) {
   const red = late.some((x) => x.days >= 3);
   return (
     <div className="card held-alert" style={{ padding: '12px 14px', marginTop: 12, background: red ? 'var(--badSoft)' : 'var(--warnSoft)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 800, color: red ? 'var(--bad)' : 'var(--warn)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, color: red ? 'var(--bad)' : 'var(--warn)' }}>
         <Icon name="lock" size={14} />
         {sw ? 'Pesa bado haijawekwa bank' : 'Money not yet banked'}
       </div>
       {late.slice(0, 4).map((x) => (
-        <div key={x.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 6, fontSize: 12.5, fontWeight: 700, color: 'var(--ink2)' }}>
+        <div key={x.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 6, fontSize: 12.5, fontWeight: 600, color: 'var(--ink2)' }}>
           <span>{x.name} · {sw ? `siku ${x.days}` : `${x.days} day${x.days === 1 ? '' : 's'}`}</span>
           <span style={{ color: x.days >= 3 ? 'var(--bad)' : 'var(--warn)' }}>{fmt(x.amount)}</span>
         </div>

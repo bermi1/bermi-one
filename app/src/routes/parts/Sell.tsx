@@ -88,7 +88,7 @@ export function Sell() {
     flash(sw ? 'Mteja ameongezwa — mchague sasa' : 'Customer added — pick them now');
   }
 
-  const chip = (on: boolean) => ({ flexShrink: 0, padding: '7px 12px', borderRadius: 999, fontSize: 12, fontWeight: 800, border: on ? '1px solid var(--brand)' : '1px solid var(--line)', background: on ? 'var(--brand)' : 'var(--card)', color: on ? 'var(--brandInk)' : 'var(--ink2)' }) as const;
+  const chip = (on: boolean) => ({ flexShrink: 0, padding: '7px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, border: on ? '1px solid var(--brand)' : '1px solid var(--line)', background: on ? 'var(--brand)' : 'var(--card)', color: on ? 'var(--brandInk)' : 'var(--ink2)' }) as const;
 
   return (
     <div className="screen sb parts-sell" style={{ paddingBottom: cart.length ? 330 : 100 }}>
@@ -117,13 +117,13 @@ export function Sell() {
             <button key={p.id} className="tap sell-row" data-part={partLabel(p)} disabled={left <= 0} onClick={() => add(p.id)}
               style={{ display: 'flex', width: '100%', alignItems: 'center', gap: 10, padding: '11px 10px', textAlign: 'left', background: inCart ? 'var(--brandSoft)' : 'transparent', border: 0, borderTop: i ? '1px solid var(--line)' : 'none', borderRadius: 12, opacity: left <= 0 ? 0.45 : 1 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 800 }}>{p.name}</div>
-                <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700, marginTop: 2 }}>
+                <div style={{ fontSize: 13.5, fontWeight: 700 }}>{p.name}</div>
+                <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 2 }}>
                   {[p.model === 'BM' ? 'Boxer' : p.model, p.variant].filter(Boolean).join(' · ') || (sw ? 'Zote' : 'All models')} · <span style={{ color: left <= 0 ? 'var(--bad)' : left <= Number(p.low) ? 'var(--warn)' : 'var(--ink3)' }}>{left <= 0 ? (sw ? 'Imeisha' : 'Out of stock') : sw ? `zimebaki ${left}` : `${left} left`}</span>
                 </div>
               </div>
-              <div style={{ fontSize: 13.5, fontWeight: 800 }}>{fmt(Number(p.price))}</div>
-              {inCart > 0 && <span style={{ minWidth: 22, height: 22, borderRadius: 11, background: 'var(--brand)', color: '#fff', fontSize: 11, fontWeight: 800, display: 'grid', placeItems: 'center' }}>{inCart}</span>}
+              <div style={{ fontSize: 13.5, fontWeight: 700 }}>{fmt(Number(p.price))}</div>
+              {inCart > 0 && <span style={{ minWidth: 22, height: 22, borderRadius: 11, background: 'var(--brand)', color: '#fff', fontSize: 11, fontWeight: 700, display: 'grid', placeItems: 'center' }}>{inCart}</span>}
             </button>
           );
         })}
@@ -137,13 +137,13 @@ export function Sell() {
                 const p = byId.get(l.product_id)!;
                 return (
                   <div key={l.product_id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 0' }}>
-                    <div style={{ flex: 1, minWidth: 0, fontSize: 12.5, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{partLabel(p)}</div>
+                    <div style={{ flex: 1, minWidth: 0, fontSize: 12.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{partLabel(p)}</div>
                     <button className="icon-btn tap" style={{ width: 28, height: 28 }} onClick={() => setQty(l.product_id, l.qty - 1)} aria-label="minus">−</button>
                     <b style={{ minWidth: 18, textAlign: 'center' }}>{l.qty}</b>
                     <button className="icon-btn tap" style={{ width: 28, height: 28 }} onClick={() => setQty(l.product_id, l.qty + 1)} aria-label="plus">+</button>
                     <input className="cart-price" inputMode="numeric" value={l.price} disabled={!owner && !p.min_price}
                       onChange={(e) => setPrice(l.product_id, Number(e.target.value.replace(/[^0-9]/g, '')) || 0)}
-                      style={{ width: 74, textAlign: 'right', padding: '5px 6px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--card2)', fontSize: 12, fontWeight: 700 }} />
+                      style={{ width: 74, textAlign: 'right', padding: '5px 6px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--card2)', fontSize: 12, fontWeight: 600 }} />
                   </div>
                 );
               })}
@@ -151,7 +151,7 @@ export function Sell() {
             <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
               {(['cash', 'mobile', 'bank', 'credit'] as PayMethod[]).map((m) => (
                 <button key={m} className="tap" data-pay={m} onClick={() => setPay(m)}
-                  style={{ flex: 1, padding: '9px 0', borderRadius: 11, fontSize: 12, fontWeight: 800, border: `1.5px solid ${pay === m ? 'var(--brand)' : 'transparent'}`, background: pay === m ? 'var(--brandSoft)' : 'var(--card2)', color: pay === m ? 'var(--brand)' : 'var(--ink2)' }}>
+                  style={{ flex: 1, padding: '9px 0', borderRadius: 11, fontSize: 12, fontWeight: 700, border: `1.5px solid ${pay === m ? 'var(--brand)' : 'transparent'}`, background: pay === m ? 'var(--brandSoft)' : 'var(--card2)', color: pay === m ? 'var(--brand)' : 'var(--ink2)' }}>
                   {payLabel(m)}
                 </button>
               ))}
@@ -177,8 +177,8 @@ export function Sell() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ textAlign: 'center' }}>
               <div style={{ width: 48, height: 48, borderRadius: 16, background: 'var(--okSoft)', color: 'var(--ok)', display: 'grid', placeItems: 'center', margin: '0 auto' }}><Icon name="check" size={22} /></div>
-              <div className="sale-total" style={{ fontSize: 24, fontWeight: 800, marginTop: 8 }}>{fmt(done.total)}</div>
-              <div style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 700 }}>{payLabel(done.pay)}{done.customer ? ` · ${done.customer}` : ''}</div>
+              <div className="sale-total" style={{ fontSize: 24, fontWeight: 700, marginTop: 8 }}>{fmt(done.total)}</div>
+              <div style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 600 }}>{payLabel(done.pay)}{done.customer ? ` · ${done.customer}` : ''}</div>
             </div>
             <button className="btn-ghost tap" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(receiptText())}`, '_blank')}>{sw ? 'Tuma risiti WhatsApp' : 'Send receipt on WhatsApp'}</button>
             <button className="btn-primary tap" onClick={() => setDone(null)}>{sw ? 'Mauzo mapya' : 'New sale'}</button>

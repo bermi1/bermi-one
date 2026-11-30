@@ -37,12 +37,12 @@ export function Clients() {
         <button type="button" aria-pressed={tab === 'lost'} onClick={() => setTab('lost')}>{sw ? 'Warudishe' : 'Win back'}{lost.length ? ` (${lost.length})` : ''}</button>
       </div>
       {tab === 'lost' && lost.length > 0 && (
-        <div style={{ fontSize: 12, color: 'var(--ink2)', fontWeight: 600, marginTop: 8, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 12, color: 'var(--ink2)', fontWeight: 500, marginTop: 8, lineHeight: 1.5 }}>
           {sw ? 'Wateja waliokuja angalau mara 2 lakini hawajarudi siku 30+. Watumie ujumbe wa WhatsApp.' : 'Regulars (2+ visits) who haven’t been back in 30+ days. Send them a WhatsApp.'}
         </div>
       )}
       {!loaded ? <div className="skeleton" style={{ height: 200, marginTop: 12 }} /> : list.length === 0 ? (
-        <div className="card" style={{ marginTop: 12, padding: 22, textAlign: 'center', color: 'var(--ink3)', fontSize: 13, fontWeight: 700 }}>
+        <div className="card" style={{ marginTop: 12, padding: 22, textAlign: 'center', color: 'var(--ink3)', fontSize: 13, fontWeight: 600 }}>
           {clients.length === 0 ? (sw ? 'Wateja wanaongezwa wenyewe unaporekodi mauzo yenye simu.' : 'Clients are added automatically when you record a sale with a phone number.') : (sw ? 'Hakuna aliyepatikana.' : 'No one matches.')}
         </div>
       ) : (
@@ -51,10 +51,10 @@ export function Clients() {
             const ago = daysSince(c.last_visit_at);
             return (
               <div key={c.id} className="s-row tap" onClick={() => setOpen(c)} style={{ padding: '11px 0', borderTop: i ? '1px solid var(--line)' : undefined }}>
-                <div style={{ width: 36, height: 36, borderRadius: 12, background: 'var(--brandSoft)', color: 'var(--brand)', display: 'grid', placeItems: 'center', fontWeight: 800, flexShrink: 0 }}>{c.name.slice(0, 1).toUpperCase()}</div>
+                <div style={{ width: 36, height: 36, borderRadius: 12, background: 'var(--brandSoft)', color: 'var(--brand)', display: 'grid', placeItems: 'center', fontWeight: 700, flexShrink: 0 }}>{c.name.slice(0, 1).toUpperCase()}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 800 }}>{c.name}</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700 }}>
+                  <div style={{ fontSize: 14, fontWeight: 700 }}>{c.name}</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>
                     {c.visits} {sw ? 'ziara' : c.visits === 1 ? 'visit' : 'visits'} · {ago === Infinity ? (sw ? 'bado' : 'not yet') : ago === 0 ? (sw ? 'leo' : 'today') : `${ago}${sw ? ' siku zilizopita' : 'd ago'}`}
                   </div>
                 </div>
@@ -120,7 +120,7 @@ function ClientSheet({ client, onClose }: { client: SalonClient | null; onClose:
         </div>
       )}
       {upcoming.length > 0 && (
-        <div style={{ marginTop: 10, fontSize: 12.5, fontWeight: 800, color: 'var(--brand)' }}>
+        <div style={{ marginTop: 10, fontSize: 12.5, fontWeight: 700, color: 'var(--brand)' }}>
           {sw ? 'Miadi ijayo' : 'Next booking'}: {new Date(upcoming[0].start_at).toLocaleString(sw ? 'sw-TZ' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
         </div>
       )}
@@ -131,14 +131,14 @@ function ClientSheet({ client, onClose }: { client: SalonClient | null; onClose:
       </div>
       <div className="s-label">{sw ? 'Historia' : 'History'}</div>
       {history === null ? <div className="skeleton" style={{ height: 80 }} /> : history.length === 0 ? (
-        <div style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 700 }}>{sw ? 'Bado hakuna ziara.' : 'No visits yet.'}</div>
+        <div style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 600 }}>{sw ? 'Bado hakuna ziara.' : 'No visits yet.'}</div>
       ) : (
         <div className="card" style={{ padding: '2px 12px' }}>
           {history.map((v, i) => (
             <div key={v.id} className="s-row" style={{ padding: '9px 0', borderTop: i ? '1px solid var(--line)' : undefined }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 800 }}>{(v.items || []).map((l) => l.name).join(' + ')}</div>
-                <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 700 }}>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>{(v.items || []).map((l) => l.name).join(' + ')}</div>
+                <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>
                   {new Date(v.created_at).toLocaleDateString(sw ? 'sw-TZ' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}{v.barber_name ? ` · ${v.barber_name.split(' ')[0]}` : ''}{v.note ? ` · ${v.note}` : ''}
                 </div>
               </div>
@@ -177,7 +177,7 @@ function EditClientSheet({ open, onClose, client }: { open: boolean; onClose: ()
         <input className="s-input" placeholder={sw ? 'Mobile' : 'Phone'} inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
         <textarea className="s-input" rows={3} placeholder={sw ? 'Anachopenda — mfano "fade #1, ndevu fupi, hapendi wembe"' : 'Preferences — e.g. "skin fade #1, short beard, no razor"'} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </div>
-      {error && <div style={{ marginTop: 10, color: 'var(--bad)', fontSize: 12.5, fontWeight: 700 }}>{error}</div>}
+      {error && <div style={{ marginTop: 10, color: 'var(--bad)', fontSize: 12.5, fontWeight: 600 }}>{error}</div>}
       <button type="button" className="btn-primary tap" style={{ width: '100%', marginTop: 14, border: 'none' }} onClick={save}>{sw ? 'Hifadhi' : 'Save'}</button>
     </Sheet>
   );

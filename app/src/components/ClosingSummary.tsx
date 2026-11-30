@@ -64,30 +64,30 @@ export function ClosingSummary({ businessIds }: { businessIds: string[] }) {
   return (
     <div className="card" style={{ padding: 16, marginBottom: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
-        <div style={{ fontSize: 13, fontWeight: 800 }}>{sw ? 'Kutoka kufunga' : 'From closings'}</div>
+        <div style={{ fontSize: 13, fontWeight: 700 }}>{sw ? 'Kutoka kufunga' : 'From closings'}</div>
         <div style={{ display: 'flex', gap: 4 }}>
           {PRESETS.map((p) => (
             <button key={p} type="button" className="tap" onClick={() => setPreset(p)}
-              style={{ padding: '4px 9px', borderRadius: 9, fontSize: 11, fontWeight: 700, border: '1px solid var(--line)', background: preset === p ? 'var(--brand)' : 'var(--card2)', color: preset === p ? 'var(--brandInk)' : 'var(--ink2)' }}>
+              style={{ padding: '4px 9px', borderRadius: 9, fontSize: 11, fontWeight: 600, border: '1px solid var(--line)', background: preset === p ? 'var(--brand)' : 'var(--card2)', color: preset === p ? 'var(--brandInk)' : 'var(--ink2)' }}>
               {label[p]}
             </button>
           ))}
         </div>
       </div>
       {!t ? (
-        <div style={{ padding: '14px 0', fontSize: 12.5, color: 'var(--ink3)', fontWeight: 600 }}>…</div>
+        <div style={{ padding: '14px 0', fontSize: 12.5, color: 'var(--ink3)', fontWeight: 500 }}>…</div>
       ) : t.verified === 0 ? (
-        <div style={{ padding: '6px 0', fontSize: 12.5, color: 'var(--ink3)', fontWeight: 600 }}>
+        <div style={{ padding: '6px 0', fontSize: 12.5, color: 'var(--ink3)', fontWeight: 500 }}>
           {sw ? 'Hakuna closing iliyo verified katika kipindi hiki.' : 'No verified closings in this period.'}
         </div>
       ) : rows.map((r) => (
         <div key={r.k} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: r.sub ? '3px 0 3px 12px' : '6px 0', fontSize: r.big ? 15 : r.sub ? 12.5 : 13.5 }}>
           <span style={{ color: r.sub ? 'var(--ink3)' : 'var(--ink2)', fontWeight: r.sub ? 600 : 700 }}>{r.k}</span>
-          <span style={{ fontWeight: 800, color: r.c || (r.sub ? 'var(--ink2)' : 'var(--ink)'), whiteSpace: 'nowrap' }}>{r.v}</span>
+          <span style={{ fontWeight: 700, color: r.c || (r.sub ? 'var(--ink2)' : 'var(--ink)'), whiteSpace: 'nowrap' }}>{r.v}</span>
         </div>
       ))}
       {t && (
-        <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--line)', fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>
+        <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--line)', fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>
           {sw ? `Kufunga ${t.verified} kulikohakikiwa` : `${t.verified} verified ${t.verified === 1 ? 'closing' : 'closings'}`}
           {t.waiting > 0 && (sw
             ? ` · ${t.waiting} vinasubiri uhakiki (mauzo ${fmt0(t.waitingSales)}, hayajajumuishwa)`

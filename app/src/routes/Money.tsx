@@ -141,7 +141,7 @@ export function Money() {
                 key={b.id}
                 className="tap"
                 onClick={() => togglePicked(b.id)}
-                style={{ flexShrink: 0, padding: '8px 14px', borderRadius: 12, fontSize: 12.5, fontWeight: 700, background: on ? 'var(--brand)' : 'var(--card)', color: on ? 'var(--brandInk)' : 'var(--ink2)', border: '1px solid var(--line)' }}
+                style={{ flexShrink: 0, padding: '8px 14px', borderRadius: 12, fontSize: 12.5, fontWeight: 600, background: on ? 'var(--brand)' : 'var(--card)', color: on ? 'var(--brandInk)' : 'var(--ink2)', border: '1px solid var(--line)' }}
               >
                 {b.name}
               </button>
@@ -160,17 +160,17 @@ export function Money() {
                 <div style={{ width: 22, height: 22, borderRadius: 7, background: tv.soft, color: tv.ink, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                   <Icon name={accIcon[id]} size={11} />
                 </div>
-                <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{accountLabel[id]}</div>
+                <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{accountLabel[id]}</div>
               </div>
               {/* Currency and the full figure on one line, small enough to fit a phone's third of the width. */}
               <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontVariantNumeric: 'tabular-nums' }}>
                 {booksLoading ? <span style={{ fontSize: 12, color: 'var(--ink3)' }}>…</span>
                   : balances[id] ? (
                     <>
-                      <span style={{ fontSize: 9.5, fontWeight: 700, color: 'var(--ink3)' }}>{country.sym} </span>
-                      <span style={{ fontSize: 12.5, fontWeight: 800, letterSpacing: -0.2 }}>{Math.round(balances[id] * country.rate).toLocaleString('en-US')}</span>
+                      <span style={{ fontSize: 9.5, fontWeight: 600, color: 'var(--ink3)' }}>{country.sym} </span>
+                      <span style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: -0.2 }}>{Math.round(balances[id] * country.rate).toLocaleString('en-US')}</span>
                     </>
-                  ) : <span style={{ fontSize: 12.5, fontWeight: 800 }}>—</span>}
+                  ) : <span style={{ fontSize: 12.5, fontWeight: 700 }}>—</span>}
               </div>
             </div>
           );
@@ -183,10 +183,10 @@ export function Money() {
       {owner && (
         <div className="card" style={{ padding: 16, marginBottom: 18 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10 }}>
-            <div style={{ fontSize: 13, fontWeight: 800 }}>{isCombined ? L.combinedBooks : ownBook ? L.cashBook : `${L.cashBook} · ${bizName.get(picked[0]) || ''}`}</div>
-            <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 700 }}>{L.totalHeld} {booksLoading ? '…' : fmt0(held)}</div>
+            <div style={{ fontSize: 13, fontWeight: 700 }}>{isCombined ? L.combinedBooks : ownBook ? L.cashBook : `${L.cashBook} · ${bizName.get(picked[0]) || ''}`}</div>
+            <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 600 }}>{L.totalHeld} {booksLoading ? '…' : fmt0(held)}</div>
           </div>
-          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, lineHeight: 1.45, marginTop: -4, marginBottom: 8 }}>
+          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500, lineHeight: 1.45, marginTop: -4, marginBottom: 8 }}>
             {lang === 'sw'
               ? `Pesa iliyopo: kile ambacho closing zilizo verified ziliweka kwenye cash, mobile na bank, ukiondoa kilicholipwa.${balances.held ? ` Pamoja na ${fmt(balances.held)} iliyo kwa watu (haijawekwa).` : ''}`
               : `Money held: what verified closings put into cash, mobile and bank, less what was paid out.${balances.held ? ` Includes ${fmt(balances.held)} still with people (unbanked).` : ''}`}
@@ -208,7 +208,7 @@ export function Money() {
             </div>
           ))}
           {!ownBook && activeBusiness && (
-            <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--line)', fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>
+            <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--line)', fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>
               {L.recordsInto} {activeBusiness.name}.
             </div>
           )}
@@ -218,11 +218,11 @@ export function Money() {
       </aside>
 
       <div className="desk-main">
-      <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{L.recent}</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{L.recent}</div>
       <div className="card" style={{ padding: 6 }}>
         {bookLedger.length === 0 && (
           <div style={{ padding: 28, textAlign: 'center' }}>
-            <div style={{ fontSize: 13.5, fontWeight: 700 }}>{L.noEntriesYet}</div>
+            <div style={{ fontSize: 13.5, fontWeight: 600 }}>{L.noEntriesYet}</div>
             <div style={{ marginTop: 5, fontSize: 12.5, color: 'var(--ink3)' }}>{L.noEntriesYetSub}</div>
           </div>
         )}
@@ -234,12 +234,12 @@ export function Money() {
                 <Icon name={KIND_ICON[e.kind]} size={15} />
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.label}</div>
-                <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.label}</div>
+                <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 500 }}>
                   {new Date(e.created_at).toLocaleDateString(lang === 'sw' ? 'sw-TZ' : 'en-GB', { day: 'numeric', month: 'short' })} · {accountLabel[e.account]}{!ownBook ? ` · ${bizName.get(e.business_id) || ''}` : ''}{e.who_name ? ` · ${e.who_name}` : ''}
                 </div>
               </div>
-              <div style={{ fontSize: 13, fontWeight: 800, color: e.amount > 0 ? 'var(--ok)' : e.amount < 0 ? 'var(--ink)' : 'var(--ink3)' }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: e.amount > 0 ? 'var(--ok)' : e.amount < 0 ? 'var(--ink)' : 'var(--ink3)' }}>
                 {e.amount === 0 ? '—' : (e.amount > 0 ? '+' : '−') + short(e.amount)}
               </div>
               {ownBook && (
@@ -263,8 +263,8 @@ export function Money() {
         {confirmDelete && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div className="card" style={{ padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 13, color: 'var(--ink2)', fontWeight: 600 }}>{accountLabel[confirmDelete.account]}</span>
-              <span style={{ fontSize: 16, fontWeight: 800 }}>{fmt(Math.abs(confirmDelete.amount))}</span>
+              <span style={{ fontSize: 13, color: 'var(--ink2)', fontWeight: 500 }}>{accountLabel[confirmDelete.account]}</span>
+              <span style={{ fontSize: 16, fontWeight: 700 }}>{fmt(Math.abs(confirmDelete.amount))}</span>
             </div>
             <div style={{ fontSize: 13.5, color: 'var(--ink2)', lineHeight: 1.5 }}>{L.deleteEntryWarning}</div>
             <div style={{ display: 'flex', gap: 10 }}>
@@ -298,7 +298,7 @@ export function Money() {
                   <div style={{ width: 34, height: 34, borderRadius: 11, background: tv.soft, color: tv.ink, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                     <Icon name={KIND_ICON[k]} size={16} />
                   </div>
-                  <div style={{ fontSize: 14.5, fontWeight: 700 }}>{kindLabel[k]}</div>
+                  <div style={{ fontSize: 14.5, fontWeight: 600 }}>{kindLabel[k]}</div>
                 </div>
               );
             })}
@@ -313,7 +313,7 @@ export function Money() {
                   key={a}
                   className="tap"
                   onClick={() => setAccount(a)}
-                  style={{ flex: 1, padding: '10px 0', borderRadius: 12, fontSize: 12.5, fontWeight: 700, background: account === a ? 'var(--brandSoft)' : 'var(--card2)', color: account === a ? 'var(--brand)' : 'var(--ink2)', border: `1.5px solid ${account === a ? 'var(--brand)' : 'transparent'}` }}
+                  style={{ flex: 1, padding: '10px 0', borderRadius: 12, fontSize: 12.5, fontWeight: 600, background: account === a ? 'var(--brandSoft)' : 'var(--card2)', color: account === a ? 'var(--brand)' : 'var(--ink2)', border: `1.5px solid ${account === a ? 'var(--brand)' : 'transparent'}` }}
                 >
                   {accountLabel[a]}
                 </button>
@@ -329,7 +329,7 @@ export function Money() {
                       placeholder={L.amount}
                       value={line.amount}
                       onChange={(e) => updateLine(i, { amount: e.target.value.replace(/[^0-9]/g, '') })}
-                      style={{ border: 'none', background: 'transparent', fontSize: 16, fontWeight: 800 }}
+                      style={{ border: 'none', background: 'transparent', fontSize: 16, fontWeight: 700 }}
                     />
                     <input
                       placeholder={L.entryNote}

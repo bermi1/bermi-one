@@ -205,13 +205,13 @@ export function AuthScreen() {
       <div className="auth-shell" style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 16 }}>
         <div id="lang-pick" className="auth-card" style={{ maxWidth: 380, width: '100%', textAlign: 'center' }}>
           <img src="/icons/bermi-mark.svg" alt="Bermi One" width={48} height={48} style={{ margin: '0 auto 14px' }} />
-          <h2 style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>Chagua lugha</h2>
-          <p style={{ margin: '4px 0 20px', color: 'var(--ink3)', fontWeight: 600 }}>Choose your language</p>
+          <h2 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>Chagua lugha</h2>
+          <p style={{ margin: '4px 0 20px', color: 'var(--ink3)', fontWeight: 500 }}>Choose your language</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <button type="button" className="btn-primary tap" data-lang="sw" onClick={() => choose('sw')} style={{ width: '100%' }}>Kiswahili</button>
-            <button type="button" className="btn-ghost tap" data-lang="en" onClick={() => choose('en')} style={{ width: '100%', padding: '13px 0', borderRadius: 14, border: '1px solid var(--line)', fontWeight: 800 }}>English</button>
+            <button type="button" className="btn-ghost tap" data-lang="en" onClick={() => choose('en')} style={{ width: '100%', padding: '13px 0', borderRadius: 14, border: '1px solid var(--line)', fontWeight: 700 }}>English</button>
           </div>
-          <p style={{ marginTop: 16, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>Unaweza kubadilisha baadaye · You can change it later</p>
+          <p style={{ marginTop: 16, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>Unaweza kubadilisha baadaye · You can change it later</p>
         </div>
       </div>
     );
@@ -298,7 +298,7 @@ export function AuthScreen() {
                 </label>
                 {choices && (
                   <div className="auth-choices" role="group" aria-label={C.staffWhich}>
-                    <div style={{ fontSize: 12.5, fontWeight: 800, color: 'var(--ink2)' }}>{C.staffWhich}</div>
+                    <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink2)' }}>{C.staffWhich}</div>
                     {choices.map((c) => (
                       <button key={c.member_id} type="button" className="btn-ghost tap" disabled={busy} onClick={() => void staffSubmit(c.member_id)}>
                         {c.business} · {c.name}

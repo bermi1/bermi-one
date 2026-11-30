@@ -65,13 +65,13 @@ export function Customers() {
           : rows.map((b, i) => (
             <div key={b.c.id} className="cust-row" data-name={b.c.name} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 10px', borderTop: i ? '1px solid var(--line)' : 'none' }}>
               <button className="tap" onClick={() => setEdit({ id: b.c.id, name: b.c.name, phone: b.c.phone || '', garage: b.c.garage || '', credit_limit: String(b.c.credit_limit || '') })} style={{ flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 0, padding: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 800 }}>{b.c.name}{b.c.garage ? <span style={{ color: 'var(--ink3)', fontWeight: 600 }}> · {b.c.garage}</span> : ''}</div>
-                <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700, marginTop: 2 }}>
+                <div style={{ fontSize: 13.5, fontWeight: 700 }}>{b.c.name}{b.c.garage ? <span style={{ color: 'var(--ink3)', fontWeight: 500 }}> · {b.c.garage}</span> : ''}</div>
+                <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 2 }}>
                   {b.balance > 0 && b.since ? (sw ? `tangu ${b.since} (siku ${days(b.since)})` : `since ${b.since} (${days(b.since)} days)`) : b.owed ? (sw ? 'amemaliza' : 'all paid') : (sw ? 'hajachukua bado' : 'no credit yet')}
                   {b.c.credit_limit > 0 && b.balance > b.c.credit_limit && <span style={{ color: 'var(--bad)' }}> · {sw ? 'amepita kikomo' : 'over limit'}</span>}
                 </div>
               </button>
-              <div className="cust-balance" style={{ fontSize: 13.5, fontWeight: 800, color: b.balance > 0 ? (days(b.since) > 30 ? 'var(--bad)' : 'var(--warn)') : 'var(--ok)' }}>{fmt(b.balance)}</div>
+              <div className="cust-balance" style={{ fontSize: 13.5, fontWeight: 700, color: b.balance > 0 ? (days(b.since) > 30 ? 'var(--bad)' : 'var(--warn)') : 'var(--ok)' }}>{fmt(b.balance)}</div>
               {b.balance > 0 && (
                 <div style={{ display: 'flex', gap: 4 }}>
                   <button className="chip tap cust-pay" style={{ padding: '6px 9px', fontSize: 11.5, color: 'var(--brand)' }} onClick={() => setPay({ b, amount: String(b.balance), account: 'cash' })}>{sw ? 'Amelipa' : 'Paid'}</button>
@@ -99,7 +99,7 @@ export function Customers() {
             <input className="field pay-amount" inputMode="numeric" value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value.replace(/[^0-9]/g, '') })} />
             <div style={{ display: 'flex', gap: 8 }}>
               {(['cash', 'mobile', 'bank'] as const).map((a) => (
-                <button key={a} className="tap" onClick={() => setPay({ ...pay, account: a })} style={{ flex: 1, padding: '10px 0', borderRadius: 12, fontSize: 12.5, fontWeight: 700, border: `1.5px solid ${pay.account === a ? 'var(--brand)' : 'transparent'}`, background: pay.account === a ? 'var(--brandSoft)' : 'var(--card2)', color: pay.account === a ? 'var(--brand)' : 'var(--ink2)' }}>{a === 'cash' ? 'Cash' : a === 'mobile' ? 'M-Pesa' : 'Bank'}</button>
+                <button key={a} className="tap" onClick={() => setPay({ ...pay, account: a })} style={{ flex: 1, padding: '10px 0', borderRadius: 12, fontSize: 12.5, fontWeight: 600, border: `1.5px solid ${pay.account === a ? 'var(--brand)' : 'transparent'}`, background: pay.account === a ? 'var(--brandSoft)' : 'var(--card2)', color: pay.account === a ? 'var(--brand)' : 'var(--ink2)' }}>{a === 'cash' ? 'Cash' : a === 'mobile' ? 'M-Pesa' : 'Bank'}</button>
               ))}
             </div>
             <button className="btn-primary tap pay-save" data-disabled={!(Number(pay.amount) > 0)} onClick={() => void savePay()}>{sw ? 'Hifadhi malipo' : 'Save payment'}</button>

@@ -52,8 +52,8 @@ export function AiTools() {
     <div id="ai-tools" className="hq-card" style={{ marginTop: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 800 }}>Bermi AI (Claude Haiku 5.5)</div>
-          <div style={{ fontSize: 12.5, color: o?.key_set ? 'var(--ok)' : 'var(--ink3)', fontWeight: 700 }}>
+          <div style={{ fontWeight: 700 }}>Bermi AI (Claude Haiku 5.5)</div>
+          <div style={{ fontSize: 12.5, color: o?.key_set ? 'var(--ok)' : 'var(--ink3)', fontWeight: 600 }}>
             {!o ? '…' : o.key_set ? (sw ? 'Imewashwa — Premium na trial' : 'On — Premium and trials') : (sw ? 'Imezimwa — hakuna key. Jibu la kawaida linatumika.' : 'Off — no key yet. The basic assistant answers.')}
           </div>
         </div>
@@ -61,7 +61,7 @@ export function AiTools() {
       </div>
       <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
         <input className="hq-input" type="password" autoComplete="off" style={{ flex: 1 }} placeholder={o?.key_set ? (sw ? 'Weka key mpya kubadilisha' : 'Paste a new key to replace it') : 'sk-ant-…'} value={key} onChange={(e) => setKey(e.target.value)} />
-        <button className="hq-nav-item" style={{ justifyContent: 'center', background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 800 }} disabled={busy || !key.trim()} onClick={() => void save()}>
+        <button className="hq-nav-item" style={{ justifyContent: 'center', background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 700 }} disabled={busy || !key.trim()} onClick={() => void save()}>
           {sw ? 'Hifadhi' : 'Save'}
         </button>
       </div>
@@ -75,12 +75,12 @@ export function AiTools() {
       {usage.map((u) => (
         <div key={u.day + u.owner_name} style={{ display: 'flex', gap: 10, padding: '6px 0', borderTop: '1px solid var(--line)', fontSize: 12 }}>
           <span style={{ width: 84, color: 'var(--ink3)' }}>{u.day}</span>
-          <span style={{ flex: 1, fontWeight: 700 }}>{u.owner_name || '—'}</span>
+          <span style={{ flex: 1, fontWeight: 600 }}>{u.owner_name || '—'}</span>
           <span>{u.questions} {sw ? 'maswali' : 'questions'}</span>
         </div>
       ))}
-      {notice && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, color: 'var(--ok)' }}>{notice}</div>}
-      {error && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, color: 'var(--bad)' }}>{error}</div>}
+      {notice && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 600, color: 'var(--ok)' }}>{notice}</div>}
+      {error && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 600, color: 'var(--bad)' }}>{error}</div>}
     </div>
   );
 }

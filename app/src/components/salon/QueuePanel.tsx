@@ -54,15 +54,15 @@ export function QueuePanel() {
   return (
     <div style={{ marginTop: 20 }}>
       <div className="s-row" style={{ justifyContent: 'space-between' }}>
-        <div style={{ fontSize: 15, fontWeight: 800 }}>{sw ? 'Foleni ya leo' : "Today's queue"}</div>
+        <div style={{ fontSize: 15, fontWeight: 700 }}>{sw ? 'Foleni ya leo' : "Today's queue"}</div>
         <button type="button" className="chip tap" onClick={() => setAdding(true)}><Icon name="plus" size={12} /> {sw ? 'Ongeza' : 'Walk-in'}</button>
       </div>
       <div className="card" style={{ marginTop: 10, padding: 14, display: 'flex', alignItems: 'center', gap: 14 }}>
         <div style={{ textAlign: 'center', minWidth: 74 }}>
-          <div style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--ink3)', textTransform: 'uppercase' }}>{sw ? 'Sasa' : 'Now'}</div>
-          <div style={{ fontSize: 34, fontWeight: 800, letterSpacing: -1, color: 'var(--brand)', lineHeight: 1.05 }}>#{nowServing || '–'}</div>
+          <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase' }}>{sw ? 'Sasa' : 'Now'}</div>
+          <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: -1, color: 'var(--brand)', lineHeight: 1.05 }}>#{nowServing || '–'}</div>
         </div>
-        <div style={{ flex: 1, fontSize: 12.5, fontWeight: 700, color: 'var(--ink2)', lineHeight: 1.6 }}>
+        <div style={{ flex: 1, fontSize: 12.5, fontWeight: 600, color: 'var(--ink2)', lineHeight: 1.6 }}>
           <div><b style={{ color: 'var(--ink)' }}>{waiting.length}</b> {sw ? 'wanasubiri' : 'waiting'} · <b style={{ color: 'var(--ink)' }}>{serving.length}</b> {sw ? 'kitini' : 'in the chair'}</div>
           <div>{done} {sw ? 'wamehudumiwa leo' : 'served today'}</div>
         </div>
@@ -78,12 +78,12 @@ export function QueuePanel() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
           {active.map((q) => (
             <div key={q.id} className="card" style={{ padding: 12, display: 'flex', alignItems: 'center', gap: 12, borderLeft: `4px solid ${q.status === 'serving' ? 'var(--ok)' : q.status === 'called' ? 'var(--brand)' : 'var(--line)'}` }}>
-              <div style={{ width: 44, textAlign: 'center', fontSize: 20, fontWeight: 800 }}>#{q.number}</div>
+              <div style={{ width: 44, textAlign: 'center', fontSize: 20, fontWeight: 700 }}>#{q.number}</div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 14, fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div style={{ fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {q.client_name} {q.source === 'online' && <span style={{ fontSize: 10.5, color: 'var(--brand)' }}>● {sw ? 'mtandaoni' : 'online'}</span>}
                 </div>
-                <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {q.service_names || (sw ? 'Huduma haijachaguliwa' : 'No service picked')}
                   {q.barber_name ? ` · ${q.barber_name.split(' ')[0]}` : ''} · {q.status === 'serving' ? `${mins(q.called_at || q.created_at)}′ ${sw ? 'kitini' : 'in chair'}` : `${mins(q.created_at)}′ ${sw ? 'anasubiri' : 'waiting'}`}
                 </div>

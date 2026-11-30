@@ -94,10 +94,10 @@ export function ClientDrawer({ ownerId, plans, onClose, onChanged, onFlash }: {
           <>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 17, fontWeight: 800, letterSpacing: -0.3 }}>
+                <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: -0.3 }}>
                   {owner?.full_name || businesses[0]?.name || T.owner}
                 </div>
-                <div style={{ marginTop: 3, fontSize: 12, color: 'var(--ink3)', fontWeight: 600 }}>
+                <div style={{ marginTop: 3, fontSize: 12, color: 'var(--ink3)', fontWeight: 500 }}>
                   {[owner?.email, businesses.length > 1 ? `${businesses.length} ${T.businesses.toLowerCase()}` : businesses[0]?.name]
                     .filter(Boolean).join(' · ')}
                 </div>
@@ -175,7 +175,7 @@ export function ClientDrawer({ ownerId, plans, onClose, onChanged, onFlash }: {
               </div>
               <button
                 className="hq-nav-item"
-                style={{ justifyContent: 'center', marginTop: 10, background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 800 }}
+                style={{ justifyContent: 'center', marginTop: 10, background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 700 }}
                 disabled={busy || !phone || !owner}
                 onClick={() => owner && act(async () => { await chargeSubscription(owner.id); }, T.sendPrompt)}
               >
@@ -201,14 +201,14 @@ export function ClientDrawer({ ownerId, plans, onClose, onChanged, onFlash }: {
               {businesses.map((b) => (
                 <div key={b.id} className="hq-card" style={{ borderColor: b.suspended ? 'var(--bad)' : 'var(--line)' }}>
                   <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-                    <div style={{ fontWeight: 800, fontSize: 13.5 }}>{b.name}</div>
+                    <div style={{ fontWeight: 700, fontSize: 13.5 }}>{b.name}</div>
                     {b.suspended && <span className="hq-tag" style={{ color: 'var(--bad)', background: 'var(--badSoft)' }}>{T.blockedTag}</span>}
                   </div>
                   <div className="hq-sub" style={{ marginTop: 3 }}>
                     {[b.city, lastClosingByBiz.get(b.id) ? `${T.lastClosing} ${lastClosingByBiz.get(b.id)}` : T.noClosingYet]
                       .filter(Boolean).join(' · ')}
                   </div>
-                  <div style={{ fontSize: 12.5, fontWeight: 800, marginTop: 9, color: b.suspended ? 'var(--bad)' : 'var(--ink2)' }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, marginTop: 9, color: b.suspended ? 'var(--bad)' : 'var(--ink2)' }}>
                     {b.suspended ? T.accessBlocked : T.blockAccess}
                   </div>
                   <div className="hq-sub" style={{ marginTop: 5, lineHeight: 1.5 }}>{T.blockNote}</div>
@@ -224,7 +224,7 @@ export function ClientDrawer({ ownerId, plans, onClose, onChanged, onFlash }: {
                   <button
                     className="hq-nav-item"
                     style={{
-                      justifyContent: 'center', marginTop: 10, fontWeight: 800,
+                      justifyContent: 'center', marginTop: 10, fontWeight: 700,
                       background: b.suspended ? 'var(--ok)' : 'var(--bad)', color: '#fff',
                     }}
                     disabled={busy}

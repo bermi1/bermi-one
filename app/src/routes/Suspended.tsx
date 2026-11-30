@@ -40,7 +40,7 @@ export function Suspended() {
           <div style={{ width: 52, height: 52, borderRadius: 17, margin: '0 auto 16px', background: 'var(--badSoft)', color: 'var(--bad)', display: 'grid', placeItems: 'center' }}>
             <Icon name="lock" size={22} />
           </div>
-          <div style={{ fontSize: 18, fontWeight: 800 }}>
+          <div style={{ fontSize: 18, fontWeight: 700 }}>
             {sw ? 'Akaunti imesimamishwa' : 'Access is paused'}
           </div>
           <div style={{ marginTop: 8, fontSize: 13.5, color: 'var(--ink2)', lineHeight: 1.6 }}>
@@ -52,10 +52,10 @@ export function Suspended() {
 
           {sub?.subscription_plans && (
             <div className="card" style={{ marginTop: 16, padding: 14, background: 'var(--card2)' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>
                 {sub.subscription_plans.name}
               </div>
-              {!native && <div style={{ marginTop: 4, fontSize: 20, fontWeight: 800 }}>{money}</div>}
+              {!native && <div style={{ marginTop: 4, fontSize: 20, fontWeight: 700 }}>{money}</div>}
             </div>
           )}
 
@@ -63,13 +63,13 @@ export function Suspended() {
               than telling someone to go and find it. */}
           <div style={{ marginTop: 16, fontSize: 12.5, color: 'var(--ink3)', lineHeight: 1.5 }}>
             {sw ? 'Wasiliana na Bermi Techs kurejesha huduma.' : 'Contact Bermi Techs to restore access.'}
-            <div style={{ marginTop: 4, fontWeight: 700, color: 'var(--ink2)' }}>{COMPANY.supportEmail}</div>
+            <div style={{ marginTop: 4, fontWeight: 600, color: 'var(--ink2)' }}>{COMPANY.supportEmail}</div>
           </div>
         </div>
 
         {businesses.length > 1 && (
           <div style={{ marginTop: 14 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>
+            <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>
               {sw ? 'Biashara nyingine' : 'Your other businesses'}
             </div>
             <div className="card" style={{ padding: 6 }}>
@@ -80,9 +80,9 @@ export function Suspended() {
                   onClick={() => void switchBusiness(b.id)}
                   style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 8px', borderBottom: i === arr.length - 1 ? 'none' : '1px solid var(--line)' }}
                 >
-                  <div style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>{b.name}</div>
+                  <div style={{ flex: 1, fontSize: 13.5, fontWeight: 600 }}>{b.name}</div>
                   {b.suspended
-                    ? <span style={{ fontSize: 10, fontWeight: 800, textTransform: 'uppercase', color: 'var(--bad)' }}>{sw ? 'Imesimama' : 'Paused'}</span>
+                    ? <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: 'var(--bad)' }}>{sw ? 'Imesimama' : 'Paused'}</span>
                     : <Icon name="right" size={15} style={{ color: 'var(--ink3)' }} />}
                 </div>
               ))}

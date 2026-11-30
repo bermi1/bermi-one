@@ -54,7 +54,7 @@ export function Bookings() {
       )}
 
       {/* Day strip */}
-      <div className="sb" style={{ display: 'flex', gap: 6, overflowX: 'auto', margin: '16px -16px 0', padding: '2px 16px 6px' }}>
+      <div className="sb" style={{ display: 'flex', gap: 6, overflowX: 'auto', margin: '16px -18px 0', padding: '2px 18px 6px' }}>
         {days.map((d) => {
           const k = localDate(d);
           const on = k === key;
@@ -62,8 +62,8 @@ export function Bookings() {
           return (
             <button key={k} type="button" className="tap" onClick={() => setDay(d)}
               style={{ flexShrink: 0, width: 54, padding: '9px 0', borderRadius: 16, background: on ? 'var(--grad)' : 'var(--card)', color: on ? '#fff' : 'var(--ink)', boxShadow: 'var(--sh)', textAlign: 'center' }}>
-              <div style={{ fontSize: 10.5, fontWeight: 800, opacity: 0.8 }}>{d.toLocaleDateString(sw ? 'sw-TZ' : 'en-GB', { weekday: 'short' })}</div>
-              <div style={{ fontSize: 18, fontWeight: 800 }}>{d.getDate()}</div>
+              <div style={{ fontSize: 10.5, fontWeight: 700, opacity: 0.8 }}>{d.toLocaleDateString(sw ? 'sw-TZ' : 'en-GB', { weekday: 'short' })}</div>
+              <div style={{ fontSize: 18, fontWeight: 700 }}>{d.getDate()}</div>
               <div style={{ height: 6, display: 'flex', justifyContent: 'center', gap: 2 }}>
                 {Array.from({ length: Math.min(n, 4) }).map((_, i) => <span key={i} style={{ width: 4, height: 4, borderRadius: 2, background: on ? '#fff' : 'var(--brand)' }} />)}
               </div>
@@ -82,11 +82,11 @@ export function Bookings() {
       )}
 
       <div className="s-row" style={{ justifyContent: 'space-between', marginTop: 16 }}>
-        <div style={{ fontSize: 15, fontWeight: 800 }}>{day.toLocaleDateString(sw ? 'sw-TZ' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink3)' }}>{list.filter((a) => !['cancelled'].includes(a.status)).length} {sw ? 'miadi' : 'bookings'}</span>
+        <div style={{ fontSize: 15, fontWeight: 700 }}>{day.toLocaleDateString(sw ? 'sw-TZ' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink3)' }}>{list.filter((a) => !['cancelled'].includes(a.status)).length} {sw ? 'miadi' : 'bookings'}</span>
       </div>
       {!loaded ? <div className="skeleton" style={{ height: 140, marginTop: 10 }} /> : list.length === 0 ? (
-        <div className="card" style={{ marginTop: 10, padding: 22, textAlign: 'center', color: 'var(--ink3)', fontSize: 13, fontWeight: 700 }}>
+        <div className="card" style={{ marginTop: 10, padding: 22, textAlign: 'center', color: 'var(--ink3)', fontSize: 13, fontWeight: 600 }}>
           {sw ? 'Hakuna miadi siku hii.' : 'Nothing booked on this day.'}
         </div>
       ) : (
@@ -110,15 +110,15 @@ function ApptRow({ a, sw, onClick, showDay }: { a: SalonAppointment; sw: boolean
   return (
     <div className="card tap" onClick={onClick} style={{ padding: 12, display: 'flex', alignItems: 'center', gap: 12, opacity: faded ? 0.6 : 1 }}>
       <div style={{ width: 56, textAlign: 'center', flexShrink: 0 }}>
-        {showDay && <div style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--ink3)' }}>{new Date(a.start_at).toLocaleDateString(sw ? 'sw-TZ' : 'en-GB', { weekday: 'short', day: 'numeric' })}</div>}
-        <div style={{ fontSize: 15, fontWeight: 800 }}>{hhmm(a.start_at)}</div>
-        <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 700 }}>{hhmm(a.end_at)}</div>
+        {showDay && <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--ink3)' }}>{new Date(a.start_at).toLocaleDateString(sw ? 'sw-TZ' : 'en-GB', { weekday: 'short', day: 'numeric' })}</div>}
+        <div style={{ fontSize: 15, fontWeight: 700 }}>{hhmm(a.start_at)}</div>
+        <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 600 }}>{hhmm(a.end_at)}</div>
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 14, fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textDecoration: a.status === 'cancelled' ? 'line-through' : undefined }}>{a.client_name}</div>
-        <div style={{ fontSize: 12, color: 'var(--ink2)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <div style={{ fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textDecoration: a.status === 'cancelled' ? 'line-through' : undefined }}>{a.client_name}</div>
+        <div style={{ fontSize: 12, color: 'var(--ink2)', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {a.service_names || '—'} · {a.barber_name ? a.barber_name.split(' ')[0] : (sw ? 'Yeyote' : 'Any barber')}
-          {a.source === 'online' && <span style={{ marginLeft: 6, color: 'var(--brand)', fontWeight: 800 }}>● {sw ? 'mtandaoni' : 'online'}</span>}
+          {a.source === 'online' && <span style={{ marginLeft: 6, color: 'var(--brand)', fontWeight: 700 }}>● {sw ? 'mtandaoni' : 'online'}</span>}
         </div>
       </div>
       <StatusBadge status={a.status} sw={sw} />
@@ -185,7 +185,7 @@ export function NewAppointmentSheet({ open, onClose, initialDay, client: preset 
       <div className="s-label">{sw ? 'Mteja' : 'Client'}</div>
       {client ? (
         <div className="card s-row" style={{ padding: '10px 12px' }}>
-          <div style={{ flex: 1, fontWeight: 800 }}>{client.name} <span style={{ color: 'var(--ink3)', fontWeight: 700, fontSize: 12 }}>{client.phone || ''}</span></div>
+          <div style={{ flex: 1, fontWeight: 700 }}>{client.name} <span style={{ color: 'var(--ink3)', fontWeight: 600, fontSize: 12 }}>{client.phone || ''}</span></div>
           <button type="button" className="chip tap" onClick={() => setClient(null)}>{sw ? 'Badilisha' : 'Change'}</button>
         </div>
       ) : (
@@ -193,7 +193,7 @@ export function NewAppointmentSheet({ open, onClose, initialDay, client: preset 
           <input className="s-input" placeholder={sw ? 'Tafuta mteja…' : 'Find a client…'} value={query} onChange={(e) => setQuery(e.target.value)} />
           {matches.map((c) => (
             <button key={c.id} type="button" className="s-svc tap" style={{ marginTop: 6 }} onClick={() => { setClient(c); setQuery(''); }}>
-              <Icon name="user" size={14} /><span style={{ flex: 1, fontWeight: 800 }}>{c.name}</span><span style={{ fontSize: 11.5, color: 'var(--ink3)' }}>{c.phone}</span>
+              <Icon name="user" size={14} /><span style={{ flex: 1, fontWeight: 700 }}>{c.name}</span><span style={{ fontSize: 11.5, color: 'var(--ink3)' }}>{c.phone}</span>
             </button>
           ))}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
@@ -211,7 +211,7 @@ export function NewAppointmentSheet({ open, onClose, initialDay, client: preset 
           </button>
         ))}
       </div>
-      {picked.length > 0 && <div style={{ fontSize: 12, color: 'var(--ink2)', fontWeight: 700, marginTop: 6 }}>{minutes} {sw ? 'dakika' : 'min'} · ~{fmt(estimate)}</div>}
+      {picked.length > 0 && <div style={{ fontSize: 12, color: 'var(--ink2)', fontWeight: 600, marginTop: 6 }}>{minutes} {sw ? 'dakika' : 'min'} · ~{fmt(estimate)}</div>}
 
       {staffMembers.length > 0 && (
         <>
@@ -236,7 +236,7 @@ export function NewAppointmentSheet({ open, onClose, initialDay, client: preset 
 
       <div className="s-label">{sw ? 'Muda' : 'Time'}</div>
       {slots.length === 0 ? (
-        <div style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 700 }}>{sw ? 'Hakuna nafasi siku hii — jaribu siku au kinyozi mwingine.' : 'No free time this day — try another day or barber.'}</div>
+        <div style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 600 }}>{sw ? 'Hakuna nafasi siku hii — jaribu siku au kinyozi mwingine.' : 'No free time this day — try another day or barber.'}</div>
       ) : (
         <div className="s-slots">
           {slots.map((t) => (
@@ -251,7 +251,7 @@ export function NewAppointmentSheet({ open, onClose, initialDay, client: preset 
         <button type="button" aria-pressed={source === 'walk_in'} onClick={() => setSource('walk_in')}>{sw ? 'Ana kwa ana' : 'In person'}</button>
       </div>
       <input className="s-input" style={{ marginTop: 8 }} placeholder={sw ? 'Maelezo (hiari)' : 'Note (optional)'} value={note} onChange={(e) => setNote(e.target.value)} />
-      {error && <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 12, background: 'var(--badSoft)', color: 'var(--bad)', fontSize: 12.5, fontWeight: 700 }}>{error}</div>}
+      {error && <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 12, background: 'var(--badSoft)', color: 'var(--bad)', fontSize: 12.5, fontWeight: 600 }}>{error}</div>}
       <button type="button" className="btn-primary tap" style={{ width: '100%', marginTop: 14, border: 'none' }} data-disabled={busy} onClick={save}>
         {busy ? '…' : slot ? `${sw ? 'Weka' : 'Book'} ${hhmm(slot.toISOString())}` : (sw ? 'Weka miadi' : 'Book')}
       </button>

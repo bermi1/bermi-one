@@ -21,7 +21,7 @@ export function Sheet({ open, onClose, title, sub, children }: { open: boolean; 
         {(title || sub) && (
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
             <div>
-              {title && <div style={{ fontSize: 18, fontWeight: 800 }}>{title}</div>}
+              {title && <div style={{ fontSize: 18, fontWeight: 700 }}>{title}</div>}
               {sub && <div style={{ fontSize: 13, color: 'var(--ink2)', marginTop: 3 }}>{sub}</div>}
             </div>
             <button className="icon-btn tap" onClick={onClose} aria-label="Close">

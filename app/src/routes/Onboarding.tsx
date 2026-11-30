@@ -65,21 +65,21 @@ export function Onboarding() {
               <div style={{ position: 'absolute', width: 220, height: 220, borderRadius: '50%', background: 'rgba(255,255,255,.12)', top: -60, right: -60 }} />
               <div style={{ position: 'absolute', width: 150, height: 150, borderRadius: '50%', background: 'rgba(255,255,255,.09)', bottom: -50, left: -30 }} />
               <div style={{ position: 'absolute', inset: 0, padding: 24, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                <div style={{ width: 42, height: 42, borderRadius: 14, background: 'rgba(255,255,255,.2)', display: 'grid', placeItems: 'center', color: '#fff', fontWeight: 800, fontSize: 18 }}>B</div>
+                <div style={{ width: 42, height: 42, borderRadius: 14, background: 'rgba(255,255,255,.2)', display: 'grid', placeItems: 'center', color: '#fff', fontWeight: 700, fontSize: 18 }}>B</div>
                 <div style={{ display: 'flex', gap: 10 }}>
                   <div style={{ flex: 1, padding: '12px 13px', borderRadius: 16, background: 'rgba(255,255,255,.16)', backdropFilter: 'blur(8px)' }}>
-                    <div style={{ fontSize: 10.5, fontWeight: 750, color: 'rgba(255,255,255,.75)' }}>{L.sales}</div>
-                    <div style={{ marginTop: 3, fontSize: 16, fontWeight: 800, color: '#fff' }}>{country.sym} 1.2M</div>
+                    <div style={{ fontSize: 10.5, fontWeight: 650, color: 'rgba(255,255,255,.75)' }}>{L.sales}</div>
+                    <div style={{ marginTop: 3, fontSize: 16, fontWeight: 700, color: '#fff' }}>{country.sym} 1.2M</div>
                   </div>
                   <div style={{ flex: 1, padding: '12px 13px', borderRadius: 16, background: 'rgba(255,255,255,.16)', backdropFilter: 'blur(8px)' }}>
-                    <div style={{ fontSize: 10.5, fontWeight: 750, color: 'rgba(255,255,255,.75)' }}>{L.profit}</div>
-                    <div style={{ marginTop: 3, fontSize: 16, fontWeight: 800, color: '#fff' }}>{country.sym} 410k</div>
+                    <div style={{ fontSize: 10.5, fontWeight: 650, color: 'rgba(255,255,255,.75)' }}>{L.profit}</div>
+                    <div style={{ marginTop: 3, fontSize: 16, fontWeight: 700, color: '#fff' }}>{country.sym} 410k</div>
                   </div>
                 </div>
               </div>
             </div>
             <div style={{ marginTop: 26 }}>
-              <div style={{ fontSize: 32, lineHeight: 1.1, fontWeight: 800, letterSpacing: -1.2 }}>
+              <div style={{ fontSize: 32, lineHeight: 1.1, fontWeight: 700, letterSpacing: -1.2 }}>
                 {L.welcomeTo}
                 <br />
                 {T.en.appName}
@@ -93,7 +93,7 @@ export function Onboarding() {
                       <div style={{ width: 34, height: 34, borderRadius: 12, background: tv.soft, color: tv.ink, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                         <Icon name={p.icon} size={17} />
                       </div>
-                      <div style={{ fontSize: 14.5, fontWeight: 700 }}>{p.t}</div>
+                      <div style={{ fontSize: 14.5, fontWeight: 600 }}>{p.t}</div>
                     </div>
                   );
                 })}
@@ -104,7 +104,7 @@ export function Onboarding() {
 
         {step === 'setup' && (
           <div style={{ animation: 'slideIn .3s ease' }}>
-            <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: -0.5, marginTop: 20 }}>{L.whatBusiness}</div>
+            <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: -0.5, marginTop: 20 }}>{L.whatBusiness}</div>
             <div style={{ marginTop: 6, fontSize: 14, color: 'var(--ink2)' }}>{L.whatBusinessSub}</div>
 
             <input
@@ -126,8 +126,8 @@ export function Onboarding() {
 
             <div className="card" style={{ marginTop: 18, padding: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
-                <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{L.country}</div>
-                <div style={{ marginTop: 3, fontSize: 15, fontWeight: 700 }}>{country.name} · {country.cur}</div>
+                <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{L.country}</div>
+                <div style={{ marginTop: 3, fontSize: 15, fontWeight: 600 }}>{country.name} · {country.cur}</div>
               </div>
               <button className="chip tap" type="button" onClick={() => setCountryIx((countryIx + 1) % COUNTRIES.length)}>
                 {L.change}
@@ -138,7 +138,7 @@ export function Onboarding() {
 
         {step === 'questions' && (
           <div style={{ animation: 'slideIn .3s ease' }}>
-            <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: -0.5, marginTop: 20 }}>{L.howOperate}</div>
+            <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: -0.5, marginTop: 20 }}>{L.howOperate}</div>
             <div style={{ marginTop: 6, fontSize: 14, color: 'var(--ink2)' }}>{L.howOperateSub}</div>
 
             <div style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -146,13 +146,13 @@ export function Onboarding() {
                 const v = answers[q.k];
                 return (
                   <div key={q.k} className="card" style={{ padding: 16 }}>
-                    <div style={{ fontSize: 14.5, fontWeight: 700, marginBottom: 12 }}>{q.text}</div>
+                    <div style={{ fontSize: 14.5, fontWeight: 600, marginBottom: 12 }}>{q.text}</div>
                     <div style={{ display: 'flex', gap: 8 }}>
                       <button
                         type="button"
                         className="tap"
                         onClick={() => setAnswers((a) => ({ ...a, [q.k]: true }))}
-                        style={{ flex: 1, padding: '10px 0', borderRadius: 12, fontWeight: 700, fontSize: 13.5, background: v === true ? 'var(--brand)' : 'var(--card2)', color: v === true ? 'var(--brandInk)' : 'var(--ink2)' }}
+                        style={{ flex: 1, padding: '10px 0', borderRadius: 12, fontWeight: 600, fontSize: 13.5, background: v === true ? 'var(--brand)' : 'var(--card2)', color: v === true ? 'var(--brandInk)' : 'var(--ink2)' }}
                       >
                         {L.yes}
                       </button>
@@ -160,7 +160,7 @@ export function Onboarding() {
                         type="button"
                         className="tap"
                         onClick={() => setAnswers((a) => ({ ...a, [q.k]: false }))}
-                        style={{ flex: 1, padding: '10px 0', borderRadius: 12, fontWeight: 700, fontSize: 13.5, background: v === false ? 'var(--ink)' : 'var(--card2)', color: v === false ? 'var(--bg)' : 'var(--ink2)' }}
+                        style={{ flex: 1, padding: '10px 0', borderRadius: 12, fontWeight: 600, fontSize: 13.5, background: v === false ? 'var(--ink)' : 'var(--card2)', color: v === false ? 'var(--bg)' : 'var(--ink2)' }}
                       >
                         {L.no}
                       </button>
@@ -190,7 +190,7 @@ export function Onboarding() {
         {step !== 'welcome' && (
           <div
             className="tap"
-            style={{ textAlign: 'center', marginTop: 12, fontSize: 13.5, fontWeight: 700, color: 'var(--ink2)' }}
+            style={{ textAlign: 'center', marginTop: 12, fontSize: 13.5, fontWeight: 600, color: 'var(--ink2)' }}
             onClick={() => setStep(step === 'setup' ? 'welcome' : 'setup')}
           >
             {L.back}

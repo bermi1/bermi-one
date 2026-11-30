@@ -112,11 +112,11 @@ ${brandFooter(name, `${range.from} – ${range.to}`, lang)}</body></html>`;
 
   const card = (title: string, body: React.ReactNode, cls = '') => (
     <div className={`card ${cls}`} style={{ padding: 16, marginBottom: 14 }}>
-      <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)', marginBottom: 10 }}>{title}</div>
+      <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)', marginBottom: 10 }}>{title}</div>
       {body}
     </div>
   );
-  const row = (k: React.ReactNode, v: React.ReactNode, color?: string) => <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '6px 0', fontSize: 13, borderTop: '1px solid var(--line)' }}><span style={{ color: 'var(--ink2)', fontWeight: 600, minWidth: 0 }}>{k}</span><b style={{ color, whiteSpace: 'nowrap' }}>{v}</b></div>;
+  const row = (k: React.ReactNode, v: React.ReactNode, color?: string) => <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '6px 0', fontSize: 13, borderTop: '1px solid var(--line)' }}><span style={{ color: 'var(--ink2)', fontWeight: 500, minWidth: 0 }}>{k}</span><b style={{ color, whiteSpace: 'nowrap' }}>{v}</b></div>;
 
   return (
     <div className="screen sb parts-reports desk-wide">
@@ -128,12 +128,12 @@ ${brandFooter(name, `${range.from} – ${range.to}`, lang)}</body></html>`;
         <>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 14 }}>
             {[[sw ? 'Mauzo' : 'Sales', fmt(r.total)], [sw ? 'Faida' : 'Profit', `${fmt(r.profit)} · ${margin}%`, 'var(--ok)'], [sw ? 'Mkopo' : 'On credit', fmt(r.byPay.credit), 'var(--warn)'], [sw ? 'Vilivyokosekana' : 'Missing in counts', fmt(missing), missing ? 'var(--bad)' : undefined]].map(([k, v, c]) => (
-              <div key={k} className="card rep-kpi" style={{ padding: 12 }}><div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 700 }}>{k}</div><div style={{ fontSize: 16, fontWeight: 800, marginTop: 4, color: c }}>{v}</div></div>
+              <div key={k} className="card rep-kpi" style={{ padding: 12 }}><div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>{k}</div><div style={{ fontSize: 16, fontWeight: 700, marginTop: 4, color: c }}>{v}</div></div>
             ))}
           </div>
           {card(sw ? 'Vinavyouzwa zaidi' : 'Best sellers', r.best.length ? r.best.slice(0, 8).map((b) => row(`${b.name} × ${b.qty}`, fmt(b.revenue))) : <div style={{ color: 'var(--ink3)', fontSize: 13 }}>—</div>, 'rep-best')}
           {card(sw ? 'Kwa modeli ya pikipiki' : 'By bike model', r.byModel.map(([m, e]) => row(`${m === 'BM' ? 'Boxer (BM)' : m} · ${e.qty}`, `${fmt(e.revenue)} · ${sw ? 'faida' : 'profit'} ${fmt(e.profit)}`)), 'rep-model')}
-          {card(sw ? 'Tofauti za hesabu (kwa siku)' : 'Count differences (by day)', r.gaps.length ? r.gaps.map((g) => row(`${g.date} · ${g.part}${g.by ? ` · ${g.by}` : ''}`, `${g.diff > 0 ? '+' : ''}${g.diff} · ${fmt(g.value)}`, g.diff < 0 ? 'var(--bad)' : 'var(--warn)')) : <div style={{ color: 'var(--ok)', fontSize: 13, fontWeight: 700 }}>{sw ? 'Kila hesabu ililingana na kaunta.' : 'Every count matched the counter.'}</div>, 'rep-gaps')}
+          {card(sw ? 'Tofauti za hesabu (kwa siku)' : 'Count differences (by day)', r.gaps.length ? r.gaps.map((g) => row(`${g.date} · ${g.part}${g.by ? ` · ${g.by}` : ''}`, `${g.diff > 0 ? '+' : ''}${g.diff} · ${fmt(g.value)}`, g.diff < 0 ? 'var(--bad)' : 'var(--warn)')) : <div style={{ color: 'var(--ok)', fontSize: 13, fontWeight: 600 }}>{sw ? 'Kila hesabu ililingana na kaunta.' : 'Every count matched the counter.'}</div>, 'rep-gaps')}
           {card(sw ? 'Mauzo kwa muuzaji' : 'Sales by seller', r.byStaff.map(([n, e]) => row(`${n} · ${e.n}`, fmt(e.revenue))))}
           {card(sw ? 'Haviuzwi' : 'Not selling', r.slow.length ? r.slow.slice(0, 8).map((p) => row(`${partLabel(p)} · ${leftOf(p)}`, fmt(leftOf(p) * Number(p.cost || 0)))) : <div style={{ color: 'var(--ok)', fontSize: 13 }}>—</div>)}
           {card(sw ? 'Wateja wanaodaiwa' : 'Customers owing', r.cust.length ? r.cust.slice(0, 8).map((b) => row(`${b.c.name}${b.since ? ` · ${b.since}` : ''}`, fmt(b.balance), 'var(--warn)')) : <div style={{ color: 'var(--ok)', fontSize: 13 }}>—</div>)}

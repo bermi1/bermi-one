@@ -48,18 +48,18 @@ export function CatalogPage({ slug, onMissing }: { slug: string; onMissing?: () 
   if (shop === undefined) return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: C.bg, color: C.ink3, fontFamily: 'Inter, system-ui, sans-serif' }}>…</div>;
   if (shop === null) return (
     <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: C.bg, fontFamily: 'Inter, system-ui, sans-serif', padding: 24, textAlign: 'center' }}>
-      <div><div style={{ fontSize: 18, fontWeight: 800, color: C.ink }}>{sw ? 'Ukurasa huu haupo' : 'This page does not exist'}</div><a href="/" style={{ color: C.brand, fontWeight: 700, display: 'inline-block', marginTop: 10 }}>Bermi One</a></div>
+      <div><div style={{ fontSize: 18, fontWeight: 700, color: C.ink }}>{sw ? 'Ukurasa huu haupo' : 'This page does not exist'}</div><a href="/" style={{ color: C.brand, fontWeight: 600, display: 'inline-block', marginTop: 10 }}>Bermi One</a></div>
     </div>
   );
 
-  const chip = (on: boolean) => ({ flexShrink: 0, padding: '8px 13px', borderRadius: 999, fontSize: 12.5, fontWeight: 800, border: `1px solid ${on ? C.brand : C.line}`, background: on ? C.brand : '#fff', color: on ? '#fff' : C.ink2, cursor: 'pointer' }) as const;
+  const chip = (on: boolean) => ({ flexShrink: 0, padding: '8px 13px', borderRadius: 999, fontSize: 12.5, fontWeight: 700, border: `1px solid ${on ? C.brand : C.line}`, background: on ? C.brand : '#fff', color: on ? '#fff' : C.ink2, cursor: 'pointer' }) as const;
   return (
     <div className="catalog-page" style={{ minHeight: '100vh', background: C.bg, fontFamily: 'Inter, system-ui, sans-serif', color: C.ink, paddingBottom: items.length ? 190 : 40 }}>
       <header style={{ background: 'linear-gradient(135deg, #0433cf, #0757e8 45%, #029dff)', color: '#fff', padding: '28px 18px 22px', textAlign: 'center' }}>
-        <div className="catalog-name" style={{ fontSize: 24, fontWeight: 800, letterSpacing: -0.5 }}>{shop.name}</div>
+        <div className="catalog-name" style={{ fontSize: 24, fontWeight: 700, letterSpacing: -0.5 }}>{shop.name}</div>
         <div style={{ fontSize: 13, opacity: 0.85, marginTop: 4, fontWeight: 600 }}>{sw ? 'Vipuri vya pikipiki' : 'Motorcycle spare parts'}{shop.city ? ` · ${shop.city}` : ''}</div>
         {shop.note && <div style={{ fontSize: 12.5, opacity: 0.9, marginTop: 8 }}>{shop.note}</div>}
-        {shop.phone && <a href={`tel:${shop.phone}`} style={{ display: 'inline-block', marginTop: 12, padding: '8px 16px', borderRadius: 999, background: 'rgba(255,255,255,.18)', color: '#fff', fontWeight: 800, fontSize: 13, textDecoration: 'none' }}>{sw ? 'Piga simu' : 'Call'} {shop.phone}</a>}
+        {shop.phone && <a href={`tel:${shop.phone}`} style={{ display: 'inline-block', marginTop: 12, padding: '8px 16px', borderRadius: 999, background: 'rgba(255,255,255,.18)', color: '#fff', fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>{sw ? 'Piga simu' : 'Call'} {shop.phone}</a>}
       </header>
       <div style={{ maxWidth: 640, margin: '0 auto', padding: '14px 14px 0' }}>
         <input className="catalog-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={sw ? 'Tafuta kifaa… (mf. brake pad)' : 'Search a part… (e.g. brake pad)'}
@@ -76,28 +76,28 @@ export function CatalogPage({ slug, onMissing }: { slug: string; onMissing?: () 
               return (
                 <div key={p.id} className="catalog-row" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderTop: i ? `1px solid ${C.line}` : 'none' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 14, fontWeight: 800 }}>{p.name}</div>
-                    <div style={{ fontSize: 12, color: C.ink3, fontWeight: 700, marginTop: 2 }}>{[p.model === 'BM' ? 'Boxer' : p.model, p.variant].filter(Boolean).join(' · ') || (sw ? 'Zote' : 'All models')} · <span style={{ color: p.in_stock ? '#067a4b' : '#c0322b' }}>{p.in_stock ? (sw ? 'Ipo' : 'In stock') : (sw ? 'Imeisha' : 'Out of stock')}</span></div>
+                    <div style={{ fontSize: 14, fontWeight: 700 }}>{p.name}</div>
+                    <div style={{ fontSize: 12, color: C.ink3, fontWeight: 600, marginTop: 2 }}>{[p.model === 'BM' ? 'Boxer' : p.model, p.variant].filter(Boolean).join(' · ') || (sw ? 'Zote' : 'All models')} · <span style={{ color: p.in_stock ? '#067a4b' : '#c0322b' }}>{p.in_stock ? (sw ? 'Ipo' : 'In stock') : (sw ? 'Imeisha' : 'Out of stock')}</span></div>
                   </div>
-                  <div style={{ fontSize: 14, fontWeight: 800 }}>{fmt(Number(p.price))}</div>
+                  <div style={{ fontSize: 14, fontWeight: 700 }}>{fmt(Number(p.price))}</div>
                   {p.in_stock && (n ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <button onClick={() => setCart((c) => ({ ...c, [p.id]: n - 1 }))} style={{ width: 28, height: 28, borderRadius: 9, border: `1px solid ${C.line}`, background: '#fff', fontWeight: 800 }}>−</button>
+                      <button onClick={() => setCart((c) => ({ ...c, [p.id]: n - 1 }))} style={{ width: 28, height: 28, borderRadius: 9, border: `1px solid ${C.line}`, background: '#fff', fontWeight: 700 }}>−</button>
                       <b>{n}</b>
-                      <button onClick={() => setCart((c) => ({ ...c, [p.id]: n + 1 }))} style={{ width: 28, height: 28, borderRadius: 9, border: `1px solid ${C.line}`, background: '#fff', fontWeight: 800 }}>+</button>
+                      <button onClick={() => setCart((c) => ({ ...c, [p.id]: n + 1 }))} style={{ width: 28, height: 28, borderRadius: 9, border: `1px solid ${C.line}`, background: '#fff', fontWeight: 700 }}>+</button>
                     </div>
-                  ) : <button className="catalog-add" onClick={() => setCart((c) => ({ ...c, [p.id]: 1 }))} style={{ padding: '7px 12px', borderRadius: 10, border: 0, background: C.soft, color: C.brand, fontWeight: 800, fontSize: 12.5 }}>{sw ? 'Ongeza' : 'Add'}</button>)}
+                  ) : <button className="catalog-add" onClick={() => setCart((c) => ({ ...c, [p.id]: 1 }))} style={{ padding: '7px 12px', borderRadius: 10, border: 0, background: C.soft, color: C.brand, fontWeight: 700, fontSize: 12.5 }}>{sw ? 'Ongeza' : 'Add'}</button>)}
                 </div>
               );
             })}
         </div>
-        <div style={{ textAlign: 'center', fontSize: 11.5, color: C.ink3, marginTop: 18 }}>{sw ? 'Bei zinaweza kubadilika. Inaendeshwa na' : 'Prices may change. Powered by'} <a href="/" style={{ color: C.brand, fontWeight: 700 }}>Bermi One</a></div>
+        <div style={{ textAlign: 'center', fontSize: 11.5, color: C.ink3, marginTop: 18 }}>{sw ? 'Bei zinaweza kubadilika. Inaendeshwa na' : 'Prices may change. Powered by'} <a href="/" style={{ color: C.brand, fontWeight: 600 }}>Bermi One</a></div>
       </div>
       {items.length > 0 && (
         <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, padding: 12, background: 'rgba(244,247,255,.96)', borderTop: `1px solid ${C.line}` }}>
           <div style={{ maxWidth: 640, margin: '0 auto' }}>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder={sw ? 'Jina lako (si lazima)' : 'Your name (optional)'} style={{ width: '100%', boxSizing: 'border-box', padding: '11px 13px', borderRadius: 12, border: `1px solid ${C.line}`, fontSize: 14, marginBottom: 8 }} />
-            <button className="catalog-order" onClick={order} style={{ width: '100%', padding: '14px', borderRadius: 14, border: 0, background: '#25d366', color: '#fff', fontWeight: 800, fontSize: 15 }}>
+            <button className="catalog-order" onClick={order} style={{ width: '100%', padding: '14px', borderRadius: 14, border: 0, background: '#25d366', color: '#fff', fontWeight: 700, fontSize: 15 }}>
               {sw ? 'Agiza kwa WhatsApp' : 'Order on WhatsApp'} · {fmt(total)}
             </button>
           </div>

@@ -62,11 +62,11 @@ export function QueueJoin({ slug, sw, services, barbers }: { slug: string; sw: b
   return (
     <>
       <div className="card" style={{ marginTop: 16, padding: 16, display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, textAlign: 'center' }}>
-        <div><div style={{ fontSize: 11, fontWeight: 800, color: 'var(--ink3)' }}>{t('NOW SERVING', 'SASA')}</div><div style={{ fontSize: 26, fontWeight: 800, color: 'var(--brand)' }}>#{info.now_serving ?? '–'}</div></div>
-        <div><div style={{ fontSize: 11, fontWeight: 800, color: 'var(--ink3)' }}>{t('WAITING', 'WANASUBIRI')}</div><div style={{ fontSize: 26, fontWeight: 800 }}>{info.waiting}</div></div>
-        <div><div style={{ fontSize: 11, fontWeight: 800, color: 'var(--ink3)' }}>{t('WAIT', 'MUDA')}</div><div style={{ fontSize: 15, fontWeight: 800, marginTop: 6 }}>{info.eta_min ? `~${info.eta_min} min` : t('None', 'Hakuna')}</div></div>
+        <div><div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink3)' }}>{t('NOW SERVING', 'SASA')}</div><div style={{ fontSize: 26, fontWeight: 700, color: 'var(--brand)' }}>#{info.now_serving ?? '–'}</div></div>
+        <div><div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink3)' }}>{t('WAITING', 'WANASUBIRI')}</div><div style={{ fontSize: 26, fontWeight: 700 }}>{info.waiting}</div></div>
+        <div><div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink3)' }}>{t('WAIT', 'MUDA')}</div><div style={{ fontSize: 15, fontWeight: 700, marginTop: 6 }}>{info.eta_min ? `~${info.eta_min} min` : t('None', 'Hakuna')}</div></div>
       </div>
-      <div style={{ fontSize: 12.5, color: 'var(--ink2)', fontWeight: 600, marginTop: 8, textAlign: 'center' }}>
+      <div style={{ fontSize: 12.5, color: 'var(--ink2)', fontWeight: 500, marginTop: 8, textAlign: 'center' }}>
         {info.hours ? `${t('Open today', 'Leo tunafungua')} ${info.hours[0]}–${info.hours[1]}` : ''}
       </div>
 
@@ -90,12 +90,12 @@ export function QueueJoin({ slug, sw, services, barbers }: { slug: string; sw: b
         <input className="field" autoComplete="name" placeholder={t('Your name', 'Jina lako')} value={name} onChange={(e) => setName(e.target.value)} />
         <input className="field" autoComplete="tel" inputMode="tel" placeholder={t('Phone', 'Mobile')} value={phone} onChange={(e) => setPhone(e.target.value)} />
       </div>
-      {error && <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 12, background: 'var(--badSoft)', color: 'var(--bad)', fontSize: 13, fontWeight: 700 }}>{error}</div>}
+      {error && <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 12, background: 'var(--badSoft)', color: 'var(--bad)', fontSize: 13, fontWeight: 600 }}>{error}</div>}
       <button type="button" className="btn-primary tap" style={{ width: '100%', marginTop: 14, border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
         data-disabled={busy || name.trim().length < 2 || phone.replace(/\D/g, '').length < 9} onClick={join}>
         <Icon name="users" size={16} /> {busy ? '…' : t('Get my number', 'Nipe namba yangu')}
       </button>
-      <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 600, marginTop: 8, textAlign: 'center' }}>{t('No account or code needed. Come in when your number is close.', 'Hakuna akaunti wala msimbo. Njoo namba yako ikikaribia.')}</div>
+      <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 500, marginTop: 8, textAlign: 'center' }}>{t('No account or code needed. Come in when your number is close.', 'Hakuna akaunti wala msimbo. Njoo namba yako ikikaribia.')}</div>
     </>
   );
 }

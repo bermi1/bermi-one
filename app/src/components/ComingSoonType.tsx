@@ -29,8 +29,8 @@ export function ComingSoonType({ name, icon, label, compact }: { name: string; i
       )}
       {compact && <Icon name={icon} size={14} style={{ color: 'var(--ink3)', flexShrink: 0 }} />}
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: compact ? 12.5 : 13, fontWeight: 700, color: 'var(--ink2)' }}>{name}</div>
-        <div style={{ fontSize: 9.5, fontWeight: 800, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 1 }}>{label}</div>
+        <div style={{ fontSize: compact ? 12.5 : 13, fontWeight: 600, color: 'var(--ink2)' }}>{name}</div>
+        <div style={{ fontSize: 9.5, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 1 }}>{label}</div>
       </div>
     </div>
   );

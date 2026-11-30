@@ -78,7 +78,7 @@ export function Catalogue() {
     flash(sw ? `Vifaa ${r.added} vimeongezwa, ${r.updated} vimesasishwa` : `${r.added} parts added, ${r.updated} updated`);
   }
 
-  const chip = (on: boolean) => ({ flexShrink: 0, padding: '7px 12px', borderRadius: 999, fontSize: 12, fontWeight: 800, border: on ? '1px solid var(--brand)' : '1px solid var(--line)', background: on ? 'var(--brand)' : 'var(--card)', color: on ? 'var(--brandInk)' : 'var(--ink2)' }) as const;
+  const chip = (on: boolean) => ({ flexShrink: 0, padding: '7px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, border: on ? '1px solid var(--brand)' : '1px solid var(--line)', background: on ? 'var(--brand)' : 'var(--card)', color: on ? 'var(--brandInk)' : 'var(--ink2)' }) as const;
 
   return (
     <div className="screen sb parts-catalogue">
@@ -87,8 +87,8 @@ export function Catalogue() {
 
       {owner && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
-          <div className="card" style={{ padding: 12 }}><div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 700 }}>{sw ? 'Thamani (bei ya kununua)' : 'Stock value (cost)'}</div><div style={{ fontSize: 16, fontWeight: 800, marginTop: 4 }}>{fmt(value.cost)}</div></div>
-          <div className="card" style={{ padding: 12 }}><div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 700 }}>{sw ? 'Thamani (bei ya kuuza)' : 'Stock value (price)'}</div><div style={{ fontSize: 16, fontWeight: 800, marginTop: 4 }}>{fmt(value.price)}</div></div>
+          <div className="card" style={{ padding: 12 }}><div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>{sw ? 'Thamani (bei ya kununua)' : 'Stock value (cost)'}</div><div style={{ fontSize: 16, fontWeight: 700, marginTop: 4 }}>{fmt(value.cost)}</div></div>
+          <div className="card" style={{ padding: 12 }}><div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>{sw ? 'Thamani (bei ya kuuza)' : 'Stock value (price)'}</div><div style={{ fontSize: 16, fontWeight: 700, marginTop: 4 }}>{fmt(value.price)}</div></div>
         </div>
       )}
 
@@ -116,15 +116,15 @@ export function Catalogue() {
             return (
               <button key={p.id} className="tap cat-row" onClick={() => owner && open(p)} style={{ display: 'flex', width: '100%', alignItems: 'center', gap: 10, padding: '11px 10px', textAlign: 'left', background: 'transparent', border: 0, borderTop: i ? '1px solid var(--line)' : 'none' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13.5, fontWeight: 800 }}>{p.name}</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700, marginTop: 2 }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 700 }}>{p.name}</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 2 }}>
                     {[p.model === 'BM' ? 'Boxer' : p.model, p.variant, p.cat].filter(Boolean).join(' · ')}
                     {owner && Number(p.cost) > 0 && ` · ${sw ? 'faida' : 'profit'} ${fmt(unitProfit(p))}`}
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 13, fontWeight: 800 }}>{Number(p.price) ? fmt(Number(p.price)) : <span style={{ color: 'var(--warn)' }}>{sw ? 'weka bei' : 'set price'}</span>}</div>
-                  <div style={{ fontSize: 11.5, fontWeight: 800, color: left <= 0 ? 'var(--bad)' : left <= Number(p.low) ? 'var(--warn)' : 'var(--ink3)' }}>{left} {sw ? 'zipo' : 'left'}</div>
+                  <div style={{ fontSize: 13, fontWeight: 700 }}>{Number(p.price) ? fmt(Number(p.price)) : <span style={{ color: 'var(--warn)' }}>{sw ? 'weka bei' : 'set price'}</span>}</div>
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: left <= 0 ? 'var(--bad)' : left <= Number(p.low) ? 'var(--warn)' : 'var(--ink3)' }}>{left} {sw ? 'zipo' : 'left'}</div>
                 </div>
               </button>
             );
@@ -141,12 +141,12 @@ export function Catalogue() {
             </div>
             <input className="field" placeholder={sw ? 'Aina (mf. Spare parts, Vilainishi)' : 'Category (e.g. Spare parts, Lubricants)'} value={edit.cat} onChange={(e) => setEdit({ ...edit, cat: e.target.value })} />
             <div style={{ display: 'flex', gap: 8 }}>
-              <label style={{ flex: 1, fontSize: 11.5, fontWeight: 700, color: 'var(--ink3)' }}>{sw ? 'Bei ya kununua' : 'Buying price'}<input className="field" inputMode="numeric" value={edit.cost} onChange={(e) => setEdit({ ...edit, cost: e.target.value })} /></label>
-              <label style={{ flex: 1, fontSize: 11.5, fontWeight: 700, color: 'var(--ink3)' }}>{sw ? 'Bei ya kuuza' : 'Selling price'}<input className="field" inputMode="numeric" value={edit.price} onChange={(e) => setEdit({ ...edit, price: e.target.value })} /></label>
+              <label style={{ flex: 1, fontSize: 11.5, fontWeight: 600, color: 'var(--ink3)' }}>{sw ? 'Bei ya kununua' : 'Buying price'}<input className="field" inputMode="numeric" value={edit.cost} onChange={(e) => setEdit({ ...edit, cost: e.target.value })} /></label>
+              <label style={{ flex: 1, fontSize: 11.5, fontWeight: 600, color: 'var(--ink3)' }}>{sw ? 'Bei ya kuuza' : 'Selling price'}<input className="field" inputMode="numeric" value={edit.price} onChange={(e) => setEdit({ ...edit, price: e.target.value })} /></label>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <label style={{ flex: 1, fontSize: 11.5, fontWeight: 700, color: 'var(--ink3)' }}>{sw ? 'Bei ya chini kabisa' : 'Lowest price allowed'}<input className="field" inputMode="numeric" value={edit.min_price} onChange={(e) => setEdit({ ...edit, min_price: e.target.value })} /></label>
-              <label style={{ flex: 1, fontSize: 11.5, fontWeight: 700, color: 'var(--ink3)' }}>{sw ? 'Kiwango cha chini' : 'Low stock level'}<input className="field" inputMode="numeric" value={edit.low} onChange={(e) => setEdit({ ...edit, low: e.target.value })} /></label>
+              <label style={{ flex: 1, fontSize: 11.5, fontWeight: 600, color: 'var(--ink3)' }}>{sw ? 'Bei ya chini kabisa' : 'Lowest price allowed'}<input className="field" inputMode="numeric" value={edit.min_price} onChange={(e) => setEdit({ ...edit, min_price: e.target.value })} /></label>
+              <label style={{ flex: 1, fontSize: 11.5, fontWeight: 600, color: 'var(--ink3)' }}>{sw ? 'Kiwango cha chini' : 'Low stock level'}<input className="field" inputMode="numeric" value={edit.low} onChange={(e) => setEdit({ ...edit, low: e.target.value })} /></label>
             </div>
             <button className="btn-primary tap" data-disabled={!edit.name.trim()} onClick={() => void save()}>{sw ? 'Hifadhi' : 'Save'}</button>
           </div>
@@ -160,18 +160,18 @@ export function Catalogue() {
           const issues = preview.parts.filter((p) => p.issue);
           return (
             <div className="import-preview" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div style={{ fontSize: 14, fontWeight: 800 }}>{sw ? `Vifaa ${preview.parts.length} vimepatikana` : `${preview.parts.length} parts found`}</div>
-              <div style={{ fontSize: 12.5, color: 'var(--ink2)', fontWeight: 600 }}>{Object.entries(cats).map(([c, n]) => `${c}: ${n}`).join(' · ')}</div>
-              <div style={{ fontSize: 12.5, color: 'var(--ink2)', fontWeight: 600 }}>
+              <div style={{ fontSize: 14, fontWeight: 700 }}>{sw ? `Vifaa ${preview.parts.length} vimepatikana` : `${preview.parts.length} parts found`}</div>
+              <div style={{ fontSize: 12.5, color: 'var(--ink2)', fontWeight: 500 }}>{Object.entries(cats).map(([c, n]) => `${c}: ${n}`).join(' · ')}</div>
+              <div style={{ fontSize: 12.5, color: 'var(--ink2)', fontWeight: 500 }}>
                 {sw ? 'Thamani ya stock: ' : 'Stock value: '}{fmt(preview.parts.reduce((s, p) => s + p.opening * p.cost, 0))} {sw ? '(kununua)' : '(cost)'} · {fmt(preview.parts.reduce((s, p) => s + p.opening * p.price, 0))} {sw ? '(kuuza)' : '(price)'}
               </div>
               {issues.length > 0 && (
-                <div style={{ background: 'var(--warnSoft)', borderRadius: 12, padding: '9px 12px', fontSize: 12, fontWeight: 600, color: 'var(--ink2)', maxHeight: 150, overflowY: 'auto' }}>
+                <div style={{ background: 'var(--warnSoft)', borderRadius: 12, padding: '9px 12px', fontSize: 12, fontWeight: 500, color: 'var(--ink2)', maxHeight: 150, overflowY: 'auto' }}>
                   <b style={{ color: 'var(--warn)' }}>{sw ? `Vifaa ${issues.length} vinahitaji bei au stock:` : `${issues.length} need a price or stock:`}</b>
                   {issues.map((p, i) => <div key={i}>{partLabel(p)} — {p.issue === 'no selling price' ? (sw ? 'hakuna bei ya kuuza' : 'no selling price') : p.issue === 'no buying price' ? (sw ? 'hakuna bei ya kununua' : 'no buying price') : (sw ? 'hakuna stock' : 'no stock')}</div>)}
                 </div>
               )}
-              <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{sw ? 'Vifaa vilivyopo tayari vinasasishwa bei; stock yake haibadilishwi.' : 'Parts already here get their prices updated; their stock is not changed.'}</div>
+              <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>{sw ? 'Vifaa vilivyopo tayari vinasasishwa bei; stock yake haibadilishwi.' : 'Parts already here get their prices updated; their stock is not changed.'}</div>
               <button className="btn-primary tap import-go" data-disabled={busy} onClick={() => void doImport()}>{sw ? 'Ingiza' : 'Import'}</button>
             </div>
           );

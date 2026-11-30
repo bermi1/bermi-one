@@ -193,7 +193,7 @@ export function Hq() {
   return (
     <PortalShell section={section} onSection={setSection} live={live} onRefresh={refresh}>
       {error && (
-        <div className="hq-card" style={{ borderColor: 'var(--bad)', color: 'var(--bad)', fontWeight: 700, fontSize: 13 }}>
+        <div className="hq-card" style={{ borderColor: 'var(--bad)', color: 'var(--bad)', fontWeight: 600, fontSize: 13 }}>
           {error}
         </div>
       )}
@@ -245,7 +245,7 @@ export function Hq() {
                 <div className="hq-k">{T.closingsTrend}</div>
                 <div className="hq-v" style={{ fontSize: 18 }}>
                   {overview.closingsLast30}
-                  <span style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 700 }}> · {overview.verifiedLast30} {T.verified.toLowerCase()}</span>
+                  <span style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 600 }}> · {overview.verifiedLast30} {T.verified.toLowerCase()}</span>
                 </div>
                 <div style={{ marginTop: 8 }}>
                   <Sparkline values={series.map((d) => d.closings)} height={56} tone="var(--brand)" label={T.closingsTrend} />
@@ -350,7 +350,7 @@ export function Hq() {
                 return (
                   <div key={g.owner || 'unknown'}>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '2px 2px 6px' }}>
-                      <div style={{ fontWeight: 800, fontSize: 12.5 }}>{acc?.name ?? g.rows[0]?.businesses?.name ?? '—'}</div>
+                      <div style={{ fontWeight: 700, fontSize: 12.5 }}>{acc?.name ?? g.rows[0]?.businesses?.name ?? '—'}</div>
                       <div className="hq-sub" style={{ margin: 0 }}>
                         {[acc && acc.count > 1 ? `${acc.count} ${T.businesses.toLowerCase()}` : null, `${T.lastActive} ${when(g.rows[0].created_at, lang)}`]
                           .filter(Boolean).join(' · ')}
@@ -369,7 +369,7 @@ export function Hq() {
                               ].filter(Boolean).join(' · ')}
                             </div>
                           </div>
-                          <div className="hq-row-num" style={{ color: 'var(--ink3)', fontWeight: 600 }}>{when(a.created_at, lang)}</div>
+                          <div className="hq-row-num" style={{ color: 'var(--ink3)', fontWeight: 500 }}>{when(a.created_at, lang)}</div>
                         </div>
                       ))}
                     </div>
@@ -496,7 +496,7 @@ export function Hq() {
                     >
                       {mine ? T.waitingOnUs : T.waitingOnThem}
                     </span>
-                    <div className="hq-row-num" style={{ color: 'var(--ink3)', fontWeight: 600 }}>{when(q.last_message_at, lang)}</div>
+                    <div className="hq-row-num" style={{ color: 'var(--ink3)', fontWeight: 500 }}>{when(q.last_message_at, lang)}</div>
                   </div>
                 );
               })}
@@ -564,7 +564,7 @@ export function Hq() {
                       {[h.reference, h.signature_ok ? T.accepted : T.rejected].filter(Boolean).join(' · ')}
                     </div>
                   </div>
-                  <div className="hq-row-num" style={{ color: 'var(--ink3)', fontWeight: 600 }}>{when(h.created_at, lang)}</div>
+                  <div className="hq-row-num" style={{ color: 'var(--ink3)', fontWeight: 500 }}>{when(h.created_at, lang)}</div>
                 </div>
               ))}
             </div>
@@ -590,7 +590,7 @@ export function Hq() {
                       {[a.actor_name || '—', a.businesses?.name, a.action].filter(Boolean).join(' · ')}
                     </div>
                   </div>
-                  <div className="hq-row-num" style={{ color: 'var(--ink3)', fontWeight: 600 }}>{when(a.created_at, lang)}</div>
+                  <div className="hq-row-num" style={{ color: 'var(--ink3)', fontWeight: 500 }}>{when(a.created_at, lang)}</div>
                 </div>
               ))}
             </div>
@@ -660,7 +660,7 @@ function GatewayCard({ config, error, T }: { config: GatewayConfig | null; error
         <Icon name={config.ready ? 'check' : 'alert'} size={15} style={{ color: config.ready ? 'var(--ok)' : 'var(--bad)' }} />
         <div className="hq-section-title" style={{ margin: 0 }}>{T.gateway}</div>
         <div style={{ flex: 1 }} />
-        <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 0.4, textTransform: 'uppercase', color: config.ready ? 'var(--ok)' : 'var(--bad)' }}>
+        <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', color: config.ready ? 'var(--ok)' : 'var(--bad)' }}>
           {config.ready ? T.gatewayReady : T.gatewayNotReady}
         </span>
       </div>
@@ -669,7 +669,7 @@ function GatewayCard({ config, error, T }: { config: GatewayConfig | null; error
         <div key={r.k} style={{ display: 'flex', alignItems: 'baseline', gap: 10, padding: '4px 0', fontSize: 12 }}>
           <span style={{ color: 'var(--ink3)', minWidth: 96 }}>{r.k}</span>
           <span style={{
-            flex: 1, textAlign: 'right', fontWeight: 700, wordBreak: 'break-all',
+            flex: 1, textAlign: 'right', fontWeight: 600, wordBreak: 'break-all',
             color: r.ok ? 'var(--ink)' : 'var(--bad)',
           }}>
             {r.v}

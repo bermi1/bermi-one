@@ -48,7 +48,7 @@ export function BusinessSwitchSheet({ open, onClose }: { open: boolean; onClose:
                     <Icon name={meta.icon} size={17} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 14.5, fontWeight: 700 }}>{b.name}</div>
+                    <div style={{ fontSize: 14.5, fontWeight: 600 }}>{b.name}</div>
                     <div style={{ fontSize: 12, color: 'var(--ink3)' }}>{[typeName(b.type, lang), b.city].filter(Boolean).join(' · ')}</div>
                   </div>
                   {active && <Icon name="check" size={16} style={{ color: 'var(--brand)' }} />}
@@ -74,8 +74,8 @@ export function BusinessSwitchSheet({ open, onClose }: { open: boolean; onClose:
           <div style={{ marginBottom: 16 }}><BusinessTypePicker value={type} onChange={setType} lang={lang} /></div>
           <div className="card" style={{ padding: 14, marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{L.country}</div>
-              <div style={{ marginTop: 3, fontSize: 14, fontWeight: 700 }}>{COUNTRIES[countryIx].name} · {COUNTRIES[countryIx].cur}</div>
+              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{L.country}</div>
+              <div style={{ marginTop: 3, fontSize: 14, fontWeight: 600 }}>{COUNTRIES[countryIx].name} · {COUNTRIES[countryIx].cur}</div>
             </div>
             <button className="chip tap" type="button" onClick={() => setCountryIx((countryIx + 1) % COUNTRIES.length)}>
               {L.change}

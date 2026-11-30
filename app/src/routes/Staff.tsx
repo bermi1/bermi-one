@@ -83,7 +83,7 @@ export function Staff() {
         <div style={{ width: 34, height: 34, borderRadius: 11, background: 'var(--brandSoft)', color: 'var(--brand)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
           <Icon name="users" size={16} />
         </div>
-        <div style={{ fontSize: 12.5, color: 'var(--ink2)', lineHeight: 1.5, fontWeight: 600 }}>
+        <div style={{ fontSize: 12.5, color: 'var(--ink2)', lineHeight: 1.5, fontWeight: 500 }}>
           {sw
             ? 'Njia mbili: kwenye simu yao wenyewe — skrini ya kuingia → "Mfanyakazi" → namba ya simu na PIN. Au kwenye simu ya biashara — gusa "Mmiliki" juu kisha "Badili kwenda hali ya wafanyakazi". Hawaoni faida wala hawabadilishi bei.'
             : 'Two ways in: on their own phone — login screen → “Staff” → phone number and PIN. Or on the business’s phone — tap “Owner” at the top, then “Switch to staff mode”. Either way they never see profit or change prices.'}
@@ -95,8 +95,8 @@ export function Staff() {
           <Icon name="shield" size={16} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 13.5, fontWeight: 800 }}>{sw ? 'PIN ya mmiliki' : 'Owner PIN'}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>
+          <div style={{ fontSize: 13.5, fontWeight: 700 }}>{sw ? 'PIN ya mmiliki' : 'Owner PIN'}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>
             {ownerPinSet ? (sw ? 'Imewekwa — inahitajika kutoka hali ya wafanyakazi' : 'Set — needed to leave staff mode') : (sw ? 'Haijawekwa' : 'Not set yet')}
           </div>
         </div>
@@ -111,7 +111,7 @@ export function Staff() {
           <div style={{ width: 46, height: 46, borderRadius: 15, margin: '0 auto 14px', background: 'var(--card2)', display: 'grid', placeItems: 'center', color: 'var(--ink3)' }}>
             <Icon name="user" size={20} />
           </div>
-          <div style={{ fontSize: 15, fontWeight: 800 }}>{L.noStaffYet}</div>
+          <div style={{ fontSize: 15, fontWeight: 700 }}>{L.noStaffYet}</div>
           <div style={{ marginTop: 6, fontSize: 13, color: 'var(--ink2)' }}>{L.noStaffYetSub}</div>
         </div>
       ) : (
@@ -124,9 +124,9 @@ export function Staff() {
                   <Icon name="user" size={15} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700 }}>{m.name}</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{[salon ? roleLabel(m.salon_role) : m.title, m.phone ? `${sw ? 'Anaingia kwa' : 'Signs in with'} ${m.phone}` : null].filter(Boolean).join(' · ') || '—'}</div>
-                  <div style={{ marginTop: 3, fontSize: 10.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.3, color: withPin.has(m.id) ? 'var(--ok)' : 'var(--warn)' }}>
+                  <div style={{ fontSize: 14, fontWeight: 600 }}>{m.name}</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>{[salon ? roleLabel(m.salon_role) : m.title, m.phone ? `${sw ? 'Anaingia kwa' : 'Signs in with'} ${m.phone}` : null].filter(Boolean).join(' · ') || '—'}</div>
+                  <div style={{ marginTop: 3, fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.3, color: withPin.has(m.id) ? 'var(--ok)' : 'var(--warn)' }}>
                     {!withPin.has(m.id) ? (sw ? 'Hana PIN — hawezi kuingia' : 'No PIN — cannot sign in')
                       : hasPhone(m.phone) ? (sw ? 'Anaingia kwenye simu yake pia' : 'Can sign in on their own phone')
                       : (sw ? 'Simu ya biashara tu — weka namba yake' : 'Shared phone only — add their number')}
@@ -203,7 +203,7 @@ export function Staff() {
             className="field"
             style={{ letterSpacing: pin ? 6 : 0 }}
           />
-          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: -2 }}>
+          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500, marginTop: -2 }}>
             {sw
               ? 'Namba hii ya simu na PIN hii ndivyo vya kuingia: kwenye simu yao (skrini ya kuingia → "Mfanyakazi"), au PIN tu kwenye kifaa cha biashara. Mpe PIN kwa siri.'
               : 'This phone number and PIN are their sign-in: on their own phone (login → "Staff"), or the PIN alone on the business device. Give them the PIN privately.'}

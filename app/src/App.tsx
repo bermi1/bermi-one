@@ -166,17 +166,17 @@ function StillStarting({ error, onRetry }: { error: string | null; onRetry: () =
     <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, background: 'var(--bg)' }}>
       <div style={{ width: '100%', maxWidth: 340, textAlign: 'center' }}>
         <img src="/icons/bermi-mark.svg" alt="" width={64} height={64} style={{ marginBottom: 18 }} />
-        <div style={{ fontSize: 17, fontWeight: 800, letterSpacing: -0.3 }}>{title}</div>
+        <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: -0.3 }}>{title}</div>
         <div style={{ marginTop: 8, fontSize: 13, color: 'var(--ink2)', lineHeight: 1.6 }}>{body}</div>
         {clockWrong && (
-          <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 12, background: 'var(--warnSoft)', color: 'var(--warn)', fontSize: 12.5, fontWeight: 700, lineHeight: 1.5 }}>
+          <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 12, background: 'var(--warnSoft)', color: 'var(--warn)', fontSize: 12.5, fontWeight: 600, lineHeight: 1.5 }}>
             {sw
               ? 'Tarehe au saa ya simu yako inaonekana si sahihi. Washa "saa ya kiotomatiki" kwenye mipangilio.'
               : 'Your phone\'s date or time looks wrong. Turn on automatic date & time in Settings.'}
           </div>
         )}
         {error && (
-          <div style={{ marginTop: 12, fontSize: 11, color: 'var(--ink3)', fontWeight: 600, wordBreak: 'break-word', lineHeight: 1.5 }}>
+          <div style={{ marginTop: 12, fontSize: 11, color: 'var(--ink3)', fontWeight: 500, wordBreak: 'break-word', lineHeight: 1.5 }}>
             {sw ? 'Maelezo' : 'Details'}: {error}
           </div>
         )}

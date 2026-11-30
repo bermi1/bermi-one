@@ -52,8 +52,8 @@ export function BookingLinkCard({ compact }: { compact?: boolean }) {
     <div className="card" style={{ marginTop: compact ? 4 : 12, padding: 14, display: 'flex', alignItems: 'center', gap: 12 }}>
       <div style={{ width: 38, height: 38, borderRadius: 12, background: 'var(--brandSoft)', color: 'var(--brand)', display: 'grid', placeItems: 'center', flexShrink: 0 }}><Icon name="link" size={17} /></div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13.5, fontWeight: 800 }}>{sw ? 'Kiungo cha kuweka miadi' : 'Online booking link'}</div>
-        <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <div style={{ fontSize: 13.5, fontWeight: 700 }}>{sw ? 'Kiungo cha kuweka miadi' : 'Online booking link'}</div>
+        <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {url ? url.replace(/^https?:\/\//, '') : (sw ? 'Wateja wajiwekee miadi wenyewe' : 'Let clients book themselves, 24/7')}
         </div>
       </div>

@@ -40,7 +40,7 @@ export function SetPassword() {
             <Icon name="lock" size={20} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 17, fontWeight: 800 }}>{T.en.appName}</div>
+            <div style={{ fontSize: 17, fontWeight: 700 }}>{T.en.appName}</div>
             <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 500 }}>{L.security}</div>
           </div>
           <button className="chip tap" type="button" onClick={() => setLang(lang === 'en' ? 'sw' : 'en')}>
@@ -48,7 +48,7 @@ export function SetPassword() {
           </button>
         </div>
 
-        <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: -0.5, marginBottom: 6 }}>{L.setNewPassword}</div>
+        <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: -0.5, marginBottom: 6 }}>{L.setNewPassword}</div>
         <div style={{ fontSize: 14, color: 'var(--ink2)', marginBottom: 24, lineHeight: 1.55 }}>{L.setNewPasswordSub}</div>
 
         <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -87,7 +87,7 @@ export function SetPassword() {
           className="tap"
           type="button"
           onClick={() => void signOut()}
-          style={{ width: '100%', marginTop: 18, background: 'none', border: 'none', fontSize: 13, color: 'var(--ink3)', fontWeight: 600 }}
+          style={{ width: '100%', marginTop: 18, background: 'none', border: 'none', fontSize: 13, color: 'var(--ink3)', fontWeight: 500 }}
         >
           {L.signOut}
         </button>

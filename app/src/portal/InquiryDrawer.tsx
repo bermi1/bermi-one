@@ -74,8 +74,8 @@ export function InquiryDrawer({ inquiry, onClose, onChanged, onFlash }: {
       >
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 16.5, fontWeight: 800, letterSpacing: -0.2 }}>{inquiry.subject}</div>
-            <div style={{ marginTop: 3, fontSize: 12, color: 'var(--ink3)', fontWeight: 600 }}>
+            <div style={{ fontSize: 16.5, fontWeight: 700, letterSpacing: -0.2 }}>{inquiry.subject}</div>
+            <div style={{ marginTop: 3, fontSize: 12, color: 'var(--ink3)', fontWeight: 500 }}>
               {[inquiry.business_name, inquiry.owner_name, inquiry.owner_email].filter(Boolean).join(' · ')}
             </div>
           </div>
@@ -95,7 +95,7 @@ export function InquiryDrawer({ inquiry, onClose, onChanged, onFlash }: {
                 border: '1px solid var(--line)',
               }}
             >
-              <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: 0.5, textTransform: 'uppercase', color: 'var(--ink3)' }}>
+              <div style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: 0.5, textTransform: 'uppercase', color: 'var(--ink3)' }}>
                 {m.from_support ? (m.author_name || 'Bermi Techs') : (m.author_name || inquiry.owner_name || 'Client')}
                 {' · '}
                 {new Date(m.created_at).toLocaleString()}
@@ -124,7 +124,7 @@ export function InquiryDrawer({ inquiry, onClose, onChanged, onFlash }: {
           </button>
           <button
             className="hq-nav-item"
-            style={{ justifyContent: 'center', background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 800 }}
+            style={{ justifyContent: 'center', background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 700 }}
             disabled={busy || !reply.trim()}
             onClick={send}
           >

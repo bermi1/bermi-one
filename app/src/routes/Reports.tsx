@@ -99,7 +99,7 @@ export function Reports() {
             key={id}
             className="tap"
             onClick={() => setMode(id)}
-            style={{ flex: 1, padding: '9px 0', borderRadius: 10, fontSize: 13, fontWeight: 700, background: mode === id ? 'var(--card2)' : 'transparent', color: mode === id ? 'var(--ink)' : 'var(--ink3)' }}
+            style={{ flex: 1, padding: '9px 0', borderRadius: 10, fontSize: 13, fontWeight: 600, background: mode === id ? 'var(--card2)' : 'transparent', color: mode === id ? 'var(--ink)' : 'var(--ink3)' }}
           >
             {label}
           </button>
@@ -117,12 +117,12 @@ export function Reports() {
                     <Icon name={p.icon} size={14} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 13.5, fontWeight: 700 }}>{p.name}</div>
-                    <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>{units} {L.unitsSold}</div>
+                    <div style={{ fontSize: 13.5, fontWeight: 600 }}>{p.name}</div>
+                    <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 500 }}>{units} {L.unitsSold}</div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 13, fontWeight: 800 }}>{short(rev)}</div>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: profit >= 0 ? 'var(--ok)' : 'var(--bad)' }}>{short(profit)}</div>
+                    <div style={{ fontSize: 13, fontWeight: 700 }}>{short(rev)}</div>
+                    <div style={{ fontSize: 11, fontWeight: 600, color: profit >= 0 ? 'var(--ok)' : 'var(--bad)' }}>{short(profit)}</div>
                   </div>
                 </div>
                 {rev > 0 && (
@@ -139,7 +139,7 @@ export function Reports() {
         <>
           {businesses.length > 1 && (
             <>
-              <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>{L.businesses}</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>{L.businesses}</div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 14 }}>
                 {businesses.map((b) => {
                   const on = picked.includes(b.id);
@@ -148,7 +148,7 @@ export function Reports() {
                       key={b.id}
                       className="tap"
                       onClick={() => toggleBusiness(b.id)}
-                      style={{ padding: '10px 12px', borderRadius: 12, fontSize: 12.5, fontWeight: 700, textAlign: 'left', background: on ? 'var(--brandSoft)' : 'var(--card)', color: on ? 'var(--brand)' : 'var(--ink2)', border: `1.5px solid ${on ? 'var(--brand)' : 'var(--line)'}` }}
+                      style={{ padding: '10px 12px', borderRadius: 12, fontSize: 12.5, fontWeight: 600, textAlign: 'left', background: on ? 'var(--brandSoft)' : 'var(--card)', color: on ? 'var(--brand)' : 'var(--ink2)', border: `1.5px solid ${on ? 'var(--brand)' : 'var(--line)'}` }}
                     >
                       {on ? '✓ ' : ''}{b.name}
                     </button>
@@ -158,14 +158,14 @@ export function Reports() {
             </>
           )}
 
-          <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>{L.dateRange}</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>{L.dateRange}</div>
           <div className="sb" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4, marginBottom: 10 }}>
             {PRESETS.map((p) => (
               <button
                 key={p}
                 className="tap"
                 onClick={() => { setPreset(p); setCustomFrom(''); setCustomTo(''); }}
-                style={{ flexShrink: 0, padding: '8px 14px', borderRadius: 12, fontSize: 12.5, fontWeight: 700, background: preset === p ? 'var(--brand)' : 'var(--card)', color: preset === p ? 'var(--brandInk)' : 'var(--ink2)', border: '1px solid var(--line)' }}
+                style={{ flexShrink: 0, padding: '8px 14px', borderRadius: 12, fontSize: 12.5, fontWeight: 600, background: preset === p ? 'var(--brand)' : 'var(--card)', color: preset === p ? 'var(--brandInk)' : 'var(--ink2)', border: '1px solid var(--line)' }}
               >
                 {presetLabel[p]}
               </button>
@@ -173,7 +173,7 @@ export function Reports() {
             <button
               className="tap"
               onClick={() => setPreset('custom')}
-              style={{ flexShrink: 0, padding: '8px 14px', borderRadius: 12, fontSize: 12.5, fontWeight: 700, background: preset === 'custom' ? 'var(--brand)' : 'var(--card)', color: preset === 'custom' ? 'var(--brandInk)' : 'var(--ink2)', border: '1px solid var(--line)' }}
+              style={{ flexShrink: 0, padding: '8px 14px', borderRadius: 12, fontSize: 12.5, fontWeight: 600, background: preset === 'custom' ? 'var(--brand)' : 'var(--card)', color: preset === 'custom' ? 'var(--brandInk)' : 'var(--ink2)', border: '1px solid var(--line)' }}
             >
               {L.customRange}
             </button>
@@ -193,7 +193,7 @@ export function Reports() {
               <div style={{ width: 46, height: 46, borderRadius: 15, margin: '0 auto 14px', background: 'var(--card2)', display: 'grid', placeItems: 'center', color: 'var(--ink3)' }}>
                 <Icon name="chart" size={20} />
               </div>
-              <div style={{ fontSize: 15, fontWeight: 800 }}>{L.noVerifiedClosings}</div>
+              <div style={{ fontSize: 15, fontWeight: 700 }}>{L.noVerifiedClosings}</div>
               <div style={{ marginTop: 6, fontSize: 13, color: 'var(--ink2)' }}>{L.noVerifiedClosingsSub}</div>
             </div>
           ) : (
@@ -206,44 +206,44 @@ export function Reports() {
                   { label: L.amountToBank, value: fmt0(totals.banked), color: 'var(--vio)' },
                 ].map((k) => (
                   <div key={k.label} className="card" style={{ padding: 14 }}>
-                    <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.3 }}>{k.label}</div>
-                    <div style={{ marginTop: 5, fontSize: 16, fontWeight: 800, color: k.color }}>{k.value}</div>
+                    <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.3 }}>{k.label}</div>
+                    <div style={{ marginTop: 5, fontSize: 16, fontWeight: 700, color: k.color }}>{k.value}</div>
                   </div>
                 ))}
               </div>
 
               {h && (
                 <div className="card" style={{ padding: 14, marginBottom: 14 }}>
-                  <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{L.keyHighlights}</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{L.keyHighlights}</div>
                   {[
                     { k: L.bestSalesDay, v: h.bestDay ? `${h.bestDay.date} · ${fmt(h.bestDay.sales)}` : '—' },
                     { k: L.avgDailyProfit, v: fmt0(h.avgDailyProfit) },
                     { k: L.profitMargin, v: `${h.profitMargin}%` },
                   ].map((r) => (
                     <div key={r.k} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', fontSize: 13 }}>
-                      <span style={{ color: 'var(--ink2)', fontWeight: 600 }}>{r.k}</span>
-                      <span style={{ fontWeight: 800 }}>{r.v}</span>
+                      <span style={{ color: 'var(--ink2)', fontWeight: 500 }}>{r.k}</span>
+                      <span style={{ fontWeight: 700 }}>{r.v}</span>
                     </div>
                   ))}
                 </div>
               )}
 
               <div className="card" style={{ padding: 16, marginBottom: 14 }}>
-                <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{L.dailyBreakdown}</div>
+                <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{L.dailyBreakdown}</div>
                 <div className="sb" style={{ display: 'flex', gap: 6, alignItems: 'flex-end', height: 120, overflowX: 'auto' }}>
                   {report!.days.map((d) => (
                     <div key={d.date} style={{ flex: '1 0 26px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, minWidth: 26 }}>
-                      <div style={{ fontSize: 8.5, color: 'var(--ink3)', fontWeight: 700 }}>{short(d.sales)}</div>
+                      <div style={{ fontSize: 8.5, color: 'var(--ink3)', fontWeight: 600 }}>{short(d.sales)}</div>
                       <div style={{ width: '100%', display: 'flex', gap: 2, alignItems: 'flex-end', height: 80 }}>
                         <div title={`${L.sales} ${fmt(d.sales)}`} style={{ flex: 1, height: `${Math.max(2, (d.sales / maxBar) * 100)}%`, background: 'var(--ok)', borderRadius: '3px 3px 0 0' }} />
                         <div title={`${L.profit} ${fmt(d.profit)}`} style={{ flex: 1, height: `${Math.max(2, (d.profit / maxBar) * 100)}%`, background: 'var(--warn)', borderRadius: '3px 3px 0 0' }} />
                         <div title={`${L.amountToBank} ${fmt(d.banked)}`} style={{ flex: 1, height: `${Math.max(2, (d.banked / maxBar) * 100)}%`, background: 'var(--vio)', borderRadius: '3px 3px 0 0' }} />
                       </div>
-                      <div style={{ fontSize: 8.5, color: 'var(--ink3)', fontWeight: 600 }}>{d.date.slice(8)}/{d.date.slice(5, 7)}</div>
+                      <div style={{ fontSize: 8.5, color: 'var(--ink3)', fontWeight: 500 }}>{d.date.slice(8)}/{d.date.slice(5, 7)}</div>
                     </div>
                   ))}
                 </div>
-                <div style={{ display: 'flex', gap: 12, marginTop: 10, fontSize: 10.5, color: 'var(--ink3)', fontWeight: 700 }}>
+                <div style={{ display: 'flex', gap: 12, marginTop: 10, fontSize: 10.5, color: 'var(--ink3)', fontWeight: 600 }}>
                   {[[L.sales, 'var(--ok)'], [L.profit, 'var(--warn)'], [L.amountToBank, 'var(--vio)']].map(([label, c]) => (
                     <span key={label} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                       <span style={{ width: 8, height: 8, borderRadius: 2, background: c }} />
@@ -254,7 +254,7 @@ export function Reports() {
               </div>
 
               <div className="card" style={{ padding: 16, marginBottom: 14 }}>
-                <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{L.incomeStatement}</div>
+                <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{L.incomeStatement}</div>
                 {[
                   { k: L.totalSales, v: fmt0(totals.sales) },
                   { k: L.totalProfit, v: fmt0(totals.profit), c: 'var(--ok)' },
@@ -273,7 +273,7 @@ export function Reports() {
                 ].map((r, i) => (
                   <div key={r.k} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', fontSize: r.big ? 15 : 13.5, borderTop: i > 0 ? '1px solid var(--line)' : 'none' }}>
                     <span style={{ color: 'var(--ink2)', fontWeight: r.big ? 800 : 600 }}>{r.k}</span>
-                    <span style={{ fontWeight: 800, color: r.c || 'var(--ink)' }}>{r.v}</span>
+                    <span style={{ fontWeight: 700, color: r.c || 'var(--ink)' }}>{r.v}</span>
                   </div>
                 ))}
               </div>
@@ -295,18 +295,18 @@ export function Reports() {
 
               {report!.lossBreakdown.length > 0 && (
                 <div className="card" style={{ padding: 16, marginBottom: 14 }}>
-                  <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{L.lossesDamages}</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{L.lossesDamages}</div>
                   {report!.lossBreakdown.slice(0, 5).map((r) => (
                     <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', fontSize: 13 }}>
-                      <span style={{ color: 'var(--ink2)', fontWeight: 600 }}>{r.label}</span>
-                      <span style={{ fontWeight: 800, color: 'var(--bad)' }}>{fmt(r.amount)}</span>
+                      <span style={{ color: 'var(--ink2)', fontWeight: 500 }}>{r.label}</span>
+                      <span style={{ fontWeight: 700, color: 'var(--bad)' }}>{fmt(r.amount)}</span>
                     </div>
                   ))}
                 </div>
               )}
 
               <div className="card" style={{ padding: 16, marginBottom: 14 }}>
-                <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{L.exportShare}</div>
+                <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{L.exportShare}</div>
                 <button className="btn-ghost tap" style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 10 }} onClick={downloadPdf}>
                   <Icon name="doc" size={15} />
                   {L.downloadPdf}
@@ -341,23 +341,23 @@ function GapsCard({ gaps, fmt, lang }: { gaps: ReportData['gaps']; fmt: (n: numb
   const over = gaps.filter((g) => g.amount < 0).reduce((s, g) => s - g.amount, 0);
   return (
     <div className="card gaps-card" style={{ padding: 16, marginBottom: 14 }}>
-      <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{sw ? 'Pungufu / ziada kwa siku' : 'Short / over by day'}</div>
+      <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{sw ? 'Pungufu / ziada kwa siku' : 'Short / over by day'}</div>
       {gaps.length === 0 ? (
-        <div style={{ fontSize: 12.5, color: 'var(--ok)', fontWeight: 700 }}>{sw ? 'Kila closing imelingana.' : 'Every closing balanced.'}</div>
+        <div style={{ fontSize: 12.5, color: 'var(--ok)', fontWeight: 600 }}>{sw ? 'Kila closing imelingana.' : 'Every closing balanced.'}</div>
       ) : (
         <>
           {gaps.map((g, i) => (
             <div key={g.date + (g.business || '') + i} className="gap-row" style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 0', borderTop: i ? '1px solid var(--line)' : 'none' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 800 }}>{g.date}</div>
-                {(g.business || g.by) && <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{[g.business, g.by && (sw ? `imehesabiwa na ${g.by}` : `counted by ${g.by}`)].filter(Boolean).join(' · ')}</div>}
+                <div style={{ fontSize: 13, fontWeight: 700 }}>{g.date}</div>
+                {(g.business || g.by) && <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>{[g.business, g.by && (sw ? `imehesabiwa na ${g.by}` : `counted by ${g.by}`)].filter(Boolean).join(' · ')}</div>}
               </div>
-              <div style={{ fontSize: 13, fontWeight: 800, color: g.amount > 0 ? 'var(--bad)' : 'var(--warn)', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: g.amount > 0 ? 'var(--bad)' : 'var(--warn)', whiteSpace: 'nowrap' }}>
                 {g.amount > 0 ? (sw ? 'Pungufu ' : 'Short ') : (sw ? 'Ziada ' : 'Over ')}{fmt(Math.abs(g.amount))}
               </div>
             </div>
           ))}
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, paddingTop: 9, marginTop: 4, borderTop: '1px solid var(--line)', fontSize: 12.5, fontWeight: 800 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, paddingTop: 9, marginTop: 4, borderTop: '1px solid var(--line)', fontSize: 12.5, fontWeight: 700 }}>
             <span style={{ color: 'var(--bad)' }}>{sw ? 'Pungufu' : 'Short'} {fmt(short)}</span>
             <span style={{ color: 'var(--warn)' }}>{sw ? 'Ziada' : 'Over'} {fmt(over)}</span>
             <span>{sw ? 'Jumla' : 'Net'} {short - over === 0 ? '—' : `${short > over ? (sw ? 'pungufu' : 'short') : (sw ? 'ziada' : 'over')} ${fmt(Math.abs(short - over))}`}</span>
@@ -378,38 +378,38 @@ function PeopleCard({ cls, title, total, people, now, empty, nowLabel, fmt, fmt0
   return (
     <div className={`card ${cls}`} style={{ padding: 16, marginBottom: 14 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10 }}>
-        <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{title}</div>
-        <div style={{ fontSize: 13, fontWeight: 800, color: total > 0 ? 'var(--warn)' : 'var(--ink3)' }}>{fmt0(total)}</div>
+        <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink2)' }}>{title}</div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: total > 0 ? 'var(--warn)' : 'var(--ink3)' }}>{fmt0(total)}</div>
       </div>
       {people.length === 0 ? (
-        <div style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 600 }}>{empty}</div>
+        <div style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 500 }}>{empty}</div>
       ) : people.map((d, i) => {
         const n = nowOf(d);
         return (
           <div key={d.name + i} className="debtor" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '9px 0', borderTop: i > 0 ? '1px solid var(--line)' : 'none' }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13.5, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <div style={{ fontSize: 13.5, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                 {d.name}
                 {d.repeat && (
-                  <span style={{ fontSize: 10, fontWeight: 800, padding: '2px 6px', borderRadius: 6, background: 'var(--warnSoft)', color: 'var(--warn)' }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 6, background: 'var(--warnSoft)', color: 'var(--warn)' }}>
                     {sw ? `mara ${d.times}` : `${d.times}×`}
                   </span>
                 )}
               </div>
-              <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 2 }}>
+              <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500, marginTop: 2 }}>
                 {sw ? `mara ${d.times}` : `${d.times} time${d.times === 1 ? '' : 's'}`} · {d.first === d.last ? d.last : `${d.first} → ${d.last}`}
                 {d.businesses.length > 0 && ` · ${d.businesses.join(', ')}`}
               </div>
               {d.spellings.length > 0 && (
-                <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600, marginTop: 2 }}>{sw ? 'Pia imeandikwa: ' : 'Also written: '}{d.spellings.join(', ')}</div>
+                <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 500, marginTop: 2 }}>{sw ? 'Pia imeandikwa: ' : 'Also written: '}{d.spellings.join(', ')}</div>
               )}
               {n && n.settled > 0 && (
-                <div className="person-now" style={{ fontSize: 11.5, fontWeight: 700, marginTop: 2, color: n.outstanding > 0 ? 'var(--warn)' : 'var(--ok)' }}>
+                <div className="person-now" style={{ fontSize: 11.5, fontWeight: 600, marginTop: 2, color: n.outstanding > 0 ? 'var(--warn)' : 'var(--ok)' }}>
                   {n.outstanding > 0 ? `${nowLabel} ${fmt(n.outstanding)}` : (sw ? 'Imemalizika' : 'Settled')} · {sw ? 'imelipwa' : 'paid back'} {fmt(n.settled)}
                 </div>
               )}
             </div>
-            <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--warn)', whiteSpace: 'nowrap' }}>{fmt(d.total)}</div>
+            <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--warn)', whiteSpace: 'nowrap' }}>{fmt(d.total)}</div>
           </div>
         );
       })}

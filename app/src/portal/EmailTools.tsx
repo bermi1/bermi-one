@@ -52,7 +52,7 @@ export function EmailTools() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <span className="hq-dot" style={{ background: on ? 'var(--ok)' : 'var(--bad)' }} />
         <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 800 }}>{sw ? 'Email (Resend)' : 'Email (Resend)'}</div>
+          <div style={{ fontWeight: 700 }}>{sw ? 'Email (Resend)' : 'Email (Resend)'}</div>
           <div style={{ fontSize: 12.5, color: 'var(--ink2)' }}>
             {!o ? '…' : on ? (sw ? `Imewashwa — kutoka ${o.from || 'Bermi One <noreply@bermione.com>'}` : `On — sending from ${o.from || 'Bermi One <noreply@bermione.com>'}`)
               : (sw ? 'Imezimwa — hakuna ufunguo. Email zinasubiri kwenye foleni.' : 'Off — no key yet. Emails wait in the queue until one is saved.')}
@@ -70,7 +70,7 @@ export function EmailTools() {
       )}
 
       {o && (
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 10, fontSize: 12.5, fontWeight: 700 }}>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 10, fontSize: 12.5, fontWeight: 600 }}>
           {['queued', 'sent', 'failed', 'skipped'].map((k) => <span key={k} style={{ color: tone(k) }}>{o.counts[k] || 0} {k}</span>)}
           <span style={{ color: 'var(--ink3)' }}>· {sw ? 'siku 7' : 'last 7 days'}</span>
         </div>
@@ -79,19 +79,19 @@ export function EmailTools() {
       <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
         <input className="hq-input" type="password" autoComplete="off" placeholder={on ? (sw ? 'Ufunguo umehifadhiwa — weka mpya kubadilisha' : 'Key saved — paste a new one to replace it') : 'Resend API key (re_…)'} value={key} onChange={(e) => setKey(e.target.value)} />
         <input className="hq-input" placeholder={`${sw ? 'Kutoka' : 'From'}: ${o?.from || 'Bermi One <reports@bermione.com>'}`} value={from} onChange={(e) => setFrom(e.target.value)} />
-        <button className="hq-nav-item" style={{ justifyContent: 'center', background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 800 }} disabled={busy || (!key.trim() && !from.trim())} onClick={() => void save()}>
+        <button className="hq-nav-item" style={{ justifyContent: 'center', background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 700 }} disabled={busy || (!key.trim() && !from.trim())} onClick={() => void save()}>
           <Icon name="check" size={14} /> {busy ? '…' : (sw ? 'Hifadhi' : 'Save')}
         </button>
       </div>
-      {notice && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, color: 'var(--ok)' }}>{notice}</div>}
-      {error && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, color: 'var(--bad)' }}>{error}</div>}
+      {notice && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 600, color: 'var(--ok)' }}>{notice}</div>}
+      {error && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 600, color: 'var(--bad)' }}>{error}</div>}
 
       {o && o.recent.length > 0 && (
         <div style={{ marginTop: 14 }}>
           <div className="hq-section-sub">{sw ? 'Email za karibuni' : 'Recent emails'}</div>
           {o.recent.map((r, i) => (
             <div key={i} style={{ display: 'flex', gap: 10, padding: '7px 0', borderTop: '1px solid var(--line)', fontSize: 12.5 }}>
-              <span style={{ width: 64, fontWeight: 800, color: tone(r.status) }}>{r.status}</span>
+              <span style={{ width: 64, fontWeight: 700, color: tone(r.status) }}>{r.status}</span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <b>{r.kind}</b> → {r.recipient || '—'}
                 {r.provider_message && <span style={{ display: 'block', color: 'var(--ink3)', wordBreak: 'break-word' }}>{r.provider_message}</span>}

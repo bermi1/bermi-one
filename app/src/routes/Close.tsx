@@ -162,12 +162,12 @@ export function Close() {
             <Icon name="down" size={12} style={{ color: 'var(--ink3)' }} />
           </button>
           {status === 'verified' && (
-            <span style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ok)' }}>{L.closed}</span>
+            <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ok)' }}>{L.closed}</span>
           )}
         </div>
 
         {blocked && (
-          <div className="card" role="status" style={{ marginBottom: 12, padding: 14, background: 'var(--warnSoft)', fontSize: 13, fontWeight: 700, lineHeight: 1.45 }}>
+          <div className="card" role="status" style={{ marginBottom: 12, padding: 14, background: 'var(--warnSoft)', fontSize: 13, fontWeight: 600, lineHeight: 1.45 }}>
             {refusal(blocked)}
           </div>
         )}
@@ -179,8 +179,8 @@ export function Close() {
           >
             <Icon name="alert" size={16} style={{ color: 'var(--warn)', flexShrink: 0 }} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 700, lineHeight: 1.45 }}>{L.earlierDayOpen}</div>
-              <div style={{ marginTop: 2, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{dayName(earlier)}</div>
+              <div style={{ fontSize: 12.5, fontWeight: 600, lineHeight: 1.45 }}>{L.earlierDayOpen}</div>
+              <div style={{ marginTop: 2, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>{dayName(earlier)}</div>
             </div>
             <Icon name="right" size={14} style={{ color: 'var(--ink3)' }} />
           </div>
@@ -247,7 +247,7 @@ export function Close() {
           <div style={{ width: 46, height: 46, borderRadius: 15, margin: '0 auto 14px', background: 'var(--card2)', display: 'grid', placeItems: 'center', color: 'var(--ink3)' }}>
             <Icon name="box" size={20} />
           </div>
-          <div style={{ fontSize: 15, fontWeight: 800 }}>{L.noItemsToCount}</div>
+          <div style={{ fontSize: 15, fontWeight: 700 }}>{L.noItemsToCount}</div>
           <div style={{ marginTop: 6, fontSize: 13, color: 'var(--ink2)' }}>{L.noItemsToCountSub}</div>
           <button className="btn-primary tap" style={{ marginTop: 16 }} onClick={() => nav('/stock')}>
             {L.stock}
@@ -274,18 +274,18 @@ export function Close() {
         <div className="card" style={{ padding: 20, marginBottom: 14, background: meta.soft }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Icon name={meta.icon} size={18} style={{ color: meta.color }} />
-            <div style={{ fontSize: 15, fontWeight: 800, color: meta.color }}>{meta.title}</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: meta.color }}>{meta.title}</div>
           </div>
           <div style={{ marginTop: 8, fontSize: 13, color: 'var(--ink2)', lineHeight: 1.5 }}>{meta.body}</div>
           {session?.submitted_by_name && (
-            <div style={{ marginTop: 8, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>
+            <div style={{ marginTop: 8, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>
               {L.submittedBy} {session.submitted_by_name}
               {session.approved_by_name ? ` · ${L.verifiedBy} ${session.approved_by_name}` : ''}
             </div>
           )}
           {session?.owner_comments && (
             <div style={{ marginTop: 12, padding: 12, borderRadius: 12, background: 'var(--card)' }}>
-              <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{L.ownerComments}</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{L.ownerComments}</div>
               <div style={{ marginTop: 4, fontSize: 13.5, fontWeight: 600 }}>{session.owner_comments}</div>
             </div>
           )}
@@ -302,8 +302,8 @@ export function Close() {
             { k: L.expensesLossesDebt, v: fmt0(session ? closingItemsTotal(session) : 0) },
           ].map((r) => (
             <div key={r.k} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: 13.5 }}>
-              <span style={{ color: 'var(--ink2)', fontWeight: 600 }}>{r.k}</span>
-              <span style={{ fontWeight: 800, color: r.c || 'var(--ink)' }}>{r.v}</span>
+              <span style={{ color: 'var(--ink2)', fontWeight: 500 }}>{r.k}</span>
+              <span style={{ fontWeight: 700, color: r.c || 'var(--ink)' }}>{r.v}</span>
             </div>
           ))}
         </div>
@@ -336,13 +336,13 @@ export function Close() {
   const progressCard = (cls: string) => (
       <div className={`card ${cls}`} style={{ padding: 14, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 12 }}>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700 }}>{L.counted}</div>
-          <div style={{ marginTop: 3, fontSize: 16, fontWeight: 800 }}>{countedItems}<span style={{ fontSize: 12, color: 'var(--ink3)' }}> / {products.length}</span></div>
+          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{L.counted}</div>
+          <div style={{ marginTop: 3, fontSize: 16, fontWeight: 700 }}>{countedItems}<span style={{ fontSize: 12, color: 'var(--ink3)' }}> / {products.length}</span></div>
         </div>
         <div style={{ width: 1, alignSelf: 'stretch', background: 'var(--line)' }} />
         <div style={{ flex: 1, textAlign: 'right' }}>
-          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700 }}>{soldUnits} {L.unitsSold}</div>
-          <div style={{ marginTop: 3, fontSize: 16, fontWeight: 800 }}>{fmt0(expected)}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{soldUnits} {L.unitsSold}</div>
+          <div style={{ marginTop: 3, fontSize: 16, fontWeight: 700 }}>{fmt0(expected)}</div>
         </div>
       </div>
   );
@@ -355,7 +355,7 @@ export function Close() {
       <div className="desk-main">
 
       {laterWaiting && session && session.status !== 'verified' && (
-        <div className="card later-waiting" style={{ padding: '11px 14px', marginBottom: 12, fontSize: 12.5, fontWeight: 700, color: 'var(--ink2)', background: 'var(--warnSoft)', lineHeight: 1.45 }}>
+        <div className="card later-waiting" style={{ padding: '11px 14px', marginBottom: 12, fontSize: 12.5, fontWeight: 600, color: 'var(--ink2)', background: 'var(--warnSoft)', lineHeight: 1.45 }}>
           {lang === 'sw'
             ? `Siku hii imefunguliwa tena kurekebisha. Ukiiverify, ${dayName(laterWaiting)} itaanza na hesabu iliyorekebishwa na itakaguliwa tena.`
             : `This day was reopened to fix it. Once verified, ${dayName(laterWaiting)} opens on the corrected count and is checked again.`}
@@ -366,7 +366,7 @@ export function Close() {
         <div className="card" style={{ padding: 14, marginBottom: 14, background: 'var(--badSoft)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Icon name="alert" size={15} style={{ color: 'var(--bad)' }} />
-            <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--bad)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{L.ownerComments}</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--bad)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{L.ownerComments}</div>
           </div>
           <div style={{ marginTop: 6, fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>{session.owner_comments}</div>
         </div>
@@ -383,10 +383,10 @@ export function Close() {
           <div key={cat} style={{ marginBottom: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px 8px' }}>
               <div style={{ width: 8, height: 8, borderRadius: 3, background: tv.ink, flexShrink: 0 }} />
-              <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{cat}</div>
-              <div style={{ fontSize: 11, color: done === items.length ? 'var(--ok)' : 'var(--ink3)', fontWeight: 700 }}>{done}/{items.length}</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{cat}</div>
+              <div style={{ fontSize: 11, color: done === items.length ? 'var(--ok)' : 'var(--ink3)', fontWeight: 600 }}>{done}/{items.length}</div>
               <div style={{ flex: 1 }} />
-              <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700 }}>{catSold || '—'} · {catValue ? short(catValue) : '—'}</div>
+              <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{catSold || '—'} · {catValue ? short(catValue) : '—'}</div>
             </div>
 
             <div className="card" style={{ padding: 6 }}>
@@ -402,12 +402,12 @@ export function Close() {
                         <Icon name={p.icon} size={15} />
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 13.5, fontWeight: 700 }}>{p.name}</div>
-                        <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>
+                        <div style={{ fontSize: 13.5, fontWeight: 600 }}>{p.name}</div>
+                        <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 500 }}>
                           {L.opening} {p.opening}
                           {p.added > 0 && <span style={{ color: 'var(--ok)' }}> + {p.added} {L.added.toLowerCase()}</span>}
                           {p.added < 0 && <span style={{ color: 'var(--warn)' }}> − {roundQty(-p.added)} {lang === 'sw' ? 'zimetolewa' : 'sent out'}</span>}
-                          {' = '}<span style={{ color: 'var(--ink2)', fontWeight: 700 }}>{avail} {p.unit}</span>
+                          {' = '}<span style={{ color: 'var(--ink2)', fontWeight: 600 }}>{avail} {p.unit}</span>
                           {' · '}{fmt(p.price)}/{p.unit}
                         </div>
                       </div>
@@ -418,11 +418,11 @@ export function Close() {
                         // Nothing can be left on the shelf that was not there: opening plus what was added.
                         limit={avail}
                         onOverLimit={(max) => flash(lang === 'sw' ? `${p.name}: haiwezi kuzidi ${max} zilizopo` : `${p.name}: can't be more than the ${max} available`)}
-                        style={{ width: 58, textAlign: 'center', padding: '8px 0', borderRadius: 10, border: `1px solid ${isCounted ? 'var(--brand)' : 'var(--line)'}`, background: 'var(--card2)', fontSize: 14, fontWeight: 700 }}
+                        style={{ width: 58, textAlign: 'center', padding: '8px 0', borderRadius: 10, border: `1px solid ${isCounted ? 'var(--brand)' : 'var(--line)'}`, background: 'var(--card2)', fontSize: 14, fontWeight: 600 }}
                       />
                     </div>
                     {isCounted && (
-                      <div style={{ display: 'flex', gap: 10, marginTop: 6, paddingLeft: 42, fontSize: 11.5, fontWeight: 700 }}>
+                      <div style={{ display: 'flex', gap: 10, marginTop: 6, paddingLeft: 42, fontSize: 11.5, fontWeight: 600 }}>
                         <span style={{ color: 'var(--ink3)' }}><span style={{ color: 'var(--ink)' }}>{sold || '—'}</span> {L.sold}</span>
                         <span style={{ color: 'var(--ink3)' }}>{L.sales} <span style={{ color: 'var(--ink)' }}>{fmt0(sold * p.price)}</span></span>
                         {owner && <span style={{ color: 'var(--ink3)' }}>{L.profit} <span style={{ color: 'var(--ok)' }}>{fmt0(sold * p.profit)}</span></span>}
@@ -440,20 +440,20 @@ export function Close() {
 
       <aside className="desk-side" data-sticky>
       {progressCard('desk-only')}
-      <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{L.moneyCollected}</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{L.moneyCollected}</div>
       <div className="card" style={{ padding: 6, marginBottom: 20 }}>
         {moneyFields.map((f, i) => (
           <div key={f.key} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 10px', borderBottom: i === moneyFields.length - 1 ? 'none' : '1px solid var(--line)' }}>
             <div style={{ width: 30, height: 30, borderRadius: 10, background: 'var(--card2)', color: 'var(--ink2)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
               <Icon name={f.icon} size={14} />
             </div>
-            <div style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>{f.label}</div>
+            <div style={{ flex: 1, fontSize: 13.5, fontWeight: 600 }}>{f.label}</div>
             <input
               inputMode="numeric"
               placeholder="0"
               value={session?.[f.key] || ''}
               onChange={(e) => void setSessionMoney(f.key, Number(e.target.value.replace(/[^0-9]/g, '') || 0))}
-              style={{ width: 110, textAlign: 'right', padding: '9px 10px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--card2)', fontSize: 14, fontWeight: 700 }}
+              style={{ width: 110, textAlign: 'right', padding: '9px 10px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--card2)', fontSize: 14, fontWeight: 600 }}
             />
           </div>
         ))}
@@ -467,7 +467,7 @@ export function Close() {
         return (
           <div key={kind} style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4 }}>
                 {itemKindLabel[kind]}
                 {total > 0 && <span style={{ marginLeft: 8, color: 'var(--ink3)' }}>{fmt(total)}</span>}
               </div>
@@ -488,7 +488,7 @@ export function Close() {
                     <div style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {it.note || itemKindLabel[kind]}
                     </div>
-                    <div style={{ fontSize: 13, fontWeight: 800 }}>{fmt(it.amount)}</div>
+                    <div style={{ fontSize: 13, fontWeight: 700 }}>{fmt(it.amount)}</div>
                     <button className="icon-btn tap" style={{ width: 28, height: 28 }} onClick={() => void removeClosingItem(it.id)} aria-label={L.removeLine}>
                       <Icon name="x" size={13} />
                     </button>
@@ -516,7 +516,7 @@ export function Close() {
                 key={kind}
                 className="tap"
                 onClick={() => setItemKind(kind)}
-                style={{ flex: 1, padding: '10px 4px', borderRadius: 12, fontSize: 12, fontWeight: 700, background: itemKind === kind ? 'var(--brandSoft)' : 'var(--card2)', color: itemKind === kind ? 'var(--brand)' : 'var(--ink2)', border: `1.5px solid ${itemKind === kind ? 'var(--brand)' : 'transparent'}` }}
+                style={{ flex: 1, padding: '10px 4px', borderRadius: 12, fontSize: 12, fontWeight: 600, background: itemKind === kind ? 'var(--brandSoft)' : 'var(--card2)', color: itemKind === kind ? 'var(--brand)' : 'var(--ink2)', border: `1.5px solid ${itemKind === kind ? 'var(--brand)' : 'transparent'}` }}
               >
                 {itemKindLabel[kind]}
               </button>
@@ -538,7 +538,7 @@ export function Close() {
             className="field"
             
           />
-          {(itemKind === 'held' || itemKind === 'credit') && <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, lineHeight: 1.45 }}>{itemKind === 'held' ? L.heldHint : L.creditHint}</div>}
+          {(itemKind === 'held' || itemKind === 'credit') && <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500, lineHeight: 1.45 }}>{itemKind === 'held' ? L.heldHint : L.creditHint}</div>}
           <button className="btn-primary tap" style={{ width: '100%' }} data-disabled={!Number(itemAmount) || ((itemKind === 'held' || itemKind === 'credit') && !itemNote.trim())} onClick={saveItem}>
             {L.add}
           </button>

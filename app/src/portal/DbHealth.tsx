@@ -35,16 +35,16 @@ export function DbHealth() {
   return (
     <div id="db-health" className="hq-card" style={{ marginTop: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div style={{ flex: 1, fontWeight: 800 }}>{sw ? 'Database' : 'Database'}</div>
+        <div style={{ flex: 1, fontWeight: 700 }}>{sw ? 'Database' : 'Database'}</div>
         <button className="hq-icon-btn" onClick={() => void load()} aria-label="Refresh"><Icon name="refresh" size={14} /></button>
       </div>
       {h && (
         <>
-          <div style={{ marginTop: 6, fontSize: 20, fontWeight: 800 }}>{mb(h.db_bytes)} <span style={{ fontSize: 12, color: 'var(--ink3)' }}>/ {mb(h.limit_bytes)} ({pct.toFixed(0)}%)</span></div>
+          <div style={{ marginTop: 6, fontSize: 20, fontWeight: 700 }}>{mb(h.db_bytes)} <span style={{ fontSize: 12, color: 'var(--ink3)' }}>/ {mb(h.limit_bytes)} ({pct.toFixed(0)}%)</span></div>
           <div style={{ height: 6, borderRadius: 3, background: 'var(--line)', marginTop: 6 }}>
             <div style={{ width: `${pct}%`, height: '100%', borderRadius: 3, background: tone }} />
           </div>
-          {pct >= 70 && <div style={{ marginTop: 6, fontSize: 12.5, fontWeight: 700, color: 'var(--bad)' }}>{sw ? 'Inakaribia kujaa — angalia meza kubwa hapa chini.' : 'Getting full — check the largest tables below.'}</div>}
+          {pct >= 70 && <div style={{ marginTop: 6, fontSize: 12.5, fontWeight: 600, color: 'var(--bad)' }}>{sw ? 'Inakaribia kujaa — angalia meza kubwa hapa chini.' : 'Getting full — check the largest tables below.'}</div>}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginTop: 10, fontSize: 12 }}>
             <div>{sw ? 'Closings zilizohamishwa' : 'Closings in cold storage'}: <b>{h.closings_archived}</b></div>
             <div>{sw ? 'Zinasubiri kuhamishwa' : 'Waiting to move'}: <b>{h.cold_waiting}</b></div>
@@ -61,7 +61,7 @@ export function DbHealth() {
           ))}
         </>
       )}
-      {error && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, color: 'var(--bad)' }}>{error}</div>}
+      {error && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 600, color: 'var(--bad)' }}>{error}</div>}
     </div>
   );
 }

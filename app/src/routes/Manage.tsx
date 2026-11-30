@@ -149,8 +149,8 @@ export function Manage() {
           <Icon name={onTrial ? 'spark' : 'check'} size={18} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 14.5, fontWeight: 800 }}>{L.billing}</div>
-          <div style={{ marginTop: 2, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 700 }}>{L.billing}</div>
+          <div style={{ marginTop: 2, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>
             {onTrial
               ? trialDays > 0 ? `${trialDays} ${L.trialEndsIn}` : L.trialEnded
               : native
@@ -170,7 +170,7 @@ export function Manage() {
             <Icon name="shield" size={18} />
           </div>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 14.5, fontWeight: 800 }}>Bermi Techs</div>
+            <div style={{ fontSize: 14.5, fontWeight: 700 }}>Bermi Techs</div>
             <div style={{ marginTop: 2, fontSize: 11.5, opacity: 0.72 }}>
               {lang === 'sw' ? 'Usimamizi wa wateja wote' : 'Clients, subscriptions and access'}
             </div>
@@ -184,14 +184,14 @@ export function Manage() {
           <Icon name="spark" size={18} />
         </div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 14.5, fontWeight: 800, color: '#fff' }}>{L.bermiAI}</div>
+          <div style={{ fontSize: 14.5, fontWeight: 700, color: '#fff' }}>{L.bermiAI}</div>
           <div style={{ fontSize: 12, color: 'rgba(255,255,255,.85)', fontWeight: 600 }}>{L.askAnything}</div>
         </div>
         <Icon name="right" size={16} style={{ color: '#fff' }} />
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-        <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4 }}>
           {L.portfolio} · {businesses.length} {L.businesses}
         </div>
       </div>
@@ -211,8 +211,8 @@ export function Manage() {
                 <Icon name={bm.icon} size={15} />
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 700 }}>{b.name}</div>
-                <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>{[typeName(b.type, lang), b.city].filter(Boolean).join(' · ')}</div>
+                <div style={{ fontSize: 13.5, fontWeight: 600 }}>{b.name}</div>
+                <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 500 }}>{[typeName(b.type, lang), b.city].filter(Boolean).join(' · ')}</div>
               </div>
               {active && <Icon name="check" size={15} style={{ color: 'var(--brand)' }} />}
             </div>
@@ -226,15 +226,15 @@ export function Manage() {
       </div>
 
       <aside className="desk-side">
-      <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{L.wholeBusiness}</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{L.wholeBusiness}</div>
       <div className="card" style={{ padding: 6, marginBottom: 18 }}>
         <div className="tap" onClick={() => nav('/business')} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 8px' }}>
           <div style={{ width: 32, height: 32, borderRadius: 10, background: 'var(--brandSoft)', color: 'var(--brand)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
             <Icon name={meta?.icon || 'building'} size={15} />
           </div>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 700 }}>{L.businessProfile}</div>
-            <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>{activeBusiness?.name}{activeBusiness?.city ? ` · ${activeBusiness.city}` : ''}</div>
+            <div style={{ fontSize: 13.5, fontWeight: 600 }}>{L.businessProfile}</div>
+            <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 500 }}>{activeBusiness?.name}{activeBusiness?.city ? ` · ${activeBusiness.city}` : ''}</div>
           </div>
           <Icon name="edit" size={14} style={{ color: 'var(--ink3)' }} />
         </div>
@@ -242,7 +242,7 @@ export function Manage() {
 
       {groups.map((g) => (
         <div key={g.title} style={{ marginBottom: 18 }}>
-          <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{g.title}</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{g.title}</div>
           <div className="card" style={{ padding: 6 }}>
             {g.items.map((it, i) => (
               <div
@@ -254,8 +254,8 @@ export function Manage() {
                 <div style={{ width: 32, height: 32, borderRadius: 10, background: 'var(--card2)', color: 'var(--ink2)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                   <Icon name={it.icon} size={15} />
                 </div>
-                <div style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>{it.name}</div>
-                <div style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 700 }}>{it.meta}</div>
+                <div style={{ flex: 1, fontSize: 13.5, fontWeight: 600 }}>{it.name}</div>
+                <div style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 600 }}>{it.meta}</div>
                 {it.onClick && <Icon name="right" size={13} style={{ color: 'var(--ink3)' }} />}
               </div>
             ))}
@@ -263,13 +263,13 @@ export function Manage() {
         </div>
       ))}
 
-      <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{L.settings}</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{L.settings}</div>
       <div className="card" style={{ padding: 6, marginBottom: 18 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 8px', borderBottom: '1px solid var(--line)' }}>
           <div style={{ width: 32, height: 32, borderRadius: 10, background: 'var(--card2)', color: 'var(--ink2)', display: 'grid', placeItems: 'center' }}>
             <Icon name="globe" size={15} />
           </div>
-          <div style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>{L.language}</div>
+          <div style={{ flex: 1, fontSize: 13.5, fontWeight: 600 }}>{L.language}</div>
           <button className="chip tap" onClick={() => setLang(lang === 'en' ? 'sw' : 'en')} style={{ padding: '6px 12px', fontSize: 12 }}>
             {lang === 'en' ? 'English' : 'Kiswahili'}
           </button>
@@ -278,7 +278,7 @@ export function Manage() {
           <div style={{ width: 32, height: 32, borderRadius: 10, background: 'var(--card2)', color: 'var(--ink2)', display: 'grid', placeItems: 'center' }}>
             <Icon name={theme === 'light' ? 'sun' : 'moon'} size={15} />
           </div>
-          <div style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>{lang === 'sw' ? 'Mwonekano' : 'Appearance'}</div>
+          <div style={{ flex: 1, fontSize: 13.5, fontWeight: 600 }}>{lang === 'sw' ? 'Mwonekano' : 'Appearance'}</div>
           <button className="chip tap" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} style={{ padding: '6px 12px', fontSize: 12 }}>
             {theme === 'light' ? (lang === 'sw' ? 'Nyeupe' : 'Light') : lang === 'sw' ? 'Giza' : 'Dark'}
           </button>
@@ -291,8 +291,8 @@ export function Manage() {
             <img src="/icons/bermi-mark.svg" alt="" width={30} height={30} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 14, fontWeight: 800 }}>{L.installApp}</div>
-            <div style={{ marginTop: 2, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, lineHeight: 1.4 }}>
+            <div style={{ fontSize: 14, fontWeight: 700 }}>{L.installApp}</div>
+            <div style={{ marginTop: 2, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500, lineHeight: 1.4 }}>
               {canInstall() ? L.installAppSub : L.installAppIos}
             </div>
           </div>
@@ -300,15 +300,15 @@ export function Manage() {
         </div>
       )}
 
-      <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{L.account}</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{L.account}</div>
       <div className="card" style={{ padding: 6, marginBottom: 18 }}>
         <div className="tap" onClick={() => nav('/legal/privacy')} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 8px', borderBottom: '1px solid var(--line)' }}>
           <div style={{ width: 32, height: 32, borderRadius: 10, background: 'var(--card2)', color: 'var(--ink2)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
             <Icon name="shield" size={15} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 700 }}>{L.legalDocs}</div>
-            <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>{L.legalDocsSub}</div>
+            <div style={{ fontSize: 13.5, fontWeight: 600 }}>{L.legalDocs}</div>
+            <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 500 }}>{L.legalDocsSub}</div>
           </div>
           <Icon name="right" size={13} style={{ color: 'var(--ink3)' }} />
         </div>
@@ -317,8 +317,8 @@ export function Manage() {
             <Icon name="trash" size={15} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--bad)' }}>{L.deleteAccount}</div>
-            <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>{L.deleteAccountSub}</div>
+            <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--bad)' }}>{L.deleteAccount}</div>
+            <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 500 }}>{L.deleteAccountSub}</div>
           </div>
           <Icon name="right" size={13} style={{ color: 'var(--ink3)' }} />
         </div>
@@ -336,8 +336,8 @@ export function Manage() {
         <div style={{ marginBottom: 16 }}><BusinessTypePicker value={newType} onChange={setNewType} lang={lang} /></div>
         <div className="card" style={{ padding: 14, marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{L.country}</div>
-            <div style={{ marginTop: 3, fontSize: 14, fontWeight: 700 }}>{COUNTRIES[newCountryIx].name} · {COUNTRIES[newCountryIx].cur}</div>
+            <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{L.country}</div>
+            <div style={{ marginTop: 3, fontSize: 14, fontWeight: 600 }}>{COUNTRIES[newCountryIx].name} · {COUNTRIES[newCountryIx].cur}</div>
           </div>
           <button className="chip tap" type="button" onClick={() => setNewCountryIx((newCountryIx + 1) % COUNTRIES.length)}>
             {L.change}
@@ -352,7 +352,7 @@ export function Manage() {
         <p style={{ margin: '0 0 14px', fontSize: 13.5, lineHeight: 1.6, color: 'var(--ink2)', fontWeight: 500 }}>{L.deleteLede}</p>
 
         <div className="card" style={{ background: 'var(--badSoft)', padding: 14, marginBottom: 12 }}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--bad)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>{L.deleteGoes}</div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--bad)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>{L.deleteGoes}</div>
           {[
             `${businesses.length} ${L.businesses}`,
             L.stock,
@@ -360,17 +360,17 @@ export function Manage() {
             L.money,
             `${L.staffCount} · ${L.support}`,
           ].map((line) => (
-            <div key={line} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, fontWeight: 600, color: 'var(--ink2)', margin: '0 0 5px' }}>
+            <div key={line} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, fontWeight: 500, color: 'var(--ink2)', margin: '0 0 5px' }}>
               <Icon name="x" size={12} style={{ color: 'var(--bad)' }} />
               {line}
             </div>
           ))}
-          <div style={{ marginTop: 9, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, lineHeight: 1.5 }}>{L.deleteKept}</div>
+          <div style={{ marginTop: 9, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500, lineHeight: 1.5 }}>{L.deleteKept}</div>
         </div>
 
-        <p style={{ margin: '0 0 14px', fontSize: 12, lineHeight: 1.6, color: 'var(--ink3)', fontWeight: 600 }}>{L.deleteExportFirst}</p>
+        <p style={{ margin: '0 0 14px', fontSize: 12, lineHeight: 1.6, color: 'var(--ink3)', fontWeight: 500 }}>{L.deleteExportFirst}</p>
 
-        <div style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 7 }}>{L.deleteTypeLabel}</div>
+        <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 7 }}>{L.deleteTypeLabel}</div>
         <input
           value={deleteWord}
           onChange={(e) => setDeleteWord(e.target.value)}

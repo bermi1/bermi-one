@@ -55,7 +55,7 @@ export function PaymentsTools() {
   return (
     <div className="hq-card" style={{ marginTop: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div style={{ flex: 1, fontWeight: 800 }}>{sw ? 'Malipo kwa mkono (Lipa Namba)' : 'Manual payments (Lipa Namba)'}</div>
+        <div style={{ flex: 1, fontWeight: 700 }}>{sw ? 'Malipo kwa mkono (Lipa Namba)' : 'Manual payments (Lipa Namba)'}</div>
         <button className="hq-icon-btn" onClick={() => void load()} aria-label="Refresh"><Icon name="refresh" size={14} /></button>
       </div>
       <div style={{ fontSize: 12.5, color: 'var(--ink2)', marginTop: 4 }}>
@@ -68,7 +68,7 @@ export function PaymentsTools() {
         <input className="hq-input" placeholder={saved.name || (sw ? 'Jina linaloonekana' : 'Name it shows')} value={till.name} onChange={(e) => setTill({ ...till, name: e.target.value })} />
         <input className="hq-input" placeholder={saved.network || 'M-Pesa / Mixx / Airtel'} value={till.network} onChange={(e) => setTill({ ...till, network: e.target.value })} />
       </div>
-      <button className="hq-nav-item" style={{ marginTop: 8, justifyContent: 'center', background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 800, width: '100%' }} disabled={busy === 'till' || (!till.till && !till.name && !till.network)} onClick={() => void saveTill()}>
+      <button className="hq-nav-item" style={{ marginTop: 8, justifyContent: 'center', background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 700, width: '100%' }} disabled={busy === 'till' || (!till.till && !till.name && !till.network)} onClick={() => void saveTill()}>
         <Icon name="check" size={14} /> {sw ? 'Hifadhi' : 'Save'}
       </button>
 
@@ -81,10 +81,10 @@ export function PaymentsTools() {
             {sw ? 'Msimbo' : 'Code'}: <b style={{ userSelect: 'all' }}>{m.txn_code}</b>{m.payer_phone ? ` · ${m.payer_phone}` : ''}{m.network ? ` · ${m.network}` : ''} · {new Date(m.created_at).toLocaleString()}
           </div>
           <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-            <button className="hq-nav-item" style={{ flex: 1, justifyContent: 'center', background: 'var(--ok)', color: '#fff', fontWeight: 800 }} disabled={busy === m.id} onClick={() => void decide(m.id, true)}>
+            <button className="hq-nav-item" style={{ flex: 1, justifyContent: 'center', background: 'var(--ok)', color: '#fff', fontWeight: 700 }} disabled={busy === m.id} onClick={() => void decide(m.id, true)}>
               {sw ? 'Thibitisha — pesa imefika' : 'Confirm — money arrived'}
             </button>
-            <button className="hq-nav-item" style={{ flex: 1, justifyContent: 'center', fontWeight: 800 }} disabled={busy === m.id} onClick={() => void decide(m.id, false)}>
+            <button className="hq-nav-item" style={{ flex: 1, justifyContent: 'center', fontWeight: 700 }} disabled={busy === m.id} onClick={() => void decide(m.id, false)}>
               {sw ? 'Kataa' : 'Reject'}
             </button>
           </div>
@@ -94,7 +94,7 @@ export function PaymentsTools() {
       <div className="hq-section-sub" style={{ marginTop: 16 }}>{sw ? 'Malipo ya karibuni (kwa Payme)' : 'Recent payments (for Payme support)'}</div>
       {recent.map((r) => (
         <div key={r.reference} style={{ display: 'flex', gap: 10, padding: '7px 0', borderTop: '1px solid var(--line)', fontSize: 12 }}>
-          <span style={{ width: 78, fontWeight: 800, color: tone(r.status) }}>{r.status}</span>
+          <span style={{ width: 78, fontWeight: 700, color: tone(r.status) }}>{r.status}</span>
           <span style={{ flex: 1, minWidth: 0, wordBreak: 'break-word' }}>
             <b>{r.owner_name || '—'}</b> · {Number(r.amount).toLocaleString('en-US')} · {r.msisdn}{r.network ? ` · ${r.network}` : ''}
             <span style={{ display: 'block', color: 'var(--ink3)', userSelect: 'all' }}>
@@ -105,7 +105,7 @@ export function PaymentsTools() {
           <span style={{ color: 'var(--ink3)', whiteSpace: 'nowrap' }}>{new Date(r.created_at).toLocaleString()}</span>
         </div>
       ))}
-      {error && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, color: 'var(--bad)' }}>{error}</div>}
+      {error && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 600, color: 'var(--bad)' }}>{error}</div>}
     </div>
   );
 }

@@ -32,10 +32,10 @@ export function AppHeader() {
             <img src="/icons/bermi-mark.svg" alt="" width={38} height={38} style={{ flexShrink: 0 }} />
           )}
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 14.5, fontWeight: 800, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {activeBusiness?.name || 'Bermi One'}
             </div>
-            <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{activeBusiness ? typeName(activeBusiness.type, lang) : L.tagline}</div>
+            <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{activeBusiness ? typeName(activeBusiness.type, lang) : L.tagline}</div>
           </div>
           {!staffAccount && <Icon name="down" size={14} style={{ color: 'var(--ink3)', flexShrink: 0 }} />}
         </div>

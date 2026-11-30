@@ -278,7 +278,7 @@ export function AI() {
               return (
                 <button key={b.id} className="tap" aria-pressed={on} data-biz={b.id} disabled={busy}
                   onClick={() => setPicked((p) => (on ? (p.length > 1 ? p.filter((x) => x !== b.id) : p) : [...p, b.id]))}
-                  style={{ flexShrink: 0, padding: '7px 12px', borderRadius: 999, fontSize: 12, fontWeight: 800, cursor: 'pointer',
+                  style={{ flexShrink: 0, padding: '7px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer',
                     border: on ? '1px solid var(--brand)' : '1px solid var(--line)', background: on ? 'var(--brand)' : 'transparent', color: on ? 'var(--brandInk)' : 'var(--ink2)' }}>
                   {b.name}
                 </button>
@@ -286,7 +286,7 @@ export function AI() {
             })}
             {picked.length < stockBiz.length && (
               <button className="tap" data-biz="all" disabled={busy} onClick={() => setPicked(stockBiz.map((b) => b.id))}
-                style={{ flexShrink: 0, padding: '7px 12px', borderRadius: 999, fontSize: 12, fontWeight: 800, cursor: 'pointer', border: '1px dashed var(--line)', background: 'transparent', color: 'var(--ink3)' }}>
+                style={{ flexShrink: 0, padding: '7px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px dashed var(--line)', background: 'transparent', color: 'var(--ink3)' }}>
                 {sw ? '+ Zote' : '+ All'}
               </button>
             )}
@@ -316,16 +316,16 @@ export function AI() {
               <span className="ai-typing" style={{ color: 'var(--ink3)' }}>{sw ? 'Bermi AI inafikiri…' : 'Bermi AI is thinking…'}</span>
             ) : m.answer ? <Answer a={m.answer} /> : m.text}
             {m.smart && (
-              <div className="ai-badge" style={{ marginTop: 8, fontSize: 10.5, fontWeight: 800, color: 'var(--brand)', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div className="ai-badge" style={{ marginTop: 8, fontSize: 10.5, fontWeight: 700, color: 'var(--brand)', display: 'flex', alignItems: 'center', gap: 4 }}>
                 <Icon name="spark" size={11} /> Bermi AI
               </div>
             )}
-            {m.note && <div style={{ marginTop: 8, fontSize: 11, fontWeight: 700, color: 'var(--ink3)' }}>{m.note}</div>}
+            {m.note && <div style={{ marginTop: 8, fontSize: 11, fontWeight: 600, color: 'var(--ink3)' }}>{m.note}</div>}
             {m.local && (
-              <div className="brain-rate" style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--ink3)' }}>
+              <div className="brain-rate" style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 600, color: 'var(--ink3)' }}>
                 {m.local.rated === 'fixed' && <span>{sw ? 'Nimekumbuka maana hii.' : 'Got it — I will remember that.'}</span>}
                 {!m.local.rated && i === messages.length - 1 && (
-                  <button className="tap brain-down" onClick={() => rate(i, false)} style={{ background: 'none', border: 0, padding: 0, fontSize: 11, fontWeight: 700, color: 'var(--ink3)', textDecoration: 'underline', cursor: 'pointer' }}>
+                  <button className="tap brain-down" onClick={() => rate(i, false)} style={{ background: 'none', border: 0, padding: 0, fontSize: 11, fontWeight: 600, color: 'var(--ink3)', textDecoration: 'underline', cursor: 'pointer' }}>
                     {sw ? 'Sio nilichomaanisha' : 'Not what I meant'}
                   </button>
                 )}
@@ -333,7 +333,7 @@ export function AI() {
             )}
             {fixing === i && m.local && (
               <div className="brain-fix" style={{ marginTop: 8 }}>
-                <div style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--ink2)', marginBottom: 6 }}>{sw ? 'Ulimaanisha nini?' : 'What did you mean?'}</div>
+                <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink2)', marginBottom: 6 }}>{sw ? 'Ulimaanisha nini?' : 'What did you mean?'}</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                   {(Object.keys(INTENT_LABELS) as (keyof typeof INTENT_LABELS)[]).filter((k) => k !== m.local!.intent).map((k) => (
                     <button key={k} className="chip tap" data-intent={k} onClick={() => fix(i, k)} style={{ fontSize: 11.5 }}>{INTENT_LABELS[k][m.local!.lang]}</button>
@@ -396,10 +396,10 @@ function Block({ b }: { b: AiBlock }) {
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(b.items.length, 2)}, minmax(0,1fr))`, gap: 8 }}>
         {b.items.map((k) => (
           <div key={k.label} style={{ background: 'var(--card2)', borderRadius: 14, padding: '10px 12px', minWidth: 0 }}>
-            <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 700 }}>{k.label}</div>
-            <div style={{ fontSize: 16, fontWeight: 800, marginTop: 3, letterSpacing: -0.3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{k.value}</div>
+            <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>{k.label}</div>
+            <div style={{ fontSize: 16, fontWeight: 700, marginTop: 3, letterSpacing: -0.3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{k.value}</div>
             {k.delta && (
-              <span style={{ display: 'inline-block', marginTop: 4, fontSize: 11, fontWeight: 800, padding: '2px 7px', borderRadius: 7, color: TONE[k.tone || 'neutral'].ink, background: TONE[k.tone || 'neutral'].soft }}>{k.delta}</span>
+              <span style={{ display: 'inline-block', marginTop: 4, fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 7, color: TONE[k.tone || 'neutral'].ink, background: TONE[k.tone || 'neutral'].soft }}>{k.delta}</span>
             )}
           </div>
         ))}
@@ -411,7 +411,7 @@ function Block({ b }: { b: AiBlock }) {
     const max = Math.max(1, ...b.rows.map((r) => r.value));
     return (
       <div>
-        {b.title && <div style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>{b.title}</div>}
+        {b.title && <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>{b.title}</div>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
           {b.rows.map((r, i) => (
             <div key={r.label + i}>
@@ -422,7 +422,7 @@ function Block({ b }: { b: AiBlock }) {
               <div style={{ height: 7, borderRadius: 4, background: 'var(--card2)', marginTop: 4, overflow: 'hidden' }}>
                 <div style={{ height: '100%', width: `${Math.max(2, (r.value / max) * 100)}%`, borderRadius: 4, background: r.tone === 'bad' ? 'var(--bad)' : r.tone === 'good' ? 'var(--ok)' : 'var(--brand)' }} />
               </div>
-              {r.note && <div style={{ fontSize: 11, color: r.tone === 'bad' ? 'var(--bad)' : 'var(--ink3)', fontWeight: 700, marginTop: 3 }}>{r.note}</div>}
+              {r.note && <div style={{ fontSize: 11, color: r.tone === 'bad' ? 'var(--bad)' : 'var(--ink3)', fontWeight: 600, marginTop: 3 }}>{r.note}</div>}
             </div>
           ))}
         </div>
@@ -432,14 +432,14 @@ function Block({ b }: { b: AiBlock }) {
 
   return (
     <div>
-      {b.title && <div style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>{b.title}</div>}
+      {b.title && <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>{b.title}</div>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {b.items.map((it, i) => (
           <div key={it.title + i} style={{ display: 'flex', gap: 10, padding: '10px 12px', borderRadius: 14, background: TONE[it.tone || 'neutral'].soft }}>
             <span style={{ width: 8, height: 8, borderRadius: '50%', background: TONE[it.tone || 'neutral'].ink, marginTop: 6, flexShrink: 0 }} />
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 13.5, fontWeight: 800 }}>{it.title}</div>
-              <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ink2)', marginTop: 2, lineHeight: 1.45 }}>{it.detail}</div>
+              <div style={{ fontSize: 13.5, fontWeight: 700 }}>{it.title}</div>
+              <div style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--ink2)', marginTop: 2, lineHeight: 1.45 }}>{it.detail}</div>
             </div>
           </div>
         ))}

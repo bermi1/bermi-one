@@ -54,19 +54,19 @@ export function Receipt() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <img src="/icons/bermi-mark.svg" alt="" width={40} height={40} style={{ borderRadius: 10 }} />
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 17, fontWeight: 800 }}>{r.seller.product}</div>
+              <div style={{ fontSize: 17, fontWeight: 700 }}>{r.seller.product}</div>
               <div style={{ fontSize: 11.5, color: '#666' }}>{r.seller.name} · {r.seller.site.replace(/^https?:\/\//, '')}</div>
             </div>
-            <div style={{ fontSize: 11, fontWeight: 800, color: '#0a7d3e', border: '1.5px solid #0a7d3e', borderRadius: 8, padding: '4px 8px' }}>{t('PAID', 'IMELIPWA')}</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: '#0a7d3e', border: '1.5px solid #0a7d3e', borderRadius: 8, padding: '4px 8px' }}>{t('PAID', 'IMELIPWA')}</div>
           </div>
-          <div style={{ marginTop: 18, fontSize: 12, color: '#666', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4 }}>{t('Receipt', 'Risiti')}</div>
-          <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: -0.5 }}>{money}</div>
+          <div style={{ marginTop: 18, fontSize: 12, color: '#666', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.4 }}>{t('Receipt', 'Risiti')}</div>
+          <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: -0.5 }}>{money}</div>
           <div style={{ fontSize: 12.5, color: '#444' }}>{r.label || ''}</div>
           <div style={{ marginTop: 14, borderTop: '1px solid #eee' }}>
             {rows.map(([k, v]) => (
               <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderBottom: '1px solid #f0f0f0', fontSize: 13 }}>
                 <span style={{ color: '#666' }}>{k}</span>
-                <span style={{ fontWeight: 700, textAlign: 'right', wordBreak: 'break-word' }}>{v}</span>
+                <span style={{ fontWeight: 600, textAlign: 'right', wordBreak: 'break-word' }}>{v}</span>
               </div>
             ))}
           </div>

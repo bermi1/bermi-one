@@ -122,7 +122,7 @@ export function PaymeTools({ onChanged }: { onChanged: () => void }) {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button
           className="hq-nav-item"
-          style={{ width: 'auto', flex: 1, justifyContent: 'center', background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 800 }}
+          style={{ width: 'auto', flex: 1, justifyContent: 'center', background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 700 }}
           disabled={busy}
           onClick={() => void runTest()}
         >
@@ -143,8 +143,8 @@ export function PaymeTools({ onChanged }: { onChanged: () => void }) {
             <div key={label} style={{ display: 'flex', alignItems: 'flex-start', gap: 9, padding: '9px 11px', borderRadius: 11, background: p.accepted ? 'var(--okSoft)' : 'var(--badSoft)' }}>
               <Icon name={p.accepted ? 'check' : 'alert'} size={15} style={{ color: p.accepted ? 'var(--ok)' : 'var(--bad)', marginTop: 1, flexShrink: 0 }} />
               <div style={{ minWidth: 0, fontSize: 12 }}>
-                <div style={{ fontWeight: 800 }}>{label} · <span style={{ fontFamily: 'ui-monospace, monospace' }}>{p.app_id || '—'}</span></div>
-                <div style={{ color: p.accepted ? 'var(--ok)' : 'var(--bad)', fontWeight: 700 }}>
+                <div style={{ fontWeight: 700 }}>{label} · <span style={{ fontFamily: 'ui-monospace, monospace' }}>{p.app_id || '—'}</span></div>
+                <div style={{ color: p.accepted ? 'var(--ok)' : 'var(--bad)', fontWeight: 600 }}>
                   {p.accepted ? C.accepted : C.refused} — {p.status ? `HTTP ${p.status}: ` : ''}{p.message}
                 </div>
               </div>
@@ -160,7 +160,7 @@ export function PaymeTools({ onChanged }: { onChanged: () => void }) {
           <input className="hq-input" placeholder={C.appId} value={appId} onChange={(e) => setAppId(e.target.value)} autoComplete="off" />
           <input className="hq-input" placeholder={C.sandboxAppId} value={sandboxAppId} onChange={(e) => setSandboxAppId(e.target.value)} autoComplete="off" />
           <input className="hq-input" type="password" placeholder={C.secret} value={secret} onChange={(e) => setSecret(e.target.value)} autoComplete="new-password" />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700, color: 'var(--ink2)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 600, color: 'var(--ink2)' }}>
             {C.mode}
             {([[false, C.live], [true, C.sandbox]] as const).map(([v, label]) => (
               <button
@@ -176,7 +176,7 @@ export function PaymeTools({ onChanged }: { onChanged: () => void }) {
           </div>
           <button
             className="hq-nav-item"
-            style={{ justifyContent: 'center', background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 800 }}
+            style={{ justifyContent: 'center', background: 'var(--brand)', color: 'var(--brandInk)', fontWeight: 700 }}
             disabled={busy || (!appId.trim() && !sandboxAppId.trim() && !secret.trim() && sandboxMode === null)}
             onClick={() => void save()}
           >

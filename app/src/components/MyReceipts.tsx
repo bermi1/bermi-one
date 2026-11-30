@@ -31,26 +31,26 @@ export function MyReceipts() {
     <div id="my-receipts" className="card" style={{ padding: 16, marginBottom: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
         <Icon name="receipt" size={16} style={{ color: 'var(--ink3)' }} />
-        <div style={{ fontSize: 14.5, fontWeight: 800, flex: 1 }}>{sw ? 'Risiti' : 'Receipts'}</div>
+        <div style={{ fontSize: 14.5, fontWeight: 700, flex: 1 }}>{sw ? 'Risiti' : 'Receipts'}</div>
       </div>
       {rows === null ? (
-        <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 600 }}>…</div>
+        <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 500 }}>…</div>
       ) : rows.length === 0 ? (
-        <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 600 }}>
+        <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 500 }}>
           {sw ? 'Bado hakuna risiti. ' : 'No receipts yet. '}
-          <span className="tap" onClick={() => nav('/pricing')} style={{ color: 'var(--brand)', fontWeight: 800 }}>{sw ? 'Lipia au ongeza muda' : 'Pay or renew'}</span>
+          <span className="tap" onClick={() => nav('/pricing')} style={{ color: 'var(--brand)', fontWeight: 700 }}>{sw ? 'Lipia au ongeza muda' : 'Pay or renew'}</span>
         </div>
       ) : (
         rows.map((r) => (
           <div key={r.receipt_token} className="receipt-row" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderTop: '1px solid var(--line)' }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 800 }}>{r.receipt_no}</div>
-              <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 13, fontWeight: 700 }}>{r.receipt_no}</div>
+              <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {day(r.updated_at || r.created_at)} · TSh {Math.round(Number(r.amount)).toLocaleString('en-US')}{r.label ? ` · ${r.label}` : ''}
               </div>
             </div>
             <a href={`/r/${r.receipt_token}`} target="_blank" rel="noreferrer" className="tap"
-              style={{ padding: '7px 11px', borderRadius: 10, fontSize: 12, fontWeight: 800, background: 'var(--brandSoft)', color: 'var(--brand)', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+              style={{ padding: '7px 11px', borderRadius: 10, fontSize: 12, fontWeight: 700, background: 'var(--brandSoft)', color: 'var(--brand)', textDecoration: 'none', whiteSpace: 'nowrap' }}>
               {sw ? 'Pakua' : 'Download'}
             </a>
           </div>

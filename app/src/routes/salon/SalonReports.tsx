@@ -89,7 +89,7 @@ export function SalonReports() {
         <>
           <div className="s-kpis" style={{ marginTop: 12 }}>
             <div className="s-kpi"><span>{sw ? 'Mapato' : 'Takings'}</span><b>{short(r.revenue)}</b>
-              {r.growth !== null && <span style={{ color: r.growth >= 0 ? 'var(--ok)' : 'var(--bad)', fontWeight: 800 }}>{r.growth >= 0 ? '▲' : '▼'} {Math.abs(Math.round(r.growth * 100))}%</span>}</div>
+              {r.growth !== null && <span style={{ color: r.growth >= 0 ? 'var(--ok)' : 'var(--bad)', fontWeight: 700 }}>{r.growth >= 0 ? '▲' : '▼'} {Math.abs(Math.round(r.growth * 100))}%</span>}</div>
             <div className="s-kpi"><span>{sw ? 'Wateja' : 'Clients'}</span><b>{r.clients}</b><span>{sw ? 'wastani' : 'avg'} {short(r.avg)}</span></div>
             <div className="s-kpi"><span>{sw ? 'Faida halisi' : 'Net'}</span><b style={{ color: r.net < 0 ? 'var(--bad)' : undefined }}>{short(r.net)}</b><span>{sw ? 'baada ya gharama' : 'after costs'}</span></div>
             <div className="s-kpi"><span>{sw ? 'Wanaorudi' : 'Returning'}</span><b>{Math.round(r.returning * 100)}%</b></div>
@@ -100,7 +100,7 @@ export function SalonReports() {
           <div className="card" style={{ marginTop: 12, padding: 14 }}>
             <div className="s-row" style={{ justifyContent: 'space-between' }}>
               <b style={{ fontSize: 14 }}>{sw ? 'Mapato kwa siku' : 'Takings by day'}</b>
-              <span style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700 }}>{sw ? 'bila bakshishi' : 'excl. tips'}</span>
+              <span style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{sw ? 'bila bakshishi' : 'excl. tips'}</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: days > 30 ? 1 : 3, height: 110, marginTop: 12 }}>
               {r.daily.map((d) => (
@@ -113,12 +113,12 @@ export function SalonReports() {
             <div className="desk-main">
               <div className="s-label">{sw ? 'Vinyozi' : 'Barbers'}</div>
               <div className="card" style={{ padding: '2px 14px' }}>
-                {r.barbers.length === 0 ? <div style={{ padding: 14, color: 'var(--ink3)', fontSize: 13, fontWeight: 700 }}>—</div> : r.barbers.map((b, i) => (
+                {r.barbers.length === 0 ? <div style={{ padding: 14, color: 'var(--ink3)', fontSize: 13, fontWeight: 600 }}>—</div> : r.barbers.map((b, i) => (
                   <div key={b.name} className="s-row" style={{ padding: '10px 0', borderTop: i ? '1px solid var(--line)' : undefined }}>
-                    <span style={{ width: 22, fontWeight: 800, color: i === 0 ? 'var(--brand)' : 'var(--ink3)' }}>{i + 1}</span>
+                    <span style={{ width: 22, fontWeight: 700, color: i === 0 ? 'var(--brand)' : 'var(--ink3)' }}>{i + 1}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13.5, fontWeight: 800 }}>{b.name}</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700 }}>{b.clients} {sw ? 'wateja' : 'clients'} · {sw ? 'wastani' : 'avg'} {fmt(b.avgTicket)} · {sw ? 'kamisheni' : 'comm.'} {fmt(b.commission)}</div>
+                      <div style={{ fontSize: 13.5, fontWeight: 700 }}>{b.name}</div>
+                      <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{b.clients} {sw ? 'wateja' : 'clients'} · {sw ? 'wastani' : 'avg'} {fmt(b.avgTicket)} · {sw ? 'kamisheni' : 'comm.'} {fmt(b.commission)}</div>
                     </div>
                     <b style={{ fontSize: 13.5 }}>{fmt(b.revenue)}</b>
                   </div>
@@ -135,8 +135,8 @@ export function SalonReports() {
                   return (
                     <div key={s.name} className="s-row" style={{ padding: '10px 0', borderTop: i ? '1px solid var(--line)' : undefined }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 13.5, fontWeight: 800 }}>{s.name} <span style={{ color: 'var(--ink3)', fontWeight: 700 }}>×{s.count}</span></div>
-                        <div style={{ fontSize: 11.5, fontWeight: 700, color: Math.abs(diff) >= 0.05 ? (diff > 0 ? 'var(--ok)' : 'var(--warn)') : 'var(--ink3)' }}>
+                        <div style={{ fontSize: 13.5, fontWeight: 700 }}>{s.name} <span style={{ color: 'var(--ink3)', fontWeight: 600 }}>×{s.count}</span></div>
+                        <div style={{ fontSize: 11.5, fontWeight: 600, color: Math.abs(diff) >= 0.05 ? (diff > 0 ? 'var(--ok)' : 'var(--warn)') : 'var(--ink3)' }}>
                           {sw ? 'Wastani' : 'Avg charged'} {fmt(s.avgCharged)}{s.listPrice ? ` · ${sw ? 'orodha' : 'list'} ${fmt(s.listPrice)}` : ''}{Math.abs(diff) >= 0.05 ? ` (${diff > 0 ? '+' : ''}${Math.round(diff * 100)}%)` : ''}
                         </div>
                       </div>
@@ -144,7 +144,7 @@ export function SalonReports() {
                     </div>
                   );
                 })}
-                {r.services.length === 0 && <div style={{ padding: 14, color: 'var(--ink3)', fontSize: 13, fontWeight: 700 }}>—</div>}
+                {r.services.length === 0 && <div style={{ padding: 14, color: 'var(--ink3)', fontSize: 13, fontWeight: 600 }}>—</div>}
               </div>
             </div>
 
@@ -175,11 +175,11 @@ export function SalonReports() {
                   [sw ? 'Matumizi mengine' : 'Other expenses', r.otherExpenses ? -r.otherExpenses : 0],
                 ].map(([k, v]) => (
                   <div key={String(k)} className="s-row" style={{ justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--ink2)', fontWeight: 600 }}>{k}</span>
+                    <span style={{ color: 'var(--ink2)', fontWeight: 500 }}>{k}</span>
                     <b>{fmt(Number(v))}</b>
                   </div>
                 ))}
-                {r.discounts > 0 && <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700 }}>{sw ? 'Punguzo lililotolewa' : 'Discounts given'}: {fmt(r.discounts)} ({sw ? 'tayari limetolewa kwenye mapato' : 'already off the takings'})</div>}
+                {r.discounts > 0 && <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{sw ? 'Punguzo lililotolewa' : 'Discounts given'}: {fmt(r.discounts)} ({sw ? 'tayari limetolewa kwenye mapato' : 'already off the takings'})</div>}
                 <div className="s-row" style={{ justifyContent: 'space-between', borderTop: '1px solid var(--line)', paddingTop: 7 }}>
                   <b>{sw ? 'Faida halisi' : 'Net'}</b><b style={{ color: r.net < 0 ? 'var(--bad)' : 'var(--ok)' }}>{fmt(r.net)}</b>
                 </div>

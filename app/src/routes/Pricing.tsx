@@ -87,7 +87,7 @@ export function Pricing() {
       <div className="card" style={{ padding: 18, marginBottom: 14, background: onTrial ? 'var(--grad)' : 'var(--card)', color: onTrial ? '#fff' : 'var(--ink)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Icon name={onTrial ? 'spark' : 'check'} size={17} style={{ opacity: onTrial ? 1 : undefined, color: onTrial ? '#fff' : 'var(--ok)' }} />
-          <div style={{ fontSize: 15, fontWeight: 800 }}>
+          <div style={{ fontSize: 15, fontWeight: 700 }}>
             {onTrial
               ? (trialDays > 0
                 ? (sw ? `Siku ${trialDays} zimebaki kwenye majaribio` : `${trialDays} ${trialDays === 1 ? 'day' : 'days'} left on your trial`)
@@ -115,7 +115,7 @@ export function Pricing() {
 
         {/* One account, one bill: every business below is covered by this one payment. */}
         {businesses.length > 1 && (
-          <div style={{ marginTop: 10, fontSize: 12, fontWeight: 700, opacity: onTrial ? 0.92 : 1, color: onTrial ? undefined : 'var(--ink2)' }}>
+          <div style={{ marginTop: 10, fontSize: 12, fontWeight: 600, opacity: onTrial ? 0.92 : 1, color: onTrial ? undefined : 'var(--ink2)' }}>
             {sw ? `Bili moja kwa akaunti yako — inafunika biashara zote ${businesses.length}:` : `One bill for your account — it covers all ${businesses.length} businesses:`}
           </div>
         )}
@@ -127,7 +127,7 @@ export function Pricing() {
                 key={b.id}
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 6,
-                  fontSize: 11.5, fontWeight: 700, padding: '6px 11px', borderRadius: 10,
+                  fontSize: 11.5, fontWeight: 600, padding: '6px 11px', borderRadius: 10,
                   background: onTrial ? 'rgba(255,255,255,.16)' : 'var(--card2)',
                   color: onTrial ? '#fff' : 'var(--ink2)',
                 }}
@@ -167,7 +167,7 @@ export function Pricing() {
             key={c.code}
             className="tap"
             onClick={() => setCountry(c.code)}
-            style={{ flexShrink: 0, padding: '7px 13px', borderRadius: 11, fontSize: 12, fontWeight: 700, background: country === c.code ? 'var(--brand)' : 'var(--card)', color: country === c.code ? 'var(--brandInk)' : 'var(--ink2)', border: '1px solid var(--line)' }}
+            style={{ flexShrink: 0, padding: '7px 13px', borderRadius: 11, fontSize: 12, fontWeight: 600, background: country === c.code ? 'var(--brand)' : 'var(--card)', color: country === c.code ? 'var(--brandInk)' : 'var(--ink2)', border: '1px solid var(--line)' }}
           >
             {c.cur}
           </button>
@@ -181,7 +181,7 @@ export function Pricing() {
             <Icon name="info" size={16} />
           </div>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 800 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 700 }}>
               {sw ? 'Kifurushi kinasimamiwa nje ya programu' : 'Your plan is managed outside the app'}
             </div>
             <div style={{ marginTop: 4, fontSize: 12.5, color: 'var(--ink2)', lineHeight: 1.5 }}>
@@ -189,7 +189,7 @@ export function Pricing() {
                 ? 'Kubadilisha au kuhuisha kifurushi, tuulize kupitia Pata msaada na tutakushughulikia.'
                 : 'To change or renew a plan, ask us through Get help and we will sort it out with you.'}
             </div>
-            <button className="btn-ghost tap" style={{ marginTop: 11, padding: '10px 14px', fontSize: 12.5, fontWeight: 700 }} onClick={() => nav('/help')}>
+            <button className="btn-ghost tap" style={{ marginTop: 11, padding: '10px 14px', fontSize: 12.5, fontWeight: 600 }} onClick={() => nav('/help')}>
               {L.getHelp}
             </button>
           </div>
@@ -220,7 +220,7 @@ export function Pricing() {
       {activeBusiness && currentPlan.limits.smsAlerts && AutomationPanel()}
 
       <div className="card" style={{ marginTop: 16, padding: 16 }}>
-        <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 8 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>
           {native
             ? (sw ? 'Jinsi vifurushi vinavyofanya kazi' : 'How the plans work')
             : (sw ? 'Jinsi bei inavyofanya kazi' : 'How the pricing works')}
@@ -260,10 +260,10 @@ export function Pricing() {
       <div className="card" style={{ marginTop: 14, padding: 18 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
           <Icon name="spark" size={16} style={{ color: 'var(--brand)' }} />
-          <div style={{ fontSize: 15.5, fontWeight: 800 }}>{L.automation}</div>
+          <div style={{ fontSize: 15.5, fontWeight: 700 }}>{L.automation}</div>
         </div>
         <div style={{ marginTop: 4, fontSize: 12.5, color: 'var(--ink2)', lineHeight: 1.45 }}>{L.automationSub}</div>
-        <div style={{ marginTop: 8, fontSize: 12, fontWeight: 700, color: 'var(--brand)', lineHeight: 1.45 }}>
+        <div style={{ marginTop: 8, fontSize: 12, fontWeight: 600, color: 'var(--brand)', lineHeight: 1.45 }}>
           {sw ? `Inatumika kwa biashara zako zote (${businesses.length}) — namba moja, email moja.` : `Applies to all your businesses (${businesses.length}) — one number, one email.`}
         </div>
 
@@ -284,7 +284,7 @@ export function Pricing() {
             style={{ marginTop: 10, padding: 13, borderRadius: 14, background: on ? 'var(--okSoft)' : 'var(--card2)', display: 'flex', alignItems: 'center', gap: 12 }}
           >
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13.5, fontWeight: 700, color: on ? 'var(--ok)' : 'var(--ink)' }}>{label}</div>
+              <div style={{ fontSize: 13.5, fontWeight: 600, color: on ? 'var(--ok)' : 'var(--ink)' }}>{label}</div>
               <div style={{ marginTop: 2, fontSize: 11.5, color: 'var(--ink3)' }}>{sub}</div>
             </div>
             <div style={{ width: 42, height: 24, borderRadius: 99, background: on ? 'var(--ok)' : 'var(--line)', padding: 3, flexShrink: 0 }}>
@@ -301,7 +301,7 @@ export function Pricing() {
           onBlur={(e) => { const v = e.target.value.trim(); if (v !== (acct.alerts_phone || '')) void updateAccountSettings({ alerts_phone: v || null }); }}
           style={{ width: '100%', marginTop: 12 }}
         />
-        <div style={{ marginTop: 8, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, lineHeight: 1.45 }}>
+        <div style={{ marginTop: 8, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500, lineHeight: 1.45 }}>
           {sw ? 'Muhtasari wa wiki (mauzo, faida, pesa, madeni ya wafanyakazi na nani anadaiwa) unatumwa kwa SMS na email closing ya Jumapili ikishakuwa verified.' : "A weekly summary (sales, profit, money, staff debt and who owes what) goes out by SMS and email once Sunday's closing is verified."}
         </div>
         <TestSms businessId={activeBusiness.id} phone={acct.alerts_phone} sw={lang === 'sw'} />
@@ -360,14 +360,14 @@ function PlanCard({ plan, country, lang, recommended, current, businesses, nativ
         <div className="plan-head" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 17.5, fontWeight: 800, letterSpacing: -0.35 }}>{plan.name}</span>
+              <span style={{ fontSize: 17.5, fontWeight: 700, letterSpacing: -0.35 }}>{plan.name}</span>
               {recommended && (
-                <span style={{ fontSize: 9, fontWeight: 800, letterSpacing: 0.6, textTransform: 'uppercase', color: 'var(--brandInk)', background: 'var(--brand)', padding: '3px 8px', borderRadius: 7 }}>
+                <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: 'var(--brandInk)', background: 'var(--brand)', padding: '3px 8px', borderRadius: 7 }}>
                   {sw ? 'Kwa ajili yako' : 'Right for you'}
                 </span>
               )}
               {current && (
-                <span style={{ fontSize: 9, fontWeight: 800, letterSpacing: 0.6, textTransform: 'uppercase', color: 'var(--ok)', background: 'var(--okSoft)', padding: '3px 8px', borderRadius: 7 }}>
+                <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: 'var(--ok)', background: 'var(--okSoft)', padding: '3px 8px', borderRadius: 7 }}>
                   {sw ? 'Unatumia' : 'Current'}
                 </span>
               )}
@@ -376,12 +376,12 @@ function PlanCard({ plan, country, lang, recommended, current, businesses, nativ
           </div>
           {!native && (
             <div className="plan-price" style={{ textAlign: 'right', flexShrink: 0 }}>
-              <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: -0.7 }}>{showsLocal ? local : usd}</div>
-              <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 700, marginTop: 1 }}>
+              <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.7 }}>{showsLocal ? local : usd}</div>
+              <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 1 }}>
                 {showsLocal ? `${usd} · ` : ''}{periodPer(period, sw)}
               </div>
               {perMonth && (
-                <div style={{ fontSize: 10.5, color: 'var(--ink2)', fontWeight: 700, marginTop: 3 }}>
+                <div style={{ fontSize: 10.5, color: 'var(--ink2)', fontWeight: 600, marginTop: 3 }}>
                   ≈ {perMonth} {sw ? '/ mwezi' : '/ month'}
                 </div>
               )}
@@ -402,7 +402,7 @@ function PlanCard({ plan, country, lang, recommended, current, businesses, nativ
         ))}
 
         {native ? null : tooSmall ? (
-          <div style={{ marginTop: 12, fontSize: 11.5, fontWeight: 700, color: 'var(--warn)', lineHeight: 1.45 }}>
+          <div style={{ marginTop: 12, fontSize: 11.5, fontWeight: 600, color: 'var(--warn)', lineHeight: 1.45 }}>
             {sw
               ? `Una biashara ${businesses}. Kifurushi hiki kinafunika ${plan.limits.maxBusinesses}.`
               : `You run ${businesses} businesses. This plan covers ${plan.limits.maxBusinesses}.`}
@@ -569,8 +569,8 @@ function PaySheet({ plan, period, country, onClose, onPaid }: {
             <div style={{ width: 46, height: 46, borderRadius: 15, margin: '0 auto 12px', background: 'rgba(255,255,255,.55)', color: tone.ink, display: 'grid', placeItems: 'center' }}>
               <Icon name={tone.icon} size={21} />
             </div>
-            <div style={{ fontSize: 14.5, fontWeight: 800, color: tone.ink }}>{tone.text}</div>
-            <div style={{ marginTop: 6, fontSize: 19, fontWeight: 800 }}>{shown}</div>
+            <div style={{ fontSize: 14.5, fontWeight: 700, color: tone.ink }}>{tone.text}</div>
+            <div style={{ marginTop: 6, fontSize: 19, fontWeight: 700 }}>{shown}</div>
             {message && <div style={{ marginTop: 6, fontSize: 12.5, color: 'var(--ink2)', lineHeight: 1.5 }}>{message}</div>}
             {status === 'FAILED' && !message && (
               <div style={{ marginTop: 6, fontSize: 12.5, color: 'var(--ink2)', lineHeight: 1.5 }}>
@@ -588,7 +588,7 @@ function PaySheet({ plan, period, country, onClose, onPaid }: {
             )}
             {/* Selectable: support asks for this, and a number you cannot copy
                 is a number that gets read out wrong. */}
-            <div style={{ marginTop: 9, fontSize: 10, color: 'var(--ink3)', fontWeight: 700, letterSpacing: 0.4, userSelect: 'all' }}>{reference}</div>
+            <div style={{ marginTop: 9, fontSize: 10, color: 'var(--ink3)', fontWeight: 600, letterSpacing: 0.4, userSelect: 'all' }}>{reference}</div>
           </div>
           {((status === 'PENDING' && noPrompt) || status === 'FAILED' || status === 'CANCELLED') && (
             <ManualPay reference={reference} amount={local} sw={sw} />
@@ -675,7 +675,7 @@ function LatestStrip({ p, country, sw }: { p: LatestPayment; country: string; sw
       </div>
       {p.status === 'PENDING' && <span className="pay-strip-dot" />}
       {p.status === 'COMPLETED' && p.receipt_token && (
-        <a href={`/r/${p.receipt_token}`} target="_blank" rel="noreferrer" style={{ fontSize: 12, fontWeight: 800, color: 'inherit', textDecoration: 'underline', whiteSpace: 'nowrap' }}>
+        <a href={`/r/${p.receipt_token}`} target="_blank" rel="noreferrer" style={{ fontSize: 12, fontWeight: 700, color: 'inherit', textDecoration: 'underline', whiteSpace: 'nowrap' }}>
           {sw ? 'Risiti' : 'Receipt'}
         </a>
       )}

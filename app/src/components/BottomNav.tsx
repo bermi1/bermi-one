@@ -64,7 +64,7 @@ export function BottomNav() {
             <Icon name={it.icon} size={19} />
             <span>{it.label}</span>
             {owner && it.to === '/home' && waitingCount > 0 && (
-              <span className="nav-badge" aria-label={`${waitingCount} waiting`} style={{ position: 'absolute', top: 4, right: '50%', marginRight: -18, minWidth: 16, height: 16, padding: '0 4px', borderRadius: 8, background: 'var(--bad)', color: '#fff', fontSize: 10, fontWeight: 800, lineHeight: '16px', textAlign: 'center' }}>{waitingCount}</span>
+              <span className="nav-badge" aria-label={`${waitingCount} waiting`} style={{ position: 'absolute', top: 4, right: '50%', marginRight: -18, minWidth: 16, height: 16, padding: '0 4px', borderRadius: 8, background: 'var(--bad)', color: '#fff', fontSize: 10, fontWeight: 700, lineHeight: '16px', textAlign: 'center' }}>{waitingCount}</span>
             )}
           </NavLink>
         ))}

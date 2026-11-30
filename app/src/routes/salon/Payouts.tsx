@@ -74,7 +74,7 @@ export function Payouts() {
         <button type="button" aria-pressed={period === 'last'} onClick={() => setPeriod('last')}>{sw ? 'Mwezi uliopita' : 'Last month'}</button>
       </div>
       {visits === null ? <div className="skeleton" style={{ height: 160, marginTop: 12 }} /> : rows.length === 0 ? (
-        <div className="card" style={{ marginTop: 12, padding: 22, textAlign: 'center', color: 'var(--ink3)', fontSize: 13, fontWeight: 700 }}>
+        <div className="card" style={{ marginTop: 12, padding: 22, textAlign: 'center', color: 'var(--ink3)', fontSize: 13, fontWeight: 600 }}>
           {sw ? 'Hakuna mauzo yenye kinyozi katika kipindi hiki.' : 'No sales with a barber in this period.'}
         </div>
       ) : (
@@ -85,7 +85,7 @@ export function Payouts() {
             return (
               <div key={r.id} className="card" style={{ padding: 14 }}>
                 <div className="s-row" style={{ justifyContent: 'space-between' }}>
-                  <div style={{ fontSize: 15, fontWeight: 800 }}>{r.name}</div>
+                  <div style={{ fontSize: 15, fontWeight: 700 }}>{r.name}</div>
                   <span className="s-badge" style={{ background: due ? 'var(--warnSoft)' : 'var(--okSoft)', color: due ? 'var(--warn)' : 'var(--ok)' }}>{due ? (sw ? 'Anadai' : 'Owed') : (sw ? 'Amelipwa' : 'Settled')}</span>
                 </div>
                 <div className="s-kpis" style={{ marginTop: 10 }}>
@@ -93,7 +93,7 @@ export function Payouts() {
                   <div className="s-kpi" style={{ boxShadow: 'none', background: 'var(--card2)' }}><span>{sw ? 'Amepata' : 'Earned'}</span><b>{fmt(r.commission)}</b></div>
                   <div className="s-kpi" style={{ boxShadow: 'none', background: 'var(--card2)' }}><span>{sw ? 'Amelipwa' : 'Paid'}</span><b>{fmt(paid)}</b></div>
                 </div>
-                <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700, marginTop: 8 }}>
+                <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 8 }}>
                   {r.clients} {sw ? 'wateja' : 'clients'} · {sw ? 'wastani' : 'avg'} {fmt(r.avgTicket)} · {sw ? 'bakshishi' : 'tips'} {fmt(r.tips)}
                 </div>
                 {due > 0 && (

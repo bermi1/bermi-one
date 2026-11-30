@@ -71,7 +71,7 @@ export function TestSms({ businessId, phone, sw }: { businessId: string; phone: 
         style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: !phone?.trim() ? 0.5 : 1 }}>
         <Icon name="chat" size={15} /> {busy ? (sw ? 'Inatuma SMS ya majaribio…' : 'Sending test SMS…') : (sw ? 'Nitumie SMS ya majaribio' : 'Send me a test SMS')}
       </button>
-      {line && <div role="status" style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, color: tone, lineHeight: 1.5 }}>{line}</div>}
+      {line && <div role="status" style={{ marginTop: 8, fontSize: 12.5, fontWeight: 600, color: tone, lineHeight: 1.5 }}>{line}</div>}
     </div>
   );
 }

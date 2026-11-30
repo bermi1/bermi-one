@@ -72,13 +72,13 @@ export function TransferStock({ open, onClose }: { open: boolean; onClose: () =>
       sub={sw ? 'Inapunguzwa hapa na kuongezwa huko mara moja.' : 'Taken off here and added there at once.'}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div>
-          <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 6 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 6 }}>
             {sw ? 'Kwenda' : 'Send to'}
           </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {targets.map((b) => (
               <button key={b.id} type="button" className="tap" onClick={() => setTo(b.id)}
-                style={{ padding: '8px 12px', borderRadius: 11, fontSize: 12.5, fontWeight: 700, border: '1px solid var(--line)', background: to === b.id ? 'var(--brand)' : 'var(--card)', color: to === b.id ? 'var(--brandInk)' : 'var(--ink2)' }}>
+                style={{ padding: '8px 12px', borderRadius: 11, fontSize: 12.5, fontWeight: 600, border: '1px solid var(--line)', background: to === b.id ? 'var(--brand)' : 'var(--card)', color: to === b.id ? 'var(--brandInk)' : 'var(--ink2)' }}>
                 {b.name}
               </button>
             ))}
@@ -94,15 +94,15 @@ export function TransferStock({ open, onClose }: { open: boolean; onClose: () =>
         <div className="card sb" style={{ padding: 6, maxHeight: 300, overflowY: 'auto' }}>
           {groups.map(({ cat, items }) => (
             <div key={cat}>
-              <div style={{ padding: '8px 8px 4px', fontSize: 10.5, fontWeight: 800, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{cat}</div>
+              <div style={{ padding: '8px 8px 4px', fontSize: 10.5, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{cat}</div>
               {items.map((p) => {
                 const max = shelf(p);
                 const v = qty[p.id];
                 return (
                   <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 8, borderBottom: '1px solid var(--line)', opacity: max > 0 ? 1 : 0.5 }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
-                      <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 600 }}>{max} {p.unit} {sw ? 'zilizopo' : 'on hand'}</div>
+                      <div style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
+                      <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 500 }}>{max} {p.unit} {sw ? 'zilizopo' : 'on hand'}</div>
                     </div>
                     <QtyInput
                       placeholder="—"
@@ -111,7 +111,7 @@ export function TransferStock({ open, onClose }: { open: boolean; onClose: () =>
                       disabled={max <= 0}
                       onValue={(n) => setQty((q) => ({ ...q, [p.id]: n }))}
                       onOverLimit={(m) => flash(sw ? `${p.name}: zipo ${m} tu` : `${p.name}: only ${m} available`)}
-                      style={{ width: 58, textAlign: 'center', padding: '7px 0', borderRadius: 9, border: `1px solid ${v ? 'var(--brand)' : 'var(--line)'}`, background: 'var(--card2)', fontSize: 13.5, fontWeight: 700 }}
+                      style={{ width: 58, textAlign: 'center', padding: '7px 0', borderRadius: 9, border: `1px solid ${v ? 'var(--brand)' : 'var(--line)'}`, background: 'var(--card2)', fontSize: 13.5, fontWeight: 600 }}
                     />
                   </div>
                 );
@@ -123,7 +123,7 @@ export function TransferStock({ open, onClose }: { open: boolean; onClose: () =>
         <input className="field" placeholder={sw ? 'Maelezo (si lazima)' : 'Note (optional)'} value={note} onChange={(e) => setNote(e.target.value)} />
 
         {lines.length > 0 && target && (
-          <div className="card" style={{ padding: 12, background: 'var(--brandSoft)', fontSize: 12.5, fontWeight: 800, color: 'var(--brand)' }}>
+          <div className="card" style={{ padding: 12, background: 'var(--brandSoft)', fontSize: 12.5, fontWeight: 700, color: 'var(--brand)' }}>
             {sw ? `Bidhaa ${lines.length} · vipande ${units} → ${target.name}` : `${lines.length} products · ${units} units → ${target.name}`}
           </div>
         )}

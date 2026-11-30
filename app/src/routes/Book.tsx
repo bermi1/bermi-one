@@ -99,7 +99,7 @@ export function Book() {
   if (shop === null) {
     return (
       <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, background: 'var(--bg)', textAlign: 'center' }}>
-        <div><Icon name="scissors" size={34} /><div style={{ fontSize: 18, fontWeight: 800, marginTop: 10 }}>{t('This booking link is not active', 'Kiungo hiki cha miadi hakifanyi kazi')}</div>
+        <div><Icon name="scissors" size={34} /><div style={{ fontSize: 18, fontWeight: 700, marginTop: 10 }}>{t('This booking link is not active', 'Kiungo hiki cha miadi hakifanyi kazi')}</div>
           <div style={{ fontSize: 13, color: 'var(--ink2)', marginTop: 6 }}>{t('Ask the shop for its current link.', 'Uliza duka link chake kipya.')}</div></div>
       </div>
     );
@@ -114,7 +114,7 @@ export function Book() {
             <span style={{ width: 44, height: 44, borderRadius: 14, background: 'rgba(255,255,255,.18)', display: 'grid', placeItems: 'center' }}><Icon name="scissors" size={20} /></span>
             <button type="button" className="chip tap" style={{ background: 'rgba(255,255,255,.18)', color: '#fff', border: 'none' }} onClick={() => setSw(!sw)}>{sw ? 'English' : 'Kiswahili'}</button>
           </div>
-          <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: -0.6, marginTop: 14 }}>{shop.name}</div>
+          <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: -0.6, marginTop: 14 }}>{shop.name}</div>
           <div style={{ fontSize: 13.5, opacity: 0.85, fontWeight: 600, marginTop: 2 }}>{shop.city ? `${shop.city} · ` : ''}{shop.queue_enabled !== false ? t('Get your number for today', 'Pata namba yako ya leo') : t('Book your next visit', 'Weka miadi yako')}</div>
         </div>
       </div>
@@ -131,14 +131,14 @@ export function Book() {
         ) : done ? (
           <div className="card" style={{ marginTop: 18, padding: 22, textAlign: 'center' }}>
             <div style={{ width: 56, height: 56, borderRadius: 18, background: 'var(--okSoft)', color: 'var(--ok)', display: 'grid', placeItems: 'center', margin: '0 auto' }}><Icon name="check" size={26} /></div>
-            <div style={{ fontSize: 19, fontWeight: 800, marginTop: 12 }}>{t('Request sent', 'Ombi limetumwa')}</div>
+            <div style={{ fontSize: 19, fontWeight: 700, marginTop: 12 }}>{t('Request sent', 'Ombi limetumwa')}</div>
             <div style={{ fontSize: 14, color: 'var(--ink2)', marginTop: 8, lineHeight: 1.6 }}>
               {done.services}<br />
               <b>{new Date(done.start_at).toLocaleString(sw ? 'sw-TZ' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</b>
               {done.barber ? <><br />{t('with', 'na')} {done.barber.split(' ')[0]}</> : null}
               {done.estimate ? <><br />~{money(done.estimate)}</> : null}
             </div>
-            <div style={{ fontSize: 12.5, color: 'var(--ink3)', marginTop: 12, fontWeight: 600 }}>{t('The shop will confirm your booking.', 'Duka litathibitisha miadi yako.')}</div>
+            <div style={{ fontSize: 12.5, color: 'var(--ink3)', marginTop: 12, fontWeight: 500 }}>{t('The shop will confirm your booking.', 'Duka litathibitisha miadi yako.')}</div>
             {shop.phone && (
               <a className="btn-ghost tap" style={{ display: 'block', marginTop: 14 }} target="_blank" rel="noreferrer"
                 href={waLink(shop.phone, t(`Hi, I just booked ${done.services} for ${hhmm(done.start_at)} — ${name}`, `Habari, nimeweka miadi ya ${done.services} saa ${hhmm(done.start_at)} — ${name}`), shop.country_code)}>
@@ -155,7 +155,7 @@ export function Book() {
                 return (
                   <button key={s.id} type="button" className="s-svc tap" aria-pressed={on} onClick={() => setPicked((p) => (on ? p.filter((x) => x !== s.id) : [...p, s.id]))}>
                     <span style={{ width: 20, height: 20, borderRadius: 7, border: `2px solid ${on ? 'var(--brand)' : 'var(--line)'}`, background: on ? 'var(--brand)' : 'transparent', display: 'grid', placeItems: 'center', color: '#fff', flexShrink: 0 }}>{on && <Icon name="check" size={12} />}</span>
-                    <span style={{ flex: 1 }}><b style={{ fontSize: 14.5 }}>{s.name}</b><br /><span style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 700 }}>{s.duration_min} {t('min', 'dakika')}</span></span>
+                    <span style={{ flex: 1 }}><b style={{ fontSize: 14.5 }}>{s.name}</b><br /><span style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 600 }}>{s.duration_min} {t('min', 'dakika')}</span></span>
                     <b>{money(Number(s.price))}</b>
                   </button>
                 );
@@ -183,7 +183,7 @@ export function Book() {
                 </div>
                 <div style={{ marginTop: 10 }}>
                   {slots === null ? <div className="skeleton" style={{ height: 90 }} /> : slots.length === 0 ? (
-                    <div style={{ fontSize: 13, color: 'var(--ink3)', fontWeight: 700 }}>{t('Fully booked or closed this day — try another day.', 'Imejaa au imefungwa siku hii — jaribu siku nyingine.')}</div>
+                    <div style={{ fontSize: 13, color: 'var(--ink3)', fontWeight: 600 }}>{t('Fully booked or closed this day — try another day.', 'Imejaa au imefungwa siku hii — jaribu siku nyingine.')}</div>
                   ) : (
                     <div className="s-slots">
                       {slots.map((s) => <button key={s} type="button" aria-pressed={slot === s} onClick={() => setSlot(s)}>{hhmm(s)}</button>)}
@@ -201,7 +201,7 @@ export function Book() {
                   <input className="s-input" autoComplete="tel" inputMode="tel" placeholder={t('Phone (WhatsApp)', 'Simu (WhatsApp)')} value={phone} onChange={(e) => setPhone(e.target.value)} />
                   <input className="s-input" placeholder={t('Anything we should know? (optional)', 'Maelezo yoyote? (hiari)')} value={note} onChange={(e) => setNote(e.target.value)} />
                 </div>
-                {error && <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 12, background: 'var(--badSoft)', color: 'var(--bad)', fontSize: 13, fontWeight: 700 }}>{error}</div>}
+                {error && <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 12, background: 'var(--badSoft)', color: 'var(--bad)', fontSize: 13, fontWeight: 600 }}>{error}</div>}
                 <button type="button" className="btn-primary tap" style={{ width: '100%', marginTop: 14, border: 'none' }} data-disabled={busy || name.trim().length < 2 || phone.replace(/\D/g, '').length < 9} onClick={submit}>
                   {busy ? '…' : `${t('Request', 'Omba')} ${new Date(slot).toLocaleDateString(sw ? 'sw-TZ' : 'en-GB', { weekday: 'short' })} ${hhmm(slot)}${estimate ? ` · ~${money(estimate)}` : ''}`}
                 </button>
@@ -209,7 +209,7 @@ export function Book() {
             )}
           </>
         )}
-        <div style={{ textAlign: 'center', fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700, marginTop: 28 }}>Powered by Bermi One</div>
+        <div style={{ textAlign: 'center', fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 28 }}>Powered by Bermi One</div>
       </div>
     </div>
   );

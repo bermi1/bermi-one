@@ -38,14 +38,14 @@ export function PartsLinkCard() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
         <div style={{ width: 36, height: 36, borderRadius: 11, background: 'var(--brandSoft)', color: 'var(--brand)', display: 'grid', placeItems: 'center' }}><Icon name="share" size={16} /></div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 14, fontWeight: 800 }}>{sw ? 'Orodha ya bei mtandaoni' : 'Online price list'}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{sw ? 'Wateja wanaona bei na kuagiza kwa WhatsApp' : 'Customers see prices and order on WhatsApp'}</div>
+          <div style={{ fontSize: 14, fontWeight: 700 }}>{sw ? 'Orodha ya bei mtandaoni' : 'Online price list'}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>{sw ? 'Wateja wanaona bei na kuagiza kwa WhatsApp' : 'Customers see prices and order on WhatsApp'}</div>
         </div>
-        <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 9px', borderRadius: 999, background: cat.public ? 'var(--okSoft)' : 'var(--card2)', color: cat.public ? 'var(--ok)' : 'var(--ink3)' }}>{cat.public ? (sw ? 'Iko hewani' : 'Live') : (sw ? 'Imezimwa' : 'Off')}</span>
+        <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: cat.public ? 'var(--okSoft)' : 'var(--card2)', color: cat.public ? 'var(--ok)' : 'var(--ink3)' }}>{cat.public ? (sw ? 'Iko hewani' : 'Live') : (sw ? 'Imezimwa' : 'Off')}</span>
       </div>
-      <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink3)' }}>{sw ? 'Jina la kiungo' : 'Link name'}</label>
+      <label style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--ink3)' }}>{sw ? 'Jina la kiungo' : 'Link name'}</label>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink3)' }}>bermione.com/</span>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink3)' }}>bermione.com/</span>
         <input className="field link-slug" value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} style={{ flex: 1, padding: '10px 12px' }} />
       </div>
       <input className="field" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={sw ? 'Namba ya WhatsApp ya kupokea oda' : 'WhatsApp number for orders'} style={{ marginTop: 8 }} />
@@ -55,7 +55,7 @@ export function PartsLinkCard() {
       </div>
       {cat.public && url && (
         <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 12, background: 'var(--card2)', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div className="link-url" style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 800, color: 'var(--brand)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{live}</div>
+          <div className="link-url" style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: 'var(--brand)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{live}</div>
           <button className="chip tap" style={{ padding: '6px 10px', fontSize: 11.5 }} onClick={() => { void navigator.clipboard?.writeText(url); flash(sw ? 'Kiungo kimenakiliwa' : 'Link copied'); }}>{sw ? 'Nakili' : 'Copy'}</button>
           <button className="chip tap" style={{ padding: '6px 10px', fontSize: 11.5 }} onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`${activeBusiness.name} — ${sw ? 'bei za vipuri' : 'spare parts prices'}: ${url}`)}`, '_blank')}>{sw ? 'Shiriki' : 'Share'}</button>
           <a className="chip tap" style={{ padding: '6px 10px', fontSize: 11.5, textDecoration: 'none' }} href={url} target="_blank" rel="noreferrer">{sw ? 'Fungua' : 'Open'}</a>

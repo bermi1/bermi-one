@@ -74,7 +74,7 @@ export function InstallPrompt() {
     >
       <img src="/icons/bermi-mark.svg" alt="" width={40} height={40} style={{ flexShrink: 0 }} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 14, fontWeight: 800 }}>
+        <div style={{ fontSize: 14, fontWeight: 700 }}>
           {sw ? 'Weka Bermi One kwenye simu yako' : 'Put Bermi One on your phone'}
         </div>
         <div style={{ marginTop: 3, fontSize: 12, color: 'var(--ink2)', lineHeight: 1.45 }}>

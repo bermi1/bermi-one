@@ -37,20 +37,20 @@ export function Ticket() {
     <div style={{ minHeight: '100dvh', background: 'var(--bg)', padding: 'calc(20px + env(safe-area-inset-top)) 16px 40px' }}>
       <div style={{ maxWidth: 440, margin: '0 auto' }}>
         <div className="s-row" style={{ justifyContent: 'space-between' }}>
-          <div style={{ fontWeight: 800, fontSize: 16 }}><Icon name="scissors" size={16} /> {s.shop}</div>
+          <div style={{ fontWeight: 700, fontSize: 16 }}><Icon name="scissors" size={16} /> {s.shop}</div>
           <button type="button" className="chip tap" onClick={() => setSw(!sw)}>{sw ? 'English' : 'Kiswahili'}</button>
         </div>
         <div className="card" style={{ marginTop: 16, padding: '26px 20px', textAlign: 'center', background: yourTurn ? 'var(--grad)' : 'var(--card)', color: yourTurn ? '#fff' : 'var(--ink)' }}>
-          <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.75, textTransform: 'uppercase', letterSpacing: 0.6 }}>{t('Your number', 'Namba yako')}</div>
-          <div style={{ fontSize: 84, fontWeight: 800, letterSpacing: -3, lineHeight: 1 }}>#{s.number}</div>
-          <div style={{ fontSize: 15, fontWeight: 800, marginTop: 10 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.75, textTransform: 'uppercase', letterSpacing: 0.6 }}>{t('Your number', 'Namba yako')}</div>
+          <div style={{ fontSize: 84, fontWeight: 700, letterSpacing: -3, lineHeight: 1 }}>#{s.number}</div>
+          <div style={{ fontSize: 15, fontWeight: 700, marginTop: 10 }}>
             {s.status === 'serving' ? t('You are in the chair', 'Uko kitini')
               : s.status === 'called' ? t('It is your turn — please come in!', 'Ni zamu yako — karibu ndani!')
               : s.status === 'done' ? t('Thanks for coming!', 'Asante kwa kuja!')
               : s.status === 'left' ? t('You left the queue', 'Umeondoka kwenye foleni')
               : s.ahead === 0 ? t('You are next', 'Wewe ndiye unayefuata') : t(`${s.ahead} ahead of you`, `Watu ${s.ahead} mbele yako`)}
           </div>
-          {s.status === 'waiting' && <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink2)', marginTop: 6 }}>{t('Estimated', 'Makadirio')}: {etaText(s.eta_min, sw)}</div>}
+          {s.status === 'waiting' && <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink2)', marginTop: 6 }}>{t('Estimated', 'Makadirio')}: {etaText(s.eta_min, sw)}</div>}
         </div>
         <div className="card" style={{ marginTop: 10, padding: 14, fontSize: 13.5, lineHeight: 1.7 }}>
           <div><b>{t('Now serving', 'Sasa inahudumiwa')}:</b> #{s.now_serving ?? '–'}</div>
@@ -58,7 +58,7 @@ export function Ticket() {
           {s.services && <div><b>{t('Service', 'Huduma')}:</b> {s.services}</div>}
           {s.barber && <div><b>{t('Barber', 'Kinyozi')}:</b> {s.barber}</div>}
         </div>
-        <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 600, marginTop: 10, textAlign: 'center' }}>{t('This page updates by itself. Keep it open or come back to the link.', 'Ukurasa huu unajisasisha wenyewe. Uache wazi au rudi kwenye link.')}</div>
+        <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 500, marginTop: 10, textAlign: 'center' }}>{t('This page updates by itself. Keep it open or come back to the link.', 'Ukurasa huu unajisasisha wenyewe. Uache wazi au rudi kwenye link.')}</div>
         {!finished && <button type="button" className="btn-ghost tap" style={{ width: '100%', marginTop: 14, color: 'var(--bad)' }} onClick={leave}>{t('I can’t come — leave the queue', 'Siwezi kuja — ondoka kwenye foleni')}</button>}
         {finished && s.slug && <Link to={`/book/${s.slug}`} className="btn-primary tap" style={{ display: 'block', marginTop: 14 }}>{t('Get a new number', 'Pata namba mpya')}</Link>}
       </div>

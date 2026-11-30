@@ -91,7 +91,7 @@ export function PartsClose() {
       <ScreenHeader title={frozen ? (sw ? 'Hakiki siku' : 'Review the day') : (sw ? 'Funga siku' : 'Close the day')} sub={`${dayLabel}${day?.submitted_by_name && frozen ? ` · ${day.submitted_by_name}` : ''}`} />
 
       {status === 'rejected' && day?.owner_comments && (
-        <div className="card" style={{ padding: '11px 14px', marginBottom: 12, background: 'var(--warnSoft)', fontSize: 12.5, fontWeight: 700, color: 'var(--ink2)' }}>
+        <div className="card" style={{ padding: '11px 14px', marginBottom: 12, background: 'var(--warnSoft)', fontSize: 12.5, fontWeight: 600, color: 'var(--ink2)' }}>
           {sw ? 'Owner amerudisha: ' : 'Returned by the owner: '}{day.owner_comments}
         </div>
       )}
@@ -99,23 +99,23 @@ export function PartsClose() {
       {/* Money */}
       <div className="card" style={{ padding: 16, marginBottom: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
-          <div style={{ fontSize: 13, fontWeight: 800 }}>{sw ? 'Pesa' : 'Money'}</div>
-          <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 700 }}>{sw ? 'Mauzo ya kaunta' : 'Counter sales'} {fmt(sold.total)}</div>
+          <div style={{ fontSize: 13, fontWeight: 700 }}>{sw ? 'Pesa' : 'Money'}</div>
+          <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 600 }}>{sw ? 'Mauzo ya kaunta' : 'Counter sales'} {fmt(sold.total)}</div>
         </div>
         {(['cash', 'mobile', 'bank'] as Acct[]).map((a) => (
           <div key={a} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderTop: '1px solid var(--line)' }}>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 13, fontWeight: 700 }}>{acctLabel[a]}</div>
-              <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{sw ? 'Inatarajiwa' : 'Expected'} {fmt(expectedMoney[a])}</div>
+              <div style={{ fontSize: 13, fontWeight: 600 }}>{acctLabel[a]}</div>
+              <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>{sw ? 'Inatarajiwa' : 'Expected'} {fmt(expectedMoney[a])}</div>
             </div>
             <input className={`money-${a}`} inputMode="numeric" disabled={frozen} value={collected[a] || ''} placeholder="0"
               onChange={(e) => void setDayMoney(field[a], Number(e.target.value.replace(/[^0-9]/g, '')) || 0)}
-              style={{ width: 120, textAlign: 'right', padding: '9px 10px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--card2)', fontSize: 14, fontWeight: 700 }} />
+              style={{ width: 120, textAlign: 'right', padding: '9px 10px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--card2)', fontSize: 14, fontWeight: 600 }} />
           </div>
         ))}
-        {sold.by.credit > 0 && <div style={{ fontSize: 12, color: 'var(--ink2)', fontWeight: 700, padding: '7px 0', borderTop: '1px solid var(--line)' }}>{sw ? 'Mauzo ya mkopo' : 'Sold on credit'} · {fmt(sold.by.credit)} <span style={{ color: 'var(--ink3)', fontWeight: 600 }}>{sw ? '(hayaingii kwenye pesa)' : '(not in the money)'}</span></div>}
+        {sold.by.credit > 0 && <div style={{ fontSize: 12, color: 'var(--ink2)', fontWeight: 600, padding: '7px 0', borderTop: '1px solid var(--line)' }}>{sw ? 'Mauzo ya mkopo' : 'Sold on credit'} · {fmt(sold.by.credit)} <span style={{ color: 'var(--ink3)', fontWeight: 500 }}>{sw ? '(hayaingii kwenye pesa)' : '(not in the money)'}</span></div>}
         {items.map((i) => (
-          <div key={i.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 0', borderTop: '1px solid var(--line)', fontSize: 12.5, fontWeight: 700 }}>
+          <div key={i.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 0', borderTop: '1px solid var(--line)', fontSize: 12.5, fontWeight: 600 }}>
             <span style={{ flex: 1 }}>{i.kind === 'debt' ? (sw ? 'Deni la mfanyakazi' : 'Staff debt') : (sw ? 'Matumizi' : 'Expense')} — {i.note || '—'}</span>
             <span>{fmt(Number(i.amount))}</span>
             {!frozen && <button className="icon-btn tap" style={{ width: 26, height: 26 }} onClick={() => void removeDayItem(i.id)} aria-label="remove"><Icon name="x" size={12} /></button>}
@@ -127,15 +127,15 @@ export function PartsClose() {
             <button className="chip tap" onClick={() => setItem({ kind: 'debt', amount: '', note: '' })}>+ {sw ? 'Deni la mfanyakazi' : 'Staff debt'}</button>
           </div>
         )}
-        <div className="money-result" style={{ marginTop: 12, padding: '10px 12px', borderRadius: 12, background: Math.round(moneyGap) === 0 ? 'var(--okSoft)' : moneyGap > 0 ? 'var(--badSoft)' : 'var(--warnSoft)', fontSize: 14, fontWeight: 800, color: Math.round(moneyGap) === 0 ? 'var(--ok)' : moneyGap > 0 ? 'var(--bad)' : 'var(--warn)' }}>
+        <div className="money-result" style={{ marginTop: 12, padding: '10px 12px', borderRadius: 12, background: Math.round(moneyGap) === 0 ? 'var(--okSoft)' : moneyGap > 0 ? 'var(--badSoft)' : 'var(--warnSoft)', fontSize: 14, fontWeight: 700, color: Math.round(moneyGap) === 0 ? 'var(--ok)' : moneyGap > 0 ? 'var(--bad)' : 'var(--warn)' }}>
           {gapText(moneyGap)}
         </div>
       </div>
 
       {/* Stock check */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', margin: '4px 2px 8px' }}>
-        <div style={{ fontSize: 13, fontWeight: 800 }}>{sw ? 'Hakiki stock' : 'Stock check'}</div>
-        <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 700 }}>{sw ? `Vimehesabiwa ${Object.keys(counts).length}` : `${Object.keys(counts).length} counted`}</div>
+        <div style={{ fontSize: 13, fontWeight: 700 }}>{sw ? 'Hakiki stock' : 'Stock check'}</div>
+        <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 600 }}>{sw ? `Vimehesabiwa ${Object.keys(counts).length}` : `${Object.keys(counts).length} counted`}</div>
       </div>
       <div className="sb" style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 8 }}>
         {([['sold', sw ? 'Vilivyouzwa leo' : 'Sold today'], ['value', sw ? 'Vya thamani' : 'High value'], ['random', sw ? '15 bila mpangilio' : 'Random 15'], ['all', sw ? 'Vyote' : 'All parts']] as [ListMode, string][]).map(([m, l]) => (
@@ -151,15 +151,15 @@ export function PartsClose() {
             return (
               <div key={p.id} className="count-row" data-part={partLabel(p)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 10px', borderTop: i ? '1px solid var(--line)' : 'none' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 800 }}>{partLabel(p)}</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700 }}>
+                  <div style={{ fontSize: 13, fontWeight: 700 }}>{partLabel(p)}</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>
                     {sw ? 'Zinatarajiwa' : 'Expected'} {exp}{sold.per[p.id] ? ` · ${sw ? 'zimeuzwa' : 'sold'} ${sold.per[p.id]}` : ''}
                     {d !== null && d !== 0 && <span className="count-diff" style={{ color: d < 0 ? 'var(--bad)' : 'var(--warn)' }}> · {d < 0 ? (sw ? `zinakosekana ${-d}` : `missing ${-d}`) : (sw ? `ziada ${d}` : `extra ${d}`)}</span>}
                     {d === 0 && <span style={{ color: 'var(--ok)' }}> · ✓</span>}
                   </div>
                 </div>
                 <QtyInput value={c ?? null} disabled={frozen} onValue={(v) => void setCount(p.id, v)} placeholder={String(exp)}
-                  style={{ width: 70, textAlign: 'right', padding: '8px 9px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--card2)', fontSize: 14, fontWeight: 700 }} />
+                  style={{ width: 70, textAlign: 'right', padding: '8px 9px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--card2)', fontSize: 14, fontWeight: 600 }} />
               </div>
             );
           })}
@@ -167,16 +167,16 @@ export function PartsClose() {
 
       {diffs.length > 0 && (
         <div className="card count-summary" style={{ padding: 14, marginBottom: 14, background: missingValue > 0 ? 'var(--badSoft)' : 'var(--warnSoft)' }}>
-          <div style={{ fontSize: 13, fontWeight: 800, color: missingValue > 0 ? 'var(--bad)' : 'var(--warn)' }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: missingValue > 0 ? 'var(--bad)' : 'var(--warn)' }}>
             {missingValue > 0 ? (sw ? `Vinakosekana — thamani ${fmt(missingValue)}` : `Missing — worth ${fmt(missingValue)}`) : (sw ? 'Ziada kwenye hesabu' : 'Extra in the count')}
           </div>
           {diffs.map(({ p, d }) => (
-            <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, fontWeight: 700, marginTop: 5, color: 'var(--ink2)' }}>
+            <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, fontWeight: 600, marginTop: 5, color: 'var(--ink2)' }}>
               <span>{partLabel(p)}</span>
               <span>{d < 0 ? `${sw ? 'zinakosekana' : 'missing'} ${-d} · ${fmt(-d * Number(p.price))}` : `${sw ? 'ziada' : 'extra'} ${d}`}</span>
             </div>
           ))}
-          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 6 }}>{sw ? 'Kinachokosekana mara nyingi ni kilichouzwa bila kurekodiwa kwenye kaunta.' : 'Missing usually means sold without being recorded at the counter.'}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500, marginTop: 6 }}>{sw ? 'Kinachokosekana mara nyingi ni kilichouzwa bila kurekodiwa kwenye kaunta.' : 'Missing usually means sold without being recorded at the counter.'}</div>
         </div>
       )}
 
@@ -191,7 +191,7 @@ export function PartsClose() {
           <button className="btn-primary tap close-approve" style={{ flex: 1 }} data-disabled={busy} onClick={() => void approve()}>{sw ? 'Hakiki na funga' : 'Approve & close'}</button>
         </div>
       )}
-      {frozen && !owner && <div className="card" style={{ padding: 16, textAlign: 'center', fontSize: 13, fontWeight: 700, color: 'var(--ink2)' }}>{sw ? 'Inasubiri owner ahakiki.' : 'Waiting for the owner to approve.'}</div>}
+      {frozen && !owner && <div className="card" style={{ padding: 16, textAlign: 'center', fontSize: 13, fontWeight: 600, color: 'var(--ink2)' }}>{sw ? 'Inasubiri owner ahakiki.' : 'Waiting for the owner to approve.'}</div>}
 
       <Sheet open={!!item} onClose={() => setItem(null)} title={item?.kind === 'debt' ? (sw ? 'Deni la mfanyakazi' : 'Staff debt') : (sw ? 'Matumizi' : 'Expense')}>
         {item && (

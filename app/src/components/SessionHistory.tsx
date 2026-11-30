@@ -145,7 +145,7 @@ export function SessionHistory() {
         <div style={{ width: 46, height: 46, borderRadius: 15, margin: '0 auto 14px', background: 'var(--card2)', display: 'grid', placeItems: 'center', color: 'var(--ink3)' }}>
           <Icon name="doc" size={20} />
         </div>
-        <div style={{ fontSize: 15, fontWeight: 800 }}>{L.noSessionsYet}</div>
+        <div style={{ fontSize: 15, fontWeight: 700 }}>{L.noSessionsYet}</div>
         <div style={{ marginTop: 6, fontSize: 13, color: 'var(--ink2)' }}>{L.noSessionsYetSub}</div>
         <button className="btn-primary tap" style={{ marginTop: 16 }} onClick={() => nav('/close')}>
           {L.closeToday}
@@ -187,20 +187,20 @@ export function SessionHistory() {
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: 14.5, fontWeight: 800 }}>{dateStr}</span>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10, fontWeight: 800, letterSpacing: 0.3, textTransform: 'uppercase', color: meta.color, background: meta.soft, padding: '3px 7px', borderRadius: 6 }}>
+                    <span style={{ fontSize: 14.5, fontWeight: 700 }}>{dateStr}</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10, fontWeight: 700, letterSpacing: 0.3, textTransform: 'uppercase', color: meta.color, background: meta.soft, padding: '3px 7px', borderRadius: 6 }}>
                       <Icon name={meta.icon} size={10} />
                       {meta.label}
                     </span>
                   </div>
-                  <div style={{ marginTop: 4, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>
+                  <div style={{ marginTop: 4, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>
                     {s.submitted_by_name || '—'}
                     {closingItemsTotal(s) > 0 ? ` · ${fmt(closingItemsTotal(s))} ${lang === 'sw' ? 'makato' : 'deducted'}` : ''}
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 15, fontWeight: 800 }}>{fmt(sales)}</div>
-                  <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 600 }}>{L.sales}</div>
+                  <div style={{ fontSize: 15, fontWeight: 700 }}>{fmt(sales)}</div>
+                  <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 500 }}>{L.sales}</div>
                 </div>
               </div>
 
@@ -253,10 +253,10 @@ export function SessionHistory() {
         {viewing && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div>
-              <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4 }}>
                 {L.sessionLines} · {viewingLines.length}
               </div>
-              <div style={{ marginTop: 3, fontSize: 10.5, color: 'var(--ink3)', fontWeight: 600, lineHeight: 1.4 }}>{L.snapshotNote}</div>
+              <div style={{ marginTop: 3, fontSize: 10.5, color: 'var(--ink3)', fontWeight: 500, lineHeight: 1.4 }}>{L.snapshotNote}</div>
             </div>
 
             <div className="card" style={{ padding: 0, maxHeight: 320, overflowY: 'auto' }}>
@@ -277,7 +277,7 @@ export function SessionHistory() {
                           padding: '8px 5px',
                           textAlign: i === 0 ? 'left' : 'right',
                           fontSize: 8.5,
-                          fontWeight: 800,
+                          fontWeight: 700,
                           letterSpacing: 0.2,
                           textTransform: 'uppercase',
                           color: 'var(--ink3)',
@@ -297,27 +297,27 @@ export function SessionHistory() {
                     const sold = soldOfLine(l, viewingCounts);
                     return (
                       <tr key={l.id} style={{ borderBottom: '1px solid var(--line)', opacity: counted ? 1 : 0.55 }}>
-                        <td style={{ padding: '8px 5px', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.name}</td>
+                        <td style={{ padding: '8px 5px', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.name}</td>
                         <td style={{ padding: '8px 5px', textAlign: 'right', color: 'var(--ink2)' }}>{l.opening}</td>
                         <td style={{ padding: '8px 5px', textAlign: 'right', color: 'var(--ink2)' }}>{l.added || '—'}</td>
-                        <td style={{ padding: '8px 5px', textAlign: 'right', fontWeight: 700 }}>{availableOf(l)}</td>
+                        <td style={{ padding: '8px 5px', textAlign: 'right', fontWeight: 600 }}>{availableOf(l)}</td>
                         {/* An uncounted line is a gap in the count, not a zero. */}
-                        <td style={{ padding: '8px 5px', textAlign: 'right', fontWeight: 700 }}>{left === null ? '—' : left}</td>
-                        <td style={{ padding: '8px 5px', textAlign: 'right', fontWeight: 800, color: sold ? 'var(--ink)' : 'var(--ink3)' }}>{sold || '—'}</td>
-                        <td style={{ padding: '8px 5px', textAlign: 'right', fontWeight: 800 }}>{sold ? plain(sold * l.price) : '—'}</td>
+                        <td style={{ padding: '8px 5px', textAlign: 'right', fontWeight: 600 }}>{left === null ? '—' : left}</td>
+                        <td style={{ padding: '8px 5px', textAlign: 'right', fontWeight: 700, color: sold ? 'var(--ink)' : 'var(--ink3)' }}>{sold || '—'}</td>
+                        <td style={{ padding: '8px 5px', textAlign: 'right', fontWeight: 700 }}>{sold ? plain(sold * l.price) : '—'}</td>
                       </tr>
                     );
                   })}
                 </tbody>
                 <tfoot>
                   <tr style={{ position: 'sticky', bottom: 0, background: 'var(--card2)' }}>
-                    <td style={{ padding: '9px 5px', fontWeight: 800, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink3)' }}>{L.total}</td>
-                    <td style={{ padding: '9px 5px', textAlign: 'right', fontWeight: 800 }}>{viewingTotals.opening}</td>
-                    <td style={{ padding: '9px 5px', textAlign: 'right', fontWeight: 800 }}>{viewingTotals.added}</td>
-                    <td style={{ padding: '9px 5px', textAlign: 'right', fontWeight: 800 }}>{viewingTotals.available}</td>
-                    <td style={{ padding: '9px 5px', textAlign: 'right', fontWeight: 800 }}>{viewingTotals.closing}</td>
-                    <td style={{ padding: '9px 5px', textAlign: 'right', fontWeight: 800 }}>{viewingTotals.sold}</td>
-                    <td style={{ padding: '9px 5px', textAlign: 'right', fontWeight: 800 }}>{plain(viewingTotals.sales)}</td>
+                    <td style={{ padding: '9px 5px', fontWeight: 700, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--ink3)' }}>{L.total}</td>
+                    <td style={{ padding: '9px 5px', textAlign: 'right', fontWeight: 700 }}>{viewingTotals.opening}</td>
+                    <td style={{ padding: '9px 5px', textAlign: 'right', fontWeight: 700 }}>{viewingTotals.added}</td>
+                    <td style={{ padding: '9px 5px', textAlign: 'right', fontWeight: 700 }}>{viewingTotals.available}</td>
+                    <td style={{ padding: '9px 5px', textAlign: 'right', fontWeight: 700 }}>{viewingTotals.closing}</td>
+                    <td style={{ padding: '9px 5px', textAlign: 'right', fontWeight: 700 }}>{viewingTotals.sold}</td>
+                    <td style={{ padding: '9px 5px', textAlign: 'right', fontWeight: 700 }}>{plain(viewingTotals.sales)}</td>
                   </tr>
                 </tfoot>
               </table>
@@ -332,8 +332,8 @@ export function SessionHistory() {
                 { k: L.stockLeftValue, v: fmt(viewingTotals.stockValue) },
               ].map((r) => (
                 <div key={r.k} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', fontSize: 13 }}>
-                  <span style={{ color: 'var(--ink2)', fontWeight: 600 }}>{r.k}</span>
-                  <span style={{ fontWeight: 800, color: (r as { c?: string }).c }}>{r.v}</span>
+                  <span style={{ color: 'var(--ink2)', fontWeight: 500 }}>{r.k}</span>
+                  <span style={{ fontWeight: 700, color: (r as { c?: string }).c }}>{r.v}</span>
                 </div>
               ))}
             </div>
@@ -347,15 +347,15 @@ export function SessionHistory() {
                 { k: L.expensesLossesDebt, v: fmt(closingItemsTotal(viewing)) },
               ].map((r) => (
                 <div key={r.k} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', fontSize: 13 }}>
-                  <span style={{ color: 'var(--ink2)', fontWeight: 600 }}>{r.k}</span>
-                  <span style={{ fontWeight: 800 }}>{r.v}</span>
+                  <span style={{ color: 'var(--ink2)', fontWeight: 500 }}>{r.k}</span>
+                  <span style={{ fontWeight: 700 }}>{r.v}</span>
                 </div>
               ))}
             </div>
 
             {viewing.owner_comments && (
               <div className="card" style={{ padding: 12, background: 'var(--warnSoft)' }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{L.ownerComments}</div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>{L.ownerComments}</div>
                 <div style={{ marginTop: 4, fontSize: 13, fontWeight: 600 }}>{viewing.owner_comments}</div>
               </div>
             )}
@@ -386,7 +386,7 @@ export function SessionHistory() {
                 ? `${reopenChain.map(dayLabel).join(', ')} ${reopenChain.length > 1 ? 'zitafunguliwa' : 'itafunguliwa'}. Hesabu na pesa zinabaki kama zilivyo — rekebisha kilichokosewa, kisha verify tena. Pesa zake zinatoka kwenye cash book hadi zitakapo-verify tena, na stock inarudi kama ${dayLabel(confirmReopen.session_date)} ilivyoanza.`
                 : `${reopenChain.map(dayLabel).join(', ')} will reopen. Counts and money stay filled in — fix what is wrong, then verify again. Their money comes out of the cash book until verified again, and the stock goes back to how ${dayLabel(confirmReopen.session_date)} started.`}
               {reopenChain.length > 1 && (
-                <div style={{ marginTop: 8, fontWeight: 700 }}>
+                <div style={{ marginTop: 8, fontWeight: 600 }}>
                   {sw ? 'Ukishaverify siku ya kwanza, inayofuata inaanza na hesabu iliyorekebishwa.' : 'Once the first day is verified again, the next day opens on its corrected count.'}
                 </div>
               )}
@@ -408,7 +408,7 @@ export function SessionHistory() {
                 : `Every product will open on ${dayLabel(confirmRestart.session_date)}'s closing count. Stock added after it is cleared — add it again with Add stock on the right day.`}
             </div>
             <div>
-              <div style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 6 }}>
+              <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 6 }}>
                 {sw ? 'Mizunguko ya stock tangu siku hiyo' : 'Stock movements since that day'}
               </div>
               {movesSince === null ? (
@@ -416,7 +416,7 @@ export function SessionHistory() {
               ) : movesSince.length === 0 ? (
                 <div style={{ fontSize: 12.5, color: 'var(--ink3)' }}>{sw ? 'Hakuna.' : 'None recorded.'}</div>
               ) : (
-                <div className="restart-moves" style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 180, overflowY: 'auto', fontSize: 12.5, color: 'var(--ink2)', fontWeight: 600 }}>
+                <div className="restart-moves" style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 180, overflowY: 'auto', fontSize: 12.5, color: 'var(--ink2)', fontWeight: 500 }}>
                   {movesSince.map((m, i) => <div key={i}>{m}</div>)}
                 </div>
               )}

@@ -48,7 +48,7 @@ export function Approval() {
       <div className="screen sb">
         <ScreenHeader title={L.reviewClosing} />
         {looking ? (
-          <div className="card approval-checking" style={{ padding: 30, textAlign: 'center', color: 'var(--ink3)', fontSize: 13, fontWeight: 600 }}>
+          <div className="card approval-checking" style={{ padding: 30, textAlign: 'center', color: 'var(--ink3)', fontSize: 13, fontWeight: 500 }}>
             {lang === 'sw' ? 'Inaangalia closing zinazosubiri…' : 'Checking for closings waiting…'}
           </div>
         ) : (
@@ -56,7 +56,7 @@ export function Approval() {
           <div style={{ width: 46, height: 46, borderRadius: 15, margin: '0 auto 14px', background: 'var(--card2)', display: 'grid', placeItems: 'center', color: 'var(--ink3)' }}>
             <Icon name="lock" size={20} />
           </div>
-          <div style={{ fontSize: 15, fontWeight: 800 }}>{L.nothingPending}</div>
+          <div style={{ fontSize: 15, fontWeight: 700 }}>{L.nothingPending}</div>
           <div style={{ marginTop: 6, fontSize: 13, color: 'var(--ink2)' }}>{L.nothingPendingSub}</div>
         </div>
         )}
@@ -90,13 +90,13 @@ export function Approval() {
 
       {owner && pendingReviews.length > 1 && (
         <div className="approval-days" style={{ marginBottom: 14 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink2)', marginBottom: 8 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink2)', marginBottom: 8 }}>
             {lang === 'sw' ? `Closing ${pendingReviews.length} zinasubiri — hakiki kwa mpangilio, ya zamani kwanza.` : `${pendingReviews.length} closings waiting — verify in order, oldest first.`}
           </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {pendingReviews.map((r, i) => (
               <button key={r.id} className="chip tap" data-day={r.session_date} onClick={() => resumeSession(r)}
-                style={{ padding: '7px 12px', fontSize: 12, fontWeight: 800, ...(r.id === session.id ? { background: 'var(--brand)', color: 'var(--brandInk)', borderColor: 'var(--brand)' } : {}) }}>
+                style={{ padding: '7px 12px', fontSize: 12, fontWeight: 700, ...(r.id === session.id ? { background: 'var(--brand)', color: 'var(--brandInk)', borderColor: 'var(--brand)' } : {}) }}>
                 {i + 1}. {dayName(r.session_date)}
               </button>
             ))}
@@ -108,18 +108,18 @@ export function Approval() {
         <div className="card" style={{ padding: 18, marginBottom: 16, background: 'var(--okSoft)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Icon name="lock" size={18} style={{ color: 'var(--ok)' }} />
-            <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--ok)' }}>{L.closed}</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ok)' }}>{L.closed}</div>
           </div>
           <div style={{ marginTop: 8, fontSize: 12.5, color: 'var(--ink2)' }}>{L.closedNote}</div>
           {session.approved_by_name && (
-            <div style={{ marginTop: 6, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>
+            <div style={{ marginTop: 6, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>
               {lang === 'sw' ? 'Imethibitishwa na' : 'Verified by'} {session.approved_by_name}
             </div>
           )}
         </div>
       )}
 
-      <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{L.stockCount}</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{L.stockCount}</div>
       <div className="card" style={{ padding: 6, marginBottom: 16 }}>
         {dayProducts.map((p, i) => {
           const tv = tintVars(i);
@@ -130,9 +130,9 @@ export function Approval() {
               <div style={{ width: 30, height: 30, borderRadius: 10, background: tv.soft, color: tv.ink, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                 <Icon name={p.icon} size={14} />
               </div>
-              <div style={{ flex: 1, fontSize: 13, fontWeight: 700 }}>{p.name}</div>
-              <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 600, width: 50, textAlign: 'right' }}>{closing ?? '—'}</div>
-              <div style={{ fontSize: 12.5, fontWeight: 800, width: 70, textAlign: 'right' }}>{fmt(sold * p.price)}</div>
+              <div style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>{p.name}</div>
+              <div style={{ fontSize: 12, color: 'var(--ink3)', fontWeight: 500, width: 50, textAlign: 'right' }}>{closing ?? '—'}</div>
+              <div style={{ fontSize: 12.5, fontWeight: 700, width: 70, textAlign: 'right' }}>{fmt(sold * p.price)}</div>
             </div>
           );
         })}
@@ -141,14 +141,14 @@ export function Approval() {
       <div className="card" style={{ padding: 16, marginBottom: 16 }}>
         {summaryRows.map((r) => (
           <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 0', fontSize: 13.5 }}>
-            <span style={{ color: 'var(--ink2)', fontWeight: 600 }}>{r.label}</span>
-            <span style={{ fontWeight: 800, color: r.color || 'var(--ink)' }}>{r.value}</span>
+            <span style={{ color: 'var(--ink2)', fontWeight: 500 }}>{r.label}</span>
+            <span style={{ fontWeight: 700, color: r.color || 'var(--ink)' }}>{r.value}</span>
           </div>
         ))}
         {session.reason && (
           <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--line)' }}>
-            <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 700 }}>{L.reasonGiven}</div>
-            <div style={{ marginTop: 3, fontSize: 13.5, fontWeight: 700 }}>{reasonLabel[session.reason] || session.reason}</div>
+            <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>{L.reasonGiven}</div>
+            <div style={{ marginTop: 3, fontSize: 13.5, fontWeight: 600 }}>{reasonLabel[session.reason] || session.reason}</div>
             {session.note && <div style={{ marginTop: 4, fontSize: 12.5, color: 'var(--ink2)' }}>{session.note}</div>}
           </div>
         )}

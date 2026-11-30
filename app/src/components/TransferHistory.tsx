@@ -64,12 +64,12 @@ export function TransferHistory({ open, onClose }: { open: boolean; onClose: () 
                 return (
                   <div key={r.id} className="transfer-row" style={{ padding: '10px 0', borderTop: '1px solid var(--line)', opacity: r.undone_at ? 0.6 : 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <div style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 800 }}>
+                      <div style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700 }}>
                         {out ? (sw ? `Kwenda ${nameOf(r.to_business)}` : `To ${nameOf(r.to_business)}`) : (sw ? `Kutoka ${nameOf(r.from_business)}` : `From ${nameOf(r.from_business)}`)}
                       </div>
                       {r.undone_at
-                        ? <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--ink3)' }}>{sw ? 'Imerudishwa' : 'Undone'}{r.undone_by ? ` · ${r.undone_by}` : ''}</span>
-                        : <button type="button" className="chip tap undo-transfer" onClick={() => setConfirm(r)} style={{ padding: '5px 10px', fontSize: 11.5, fontWeight: 800, color: 'var(--bad)' }}>{sw ? 'Rudisha' : 'Undo'}</button>}
+                        ? <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink3)' }}>{sw ? 'Imerudishwa' : 'Undone'}{r.undone_by ? ` · ${r.undone_by}` : ''}</span>
+                        : <button type="button" className="chip tap undo-transfer" onClick={() => setConfirm(r)} style={{ padding: '5px 10px', fontSize: 11.5, fontWeight: 700, color: 'var(--bad)' }}>{sw ? 'Rudisha' : 'Undo'}</button>}
                     </div>
                     <div style={{ fontSize: 12, color: 'var(--ink2)', marginTop: 3 }}>
                       {r.items.map((i) => `${i.qty} × ${i.name}`).join(', ')}

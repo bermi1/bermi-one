@@ -111,7 +111,7 @@ export function Help() {
           <div style={{ width: 46, height: 46, borderRadius: 15, margin: '0 auto 14px', background: 'var(--card2)', display: 'grid', placeItems: 'center', color: 'var(--ink3)' }}>
             <Icon name="mail" size={20} />
           </div>
-          <div style={{ fontSize: 14.5, fontWeight: 800 }}>{L.noThreads}</div>
+          <div style={{ fontSize: 14.5, fontWeight: 700 }}>{L.noThreads}</div>
           <div style={{ marginTop: 6, fontSize: 12.5, color: 'var(--ink2)', lineHeight: 1.5 }}>{L.noThreadsSub}</div>
         </div>
       ) : (
@@ -121,12 +121,12 @@ export function Help() {
             return (
               <div key={t.id} className="card tap" style={{ padding: 14 }} onClick={() => void openThread(t)}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: 14, fontWeight: 800 }}>{t.subject}</span>
-                  <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: 0.4, textTransform: 'uppercase', color: tone.ink, background: tone.soft, padding: '3px 7px', borderRadius: 6 }}>
+                  <span style={{ fontSize: 14, fontWeight: 700 }}>{t.subject}</span>
+                  <span style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', color: tone.ink, background: tone.soft, padding: '3px 7px', borderRadius: 6 }}>
                     {tone.label}
                   </span>
                 </div>
-                <div style={{ marginTop: 4, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600 }}>
+                <div style={{ marginTop: 4, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500 }}>
                   {[t.business_name, new Date(t.last_message_at).toLocaleDateString()].filter(Boolean).join(' · ')}
                   {t.awaiting === 'client' ? ` · ${L.awaitingYou}` : ''}
                 </div>
@@ -146,7 +146,7 @@ export function Help() {
                 key={c.id}
                 className="tap"
                 onClick={() => setCategory(c.id)}
-                style={{ flexShrink: 0, padding: '8px 13px', borderRadius: 12, fontSize: 12.5, fontWeight: 700, background: category === c.id ? 'var(--brand)' : 'var(--card2)', color: category === c.id ? 'var(--brandInk)' : 'var(--ink2)', border: '1px solid var(--line)' }}
+                style={{ flexShrink: 0, padding: '8px 13px', borderRadius: 12, fontSize: 12.5, fontWeight: 600, background: category === c.id ? 'var(--brand)' : 'var(--card2)', color: category === c.id ? 'var(--brandInk)' : 'var(--ink2)', border: '1px solid var(--line)' }}
               >
                 {sw ? c.sw : c.en}
               </button>
@@ -187,7 +187,7 @@ export function Help() {
                     background: m.from_support ? 'var(--card2)' : 'var(--brandSoft)',
                   }}
                 >
-                  <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 0.4, textTransform: 'uppercase', color: 'var(--ink3)' }}>
+                  <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', color: 'var(--ink3)' }}>
                     {m.from_support ? 'Bermi Techs' : (m.author_name || displayName)}
                   </div>
                   <div style={{ marginTop: 4, fontSize: 13.5, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{m.body}</div>

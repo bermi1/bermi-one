@@ -41,15 +41,15 @@ export function CorrectAdded({ product, onClose }: { product: Product | null; on
       sub={product ? `${product.name} · ${sw ? 'opening' : 'opening'} ${roundQty(product.opening)} ${product.unit}` : undefined}>
       {product && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ fontSize: 12.5, color: 'var(--ink2)', fontWeight: 600 }}>
+          <div style={{ fontSize: 12.5, color: 'var(--ink2)', fontWeight: 500 }}>
             {held
               ? (sw ? 'Siku imetumwa kwa ukaguzi, kwa hiyo hii ni stock inayosubiri hesabu ijayo.' : 'The day is waiting for review, so this is the stock held for the next count.')
               : (sw ? 'Weka idadi sahihi iliyoongezwa leo. Tumia minus kama stock ilitoka (mf. −3).' : 'Enter what should have been added today. Use a minus if stock went out (e.g. −3).')}
           </div>
-          <label style={{ fontSize: 11, fontWeight: 800, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>
+          <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.4 }}>
             {sw ? `Sasa: ${current}` : `Now: ${current}`}
           </label>
-          <QtyInput id="correct-added" allowNegative value={value} onValue={setValue} className="field" style={{ fontSize: 18, fontWeight: 800, textAlign: 'center' }} />
+          <QtyInput id="correct-added" allowNegative value={value} onValue={setValue} className="field" style={{ fontSize: 18, fontWeight: 700, textAlign: 'center' }} />
           <button id="correct-save" type="button" className="btn-primary tap" data-disabled={busy || value === null || value === current} onClick={() => void save()}>
             {busy ? '…' : (sw ? 'Hifadhi' : 'Save')}
           </button>

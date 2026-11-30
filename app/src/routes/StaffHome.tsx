@@ -33,7 +33,7 @@ export function StaffHome() {
   return (
     <div className="screen sb">
       <AppHeader />
-      <div style={{ fontSize: 13.5, color: 'var(--ink2)', fontWeight: 600, marginTop: 6 }}>
+      <div style={{ fontSize: 13.5, color: 'var(--ink2)', fontWeight: 500, marginTop: 6 }}>
         {L.onShift} · {displayName}
       </div>
 
@@ -42,9 +42,9 @@ export function StaffHome() {
         onClick={() => nav(status === 'verified' ? '/home' : '/close')}
         style={{ marginTop: 16, padding: 20, borderRadius: 24, background: status === 'verified' ? 'var(--okSoft)' : 'var(--grad)' }}
       >
-        <div style={{ fontSize: 12, fontWeight: 700, color: status === 'verified' ? 'var(--ok)' : 'rgba(255,255,255,.8)' }}>{L.todaysWork}</div>
-        <div style={{ marginTop: 6, fontSize: 21, fontWeight: 800, color: status === 'verified' ? 'var(--ok)' : '#fff' }}>{taskTitle}</div>
-        <div style={{ marginTop: 6, fontSize: 13, fontWeight: 600, color: status === 'verified' ? 'var(--ink2)' : 'rgba(255,255,255,.85)' }}>{taskSub}</div>
+        <div style={{ fontSize: 12, fontWeight: 600, color: status === 'verified' ? 'var(--ok)' : 'rgba(255,255,255,.8)' }}>{L.todaysWork}</div>
+        <div style={{ marginTop: 6, fontSize: 21, fontWeight: 700, color: status === 'verified' ? 'var(--ok)' : '#fff' }}>{taskTitle}</div>
+        <div style={{ marginTop: 6, fontSize: 13, fontWeight: 500, color: status === 'verified' ? 'var(--ink2)' : 'rgba(255,255,255,.85)' }}>{taskSub}</div>
       </div>
 
       <div
@@ -56,8 +56,8 @@ export function StaffHome() {
           <Icon name="in" size={16} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 800 }}>{L.addStockCta}</div>
-          <div style={{ marginTop: 2, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, lineHeight: 1.4 }}>
+          <div style={{ fontSize: 14, fontWeight: 700 }}>{L.addStockCta}</div>
+          <div style={{ marginTop: 2, fontSize: 11.5, color: 'var(--ink3)', fontWeight: 500, lineHeight: 1.4 }}>
             {submitted ? L.goesToNextClosing : L.goesToThisClosing}
           </div>
         </div>
@@ -69,20 +69,20 @@ export function StaffHome() {
           <div style={{ width: 32, height: 32, borderRadius: 11, background: 'var(--brandSoft)', color: 'var(--brand)', display: 'grid', placeItems: 'center', marginBottom: 10 }}>
             <Icon name="box" size={16} />
           </div>
-          <div style={{ fontSize: 14, fontWeight: 800 }}>{L.myStock}</div>
-          <div style={{ marginTop: 2, fontSize: 12, color: 'var(--ink3)', fontWeight: 600 }}>{products.length} {L.products}</div>
+          <div style={{ fontSize: 14, fontWeight: 700 }}>{L.myStock}</div>
+          <div style={{ marginTop: 2, fontSize: 12, color: 'var(--ink3)', fontWeight: 500 }}>{products.length} {L.products}</div>
         </div>
         <div className="card tap" onClick={() => nav('/money')} style={{ padding: 16 }}>
           <div style={{ width: 32, height: 32, borderRadius: 11, background: 'var(--vioSoft)', color: 'var(--vio)', display: 'grid', placeItems: 'center', marginBottom: 10 }}>
             <Icon name="receipt" size={16} />
           </div>
-          <div style={{ fontSize: 14, fontWeight: 800 }}>{L.myEntries}</div>
+          <div style={{ fontSize: 14, fontWeight: 700 }}>{L.myEntries}</div>
         </div>
       </div>
 
       {lowItems.length > 0 && (
         <div style={{ marginTop: 18 }}>
-          <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{L.lowStockItems}</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink2)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>{L.lowStockItems}</div>
           <div className="card" style={{ padding: 6 }}>
             {lowItems.slice(0, 4).map((p, i) => {
               const tv = tintVars(i);
@@ -91,8 +91,8 @@ export function StaffHome() {
                   <div style={{ width: 30, height: 30, borderRadius: 10, background: tv.soft, color: tv.ink, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                     <Icon name={p.icon} size={14} />
                   </div>
-                  <div style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>{p.name}</div>
-                  <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--warn)' }}>{currentQty(p, counts)} {p.unit}</div>
+                  <div style={{ flex: 1, fontSize: 13.5, fontWeight: 600 }}>{p.name}</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--warn)' }}>{currentQty(p, counts)} {p.unit}</div>
                 </div>
               );
             })}

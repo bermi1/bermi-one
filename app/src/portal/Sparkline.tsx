@@ -96,7 +96,7 @@ export function Donut({ value, total, tone = 'var(--ok)', size = 74, caption }: 
           {Math.round(pct * 100)}%
         </text>
       </svg>
-      {caption && <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.5 }}>{caption}</div>}
+      {caption && <div style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: 0.5 }}>{caption}</div>}
     </div>
   );
 }
@@ -115,7 +115,7 @@ export function StackBar({ segments }: { segments: { label: string; value: numbe
       </div>
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 10 }}>
         {segments.filter((s) => s.value > 0).map((s) => (
-          <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--ink2)', fontWeight: 600 }}>
+          <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--ink2)', fontWeight: 500 }}>
             <span style={{ width: 8, height: 8, borderRadius: 3, background: s.tone }} />
             {s.label}
             <b style={{ color: 'var(--ink)' }}>{s.value}</b>

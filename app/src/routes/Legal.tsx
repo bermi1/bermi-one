@@ -484,8 +484,8 @@ export function Legal() {
           <div className="tap" onClick={() => nav('/')} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <img src="/icons/bermi-mark.svg" alt="" width={34} height={34} style={{ borderRadius: 10 }} />
             <div>
-              <div style={{ fontSize: 15, fontWeight: 800, letterSpacing: -0.3 }}>{COMPANY.product}</div>
-              <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 600 }}>{COMPANY.name}</div>
+              <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: -0.3 }}>{COMPANY.product}</div>
+              <div style={{ fontSize: 11, color: 'var(--ink3)', fontWeight: 500 }}>{COMPANY.name}</div>
             </div>
           </div>
           <button className="chip tap" onClick={() => setLang(lang === 'en' ? 'sw' : 'en')}>
@@ -511,16 +511,16 @@ export function Legal() {
           ))}
         </div>
 
-        <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: -0.7, margin: '0 0 8px' }}>{doc.title}</h1>
+        <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: -0.7, margin: '0 0 8px' }}>{doc.title}</h1>
         <p style={{ margin: '0 0 6px', fontSize: 15, color: 'var(--ink2)', fontWeight: 500, lineHeight: 1.55 }}>{doc.lede}</p>
-        <p style={{ margin: '0 0 26px', fontSize: 12, color: 'var(--ink3)', fontWeight: 600 }}>
+        <p style={{ margin: '0 0 26px', fontSize: 12, color: 'var(--ink3)', fontWeight: 500 }}>
           {lang === 'en' ? 'Last updated' : 'Ilisasishwa'} {LEGAL_UPDATED}
         </p>
 
         <div className="card" style={{ padding: '4px 20px 22px' }}>
           {doc.blocks.map((b, i) =>
             'h' in b ? (
-              <h2 key={i} style={{ fontSize: 15.5, fontWeight: 800, letterSpacing: -0.2, margin: '26px 0 10px' }}>
+              <h2 key={i} style={{ fontSize: 15.5, fontWeight: 700, letterSpacing: -0.2, margin: '26px 0 10px' }}>
                 {b.h}
               </h2>
             ) : 'p' in b ? (
@@ -540,7 +540,7 @@ export function Legal() {
           )}
         </div>
 
-        <div style={{ marginTop: 22, fontSize: 12, color: 'var(--ink3)', fontWeight: 600, textAlign: 'center' }}>
+        <div style={{ marginTop: 22, fontSize: 12, color: 'var(--ink3)', fontWeight: 500, textAlign: 'center' }}>
           {COMPANY.name} · {COMPANY.supportEmail}
         </div>
       </div>

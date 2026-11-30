@@ -44,7 +44,7 @@ export function ManualPay({ reference, amount, sw }: { reference: string; amount
 
   if (done) {
     return (
-      <div className="card" style={{ padding: 14, background: 'var(--okSoft)', fontSize: 12.5, fontWeight: 700, color: 'var(--ok)', lineHeight: 1.5 }}>
+      <div className="card" style={{ padding: 14, background: 'var(--okSoft)', fontSize: 12.5, fontWeight: 600, color: 'var(--ok)', lineHeight: 1.5 }}>
         {sw ? 'Tumepokea msimbo wako. Tutathibitisha malipo na kuwasha kifurushi — kwa kawaida ndani ya saa moja. Utapata SMS.' : 'Code received. We will confirm the payment and switch your plan on — usually within an hour. You will get an SMS.'}
       </div>
     );
@@ -60,7 +60,7 @@ export function ManualPay({ reference, amount, sw }: { reference: string; amount
 
   return (
     <div className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 9 }}>
-      <div style={{ fontSize: 13.5, fontWeight: 800 }}>{sw ? 'Lipa kwa Lipa Namba' : 'Pay to our Lipa Namba'}</div>
+      <div style={{ fontSize: 13.5, fontWeight: 700 }}>{sw ? 'Lipa kwa Lipa Namba' : 'Pay to our Lipa Namba'}</div>
       <ol style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, color: 'var(--ink2)', lineHeight: 1.6 }}>
         <li>{sw ? 'Fungua menyu ya pesa kwenye simu yako → Lipa kwa simu / Lipa Namba.' : 'Open your mobile-money menu → Pay by phone / Lipa Namba.'}</li>
         <li>
@@ -72,11 +72,11 @@ export function ManualPay({ reference, amount, sw }: { reference: string; amount
       </ol>
       <input id="manual-pay-code" className="field" placeholder={sw ? 'Msimbo wa muamala, mfano QK72HX9AB1' : 'Transaction code, e.g. QK72HX9AB1'} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
       <input className="field" inputMode="tel" placeholder={sw ? 'Namba uliyolipia nayo (si lazima)' : 'Number you paid from (optional)'} value={phone} onChange={(e) => setPhone(e.target.value)} />
-      {error && <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--bad)' }}>{error}</div>}
+      {error && <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--bad)' }}>{error}</div>}
       <button id="manual-pay-send" type="button" className="btn-primary tap" style={{ width: '100%' }} data-disabled={busy || code.trim().length < 6} onClick={() => void claim()}>
         {busy ? '…' : (sw ? 'Tuma msimbo' : 'Send code')}
       </button>
-      <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 700, userSelect: 'all' }}>{reference}</div>
+      <div style={{ fontSize: 10.5, color: 'var(--ink3)', fontWeight: 600, userSelect: 'all' }}>{reference}</div>
     </div>
   );
 }
