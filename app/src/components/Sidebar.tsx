@@ -28,7 +28,42 @@ export function Sidebar() {
   const meta = activeBusiness ? bizMeta(activeBusiness.type) : null;
 
   const salon = activeBusiness?.type === 'barber';
-  const groups: { title: string; items: { to: string; icon: string; label: string }[] }[] = salon
+  const partsShop = activeBusiness?.type === 'parts';
+  const groups: { title: string; items: { to: string; icon: string; label: string }[] }[] = partsShop
+    ? [
+        {
+          title: sw ? 'Kazi' : 'Work',
+          items: [
+            { to: '/home', icon: 'home', label: sw ? 'Leo' : 'Today' },
+            { to: '/sell', icon: 'cash', label: sw ? 'Uza' : 'Sell' },
+            { to: '/parts', icon: 'box', label: sw ? 'Vifaa' : 'Parts' },
+            { to: '/close', icon: 'check', label: sw ? 'Funga siku' : 'Close the day' },
+            ...(owner ? [{ to: '/approval', icon: 'lock', label: sw ? 'Hakiki siku' : 'Approve the day' }] : []),
+            { to: '/customers', icon: 'users', label: sw ? 'Wateja wa mkopo' : 'Credit customers' },
+            { to: '/suppliers', icon: 'truck', label: sw ? 'Wasambazaji' : 'Suppliers & stock' },
+            { to: '/money', icon: owner ? 'wallet' : 'receipt', label: owner ? L.money : L.myEntries },
+            ...(owner ? [{ to: '/reports', icon: 'chart', label: L.reports }] : []),
+          ],
+        },
+        ...(owner ? [
+          {
+            title: sw ? 'Biashara' : 'Business',
+            items: [
+              { to: '/manage', icon: 'grid', label: L.manage },
+              { to: '/staff', icon: 'user', label: L.staffCount },
+              { to: '/business', icon: 'building', label: L.businessProfile },
+            ],
+          },
+          {
+            title: sw ? 'Akaunti' : 'Account',
+            items: [
+              { to: '/pricing', icon: 'receipt', label: sw ? 'Kifurushi na malipo' : 'Plan & billing' },
+              { to: '/help', icon: 'info', label: L.getHelp },
+            ],
+          },
+        ] : []),
+      ]
+    : salon
     ? [
         {
           title: sw ? 'Kazi' : 'Work',

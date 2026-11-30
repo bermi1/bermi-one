@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AuthProvider, useAuth } from './state/AuthContext';
 import { DataProvider, useData } from './state/DataContext';
 import { SalonProvider } from './state/SalonContext';
+import { PartsProvider } from './state/PartsContext';
 import { ToastProvider } from './state/ToastContext';
 import { IconSprite } from './lib/icons';
 import { BottomNav } from './components/BottomNav';
@@ -56,6 +57,18 @@ const Clients = lazy(() => loadScreen('clients').then((m) => ({ default: m.Clien
 const Services = lazy(() => loadScreen('services').then((m) => ({ default: m.Services })));
 const Payouts = lazy(() => loadScreen('payouts').then((m) => ({ default: m.Payouts })));
 const SalonReports = lazy(() => loadScreen('salonReports').then((m) => ({ default: m.SalonReports })));
+const PartsToday = lazy(() => loadScreen('partsToday').then((m) => ({ default: m.PartsToday })));
+const Sell = lazy(() => loadScreen('sell').then((m) => ({ default: m.Sell })));
+const Catalogue = lazy(() => loadScreen('catalogue').then((m) => ({ default: m.Catalogue })));
+const PartsClose = lazy(() => loadScreen('partsClose').then((m) => ({ default: m.PartsClose })));
+const Customers = lazy(() => loadScreen('customers').then((m) => ({ default: m.Customers })));
+const Suppliers = lazy(() => loadScreen('suppliers').then((m) => ({ default: m.Suppliers })));
+const PartsReports = lazy(() => loadScreen('partsReports').then((m) => ({ default: m.PartsReports })));
+const CatalogPage = lazy(() => loadScreen('catalogPage').then((m) => ({ default: m.CatalogPage })));
+/** Every top-level path the app itself uses: never mistaken for a shop's public link. */
+const APP_PATHS = new Set(['home', 'stock', 'close', 'diff', 'approval', 'money', 'reports', 'ai', 'manage', 'business', 'staff', 'pricing', 'help',
+  'bookings', 'clients', 'services', 'payouts', 'sell', 'parts', 'customers', 'suppliers', 'legal', 'book', 'q', 'r', 'hq', 'admin',
+  'onboarding', 'login', 'signup', 'set-password', 'reset', 'auth', 'api', 'assets', 'icons', 'www', 'app', 'catalogue']);
 
 /**
  * What fills the gap while a screen is fetched.
@@ -234,6 +247,13 @@ function AppRoutes() {
     return <Suspense fallback={<Pending />}><Routes><Route path="/book/:slug" element={<Book />} /><Route path="/q/:token" element={<Ticket />} /><Route path="/r/:token" element={<Receipt />} /></Routes></Suspense>;
   }
 
+  // A parts shop's public price list at bermione.com/<slug>: for customers, signed out.
+  const firstSeg = location.pathname.match(/^\/([a-z0-9][a-z0-9-]{1,40})\/?$/i)?.[1]?.toLowerCase();
+  if (firstSeg && !APP_PATHS.has(firstSeg)) {
+    handOverFromSplash();
+    return <Suspense fallback={<Pending />}><CatalogPage slug={firstSeg} /></Suspense>;
+  }
+
   /*
     Still starting up. While the splash is still on the glass there is nothing
     to show that it is not showing better, so this renders nothing — but only
@@ -286,6 +306,7 @@ function AppRoutes() {
 
   const isOwnerOnly = ['/reports', '/ai', '/manage', '/business', '/staff', '/pricing', '/help', '/payouts'].includes(location.pathname) && !owner;
   const salon = activeBusiness?.type === 'barber';
+  const partsShop = activeBusiness?.type === 'parts';
   if (isOwnerOnly) return <Navigate to="/home" replace />;
 
 
@@ -306,8 +327,17 @@ function AppRoutes() {
         <div key={location.pathname} className="page-in page-wrap">
         <Suspense fallback={<Pending />}>
         <Routes>
-          <Route path="/home" element={salon ? <SalonToday /> : owner ? <Home /> : <StaffHome />} />
-          {salon ? (
+          <Route path="/home" element={partsShop ? <PartsToday /> : salon ? <SalonToday /> : owner ? <Home /> : <StaffHome />} />
+          {partsShop ? (
+            <>
+              <Route path="/sell" element={<Sell />} />
+              <Route path="/parts" element={<Catalogue />} />
+              <Route path="/close" element={<PartsClose />} />
+              <Route path="/approval" element={<PartsClose />} />
+              <Route path="/customers" element={<Customers />} />
+              <Route path="/suppliers" element={<Suppliers />} />
+            </>
+          ) : salon ? (
             <>
               <Route path="/bookings" element={<Bookings />} />
               <Route path="/clients" element={<Clients />} />
@@ -323,7 +353,7 @@ function AppRoutes() {
             </>
           )}
           <Route path="/money" element={<Money />} />
-          <Route path="/reports" element={salon ? <SalonReports /> : <Reports />} />
+          <Route path="/reports" element={partsShop ? <PartsReports /> : salon ? <SalonReports /> : <Reports />} />
           <Route path="/ai" element={<AI />} />
           <Route path="/manage" element={<Manage />} />
           <Route path="/business" element={<BusinessProfile />} />
@@ -348,6 +378,7 @@ export default function App() {
       <AuthProvider>
         <DataProvider>
           <SalonProvider>
+          <PartsProvider>
           <ToastProvider>
             <IconSprite />
             {/* Outside the routes, so a recovery link opened while signed out
@@ -355,6 +386,7 @@ export default function App() {
             <NativeShell />
             <AppRoutes />
           </ToastProvider>
+          </PartsProvider>
           </SalonProvider>
         </DataProvider>
       </AuthProvider>

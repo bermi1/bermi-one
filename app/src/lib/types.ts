@@ -48,6 +48,8 @@ export interface Business {
 }
 
 export interface BusinessSettings {
+  /** Spare parts: the public price list at bermione.com/<slug>. */
+  catalog?: { public?: boolean; phone?: string; whatsapp?: string; note?: string };
   /** ISO weekday "1" (Mon) … "7" (Sun) → [open, close] as "HH:MM", or null when closed. */
   hours?: Record<string, [string, string] | null>;
   /** staff_member id → commission % for that barber (overrides each service's rate). */
@@ -86,6 +88,15 @@ export interface Product {
    */
   incoming: number;
   low: number;
+  /** Spare parts: bike model (TVS, BM …), null = fits all. */
+  model?: string | null;
+  /** Spare parts: 125 / 150, or a size such as 1L / 4L. */
+  variant?: string | null;
+  sku?: string | null;
+  /** Spare parts: lowest price a seller may give. */
+  min_price?: number | null;
+  /** Spare parts: sold at the counter since the last verified close. */
+  counter_sold?: number;
   wk: number;
   sort_order: number;
 }
@@ -193,7 +204,11 @@ export interface StockSession {
   /** Set once the per-product lines have moved to Storage; totals stay here. */
   archived_at?: string | null;
   archive_path?: string | null;
+  /** Spare parts: the counter sales frozen when the day was submitted. */
+  counter_totals?: CounterTotals | null;
 }
+
+export interface CounterTotals { cash: number; mobile: number; bank: number; credit: number; profit: number; count: number; per: Record<string, number>; expected?: Record<string, number> }
 
 export const KIND_SIGN: Record<EntryKind, number> = {
   sale: 1, payment: 1, purchase: -1, expense: -1, withdrawal: -1, loss: 0, stock: 0, debt: 0, held: 0, settle: 0, repaid: 1, credit: 0, credit_paid: 1,
@@ -212,6 +227,8 @@ export const KIND_ICON: Record<EntryKind, string> = {
 export const BUSINESS_TYPES = [
   { id: 'bar', name: 'Bar & lounge', nameSw: 'Baa na lounge', icon: 'bottle', live: true,
     desc: 'Nightly stock count, cash and profit', descSw: 'Hesabu ya stoo kila usiku, fedha na faida' },
+  { id: 'parts', name: 'Spare parts shop', nameSw: 'Duka la vipuri', icon: 'tool', live: true,
+    desc: 'Counter sales, stock check, credit and suppliers', descSw: 'Mauzo ya kaunta, hakiki ya stock, mikopo na wasambazaji' },
   { id: 'barber', name: 'Barbershop & salon', nameSw: 'Kinyozi na saluni', icon: 'scissors', live: true,
     desc: 'Services, barbers, clients and payouts', descSw: 'Huduma, vinyozi, wateja na malipo' },
   { id: 'rest', name: 'Restaurant', nameSw: 'Mgahawa', icon: 'fork', live: false, desc: '', descSw: '' },

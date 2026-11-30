@@ -11,8 +11,18 @@ export function BottomNav() {
   const waitingCount = pendingReviews.length;
   const sw = lang === 'sw';
   const salon = activeBusiness?.type === 'barber';
+  const partsShop = activeBusiness?.type === 'parts';
 
-  const items = salon
+  const items = partsShop
+    ? [
+        { to: '/home', icon: 'home', label: sw ? 'Leo' : 'Today' },
+        { to: '/sell', icon: 'cash', label: sw ? 'Uza' : 'Sell' },
+        { to: '/parts', icon: 'box', label: sw ? 'Vifaa' : 'Parts' },
+        ...(owner
+          ? [{ to: '/reports', icon: 'chart', label: L.reports }, { to: '/manage', icon: 'grid', label: L.manage }]
+          : [{ to: '/close', icon: 'check', label: L.closeDay }, { to: '/customers', icon: 'users', label: sw ? 'Mikopo' : 'Credit' }]),
+      ]
+    : salon
     ? [
         { to: '/home', icon: 'home', label: sw ? 'Leo' : 'Today' },
         ...(activeBusiness?.settings?.bookings_enabled ? [{ to: '/bookings', icon: 'calendar', label: sw ? 'Miadi' : 'Bookings' }] : []),
