@@ -29,6 +29,8 @@ export function Sell() {
   const [newCust, setNewCust] = useState<{ name: string; phone: string } | null>(null);
 
   const byId = useMemo(() => new Map(parts.map((p) => [p.id, p])), [parts]);
+  // In-stock first; sold-out products sink to the end of the grid.
+  const shown = useMemo(() => [...f.list].sort((a, b) => Number(leftOf(a) <= 0) - Number(leftOf(b) <= 0)), [f.list]);
   const qtyOf = useMemo(() => new Map(cart.map((l) => [l.product_id, l.qty])), [cart]);
   const total = cart.reduce((s, l) => s + l.qty * l.price, 0);
   const count = cart.reduce((s, l) => s + l.qty, 0);
@@ -148,7 +150,7 @@ export function Sell() {
           ) : (
             <>
               <div className="pos-grid">
-                {f.list.slice(0, limit).map((p) => <PartTile key={p.id} p={p} qty={qtyOf.get(p.id) || 0} onTap={() => add(p.id)} fmt={fmt} sw={sw} />)}
+                {shown.slice(0, limit).map((p) => <PartTile key={p.id} p={p} qty={qtyOf.get(p.id) || 0} onTap={() => add(p.id)} fmt={fmt} sw={sw} />)}
               </div>
               {f.list.length > limit && <button className="btn-ghost tap" style={{ display: 'block', margin: '12px auto 0', padding: '11px 18px' }} onClick={() => setLimit((l) => l + 90)}>{t('Show more', 'Onyesha zaidi')} ({f.list.length - limit})</button>}
             </>
