@@ -9,13 +9,14 @@ import { useToast } from '../../state/ToastContext';
 import { useParts } from '../../state/PartsContext';
 import { leftOf, partLabel, type PartsSale } from '../../lib/parts';
 import { customerBalances } from './Customers';
+import { NewOrdersBanner } from '../../components/NewOrdersBanner';
 
 /** The shop's day at a glance, and the four things people do all day. */
 export function PartsToday() {
   const nav = useNavigate();
   const { fmt, lang, owner } = useSettings();
   const { flash } = useToast();
-  const { displayName, pendingReviews } = useData();
+  const { displayName, pendingReviews, activeBusiness } = useData();
   const { parts, openSales, customers, creditSales, payments, day, voidSale } = useParts();
   const sw = lang === 'sw';
   const [voiding, setVoiding] = useState<PartsSale | null>(null);
@@ -53,6 +54,7 @@ export function PartsToday() {
           {sw ? 'Siku inasubiri uhakiki wako — gusa kukagua' : 'A day is waiting for your approval — tap to review'}
         </button>
       )}
+      {activeBusiness && <NewOrdersBanner businessId={activeBusiness.id} />}
       {day?.status === 'rejected' && (
         <button className="tap card" onClick={() => nav('/close')} style={{ width: '100%', marginTop: 12, padding: '12px 14px', border: 0, textAlign: 'left', background: 'var(--warnSoft)', fontSize: 13, fontWeight: 700, color: 'var(--warn)' }}>
           {sw ? 'Siku imerudishwa irekebishwe' : 'The day was returned for correction'}{day.owner_comments ? ` — ${day.owner_comments}` : ''}

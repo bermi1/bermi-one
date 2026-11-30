@@ -37,7 +37,8 @@ export const CHUNKS = {
   customers: () => import('../routes/parts/Customers'),
   suppliers: () => import('../routes/parts/Suppliers'),
   partsReports: () => import('../routes/parts/PartsReports'),
-  catalogPage: () => import('../routes/parts/CatalogPage'),
+  shopSite: () => import('../routes/site/ShopSite'),
+  orders: () => import('../routes/Orders'),
 } as const;
 
 export type ChunkName = keyof typeof CHUNKS;

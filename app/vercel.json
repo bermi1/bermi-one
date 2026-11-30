@@ -2,6 +2,17 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/:slug((?!(?:admin$|ai$|api$|app$|approval$|assets$|auth$|book$|bookings$|business$|catalogue$|clients$|close$|customers$|diff$|help$|home$|hq$|icons$|legal$|login$|manage$|money$|onboarding$|orders$|parts$|payouts$|pricing$|q$|r$|reports$|reset$|sell$|services$|set-password$|shop$|signup$|site$|staff$|stock$|suppliers$|website$|www$))[a-zA-Z0-9][a-zA-Z0-9-]{1,40})",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Snapchat|Viber|redditbot|Googlebot|bingbot).*"
+        }
+      ],
+      "destination": "/api/site?slug=:slug"
+    },
+    {
       "source": "/((?!assets/|icons/|sw\\.js|manifest\\.webmanifest|favicon\\.svg).*)",
       "destination": "/index.html"
     }

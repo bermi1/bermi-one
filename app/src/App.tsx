@@ -64,11 +64,12 @@ const PartsClose = lazy(() => loadScreen('partsClose').then((m) => ({ default: m
 const Customers = lazy(() => loadScreen('customers').then((m) => ({ default: m.Customers })));
 const Suppliers = lazy(() => loadScreen('suppliers').then((m) => ({ default: m.Suppliers })));
 const PartsReports = lazy(() => loadScreen('partsReports').then((m) => ({ default: m.PartsReports })));
-const CatalogPage = lazy(() => loadScreen('catalogPage').then((m) => ({ default: m.CatalogPage })));
+const Orders = lazy(() => loadScreen('orders').then((m) => ({ default: m.Orders })));
+const ShopSite = lazy(() => loadScreen('shopSite').then((m) => ({ default: m.ShopSite })));
 /** Every top-level path the app itself uses: never mistaken for a shop's public link. */
 const APP_PATHS = new Set(['home', 'stock', 'close', 'diff', 'approval', 'money', 'reports', 'ai', 'manage', 'business', 'staff', 'pricing', 'help',
   'bookings', 'clients', 'services', 'payouts', 'sell', 'parts', 'customers', 'suppliers', 'legal', 'book', 'q', 'r', 'hq', 'admin',
-  'onboarding', 'login', 'signup', 'set-password', 'reset', 'auth', 'api', 'assets', 'icons', 'www', 'app', 'catalogue']);
+  'onboarding', 'login', 'signup', 'set-password', 'reset', 'auth', 'api', 'assets', 'icons', 'www', 'app', 'catalogue', 'orders', 'site', 'shop', 'website']);
 
 /**
  * What fills the gap while a screen is fetched.
@@ -247,11 +248,11 @@ function AppRoutes() {
     return <Suspense fallback={<Pending />}><Routes><Route path="/book/:slug" element={<Book />} /><Route path="/q/:token" element={<Ticket />} /><Route path="/r/:token" element={<Receipt />} /></Routes></Suspense>;
   }
 
-  // A parts shop's public price list at bermione.com/<slug>: for customers, signed out.
+  // A business's own website at bermione.com/<slug>: for customers, signed out.
   const firstSeg = location.pathname.match(/^\/([a-z0-9][a-z0-9-]{1,40})\/?$/i)?.[1]?.toLowerCase();
   if (firstSeg && !APP_PATHS.has(firstSeg)) {
     handOverFromSplash();
-    return <Suspense fallback={<Pending />}><CatalogPage slug={firstSeg} /></Suspense>;
+    return <Suspense fallback={<Pending />}><ShopSite slug={firstSeg} /></Suspense>;
   }
 
   /*
@@ -352,6 +353,7 @@ function AppRoutes() {
               <Route path="/approval" element={<Approval />} />
             </>
           )}
+          <Route path="/orders" element={<Orders />} />
           <Route path="/money" element={<Money />} />
           <Route path="/reports" element={partsShop ? <PartsReports /> : salon ? <SalonReports /> : <Reports />} />
           <Route path="/ai" element={<AI />} />

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PartsLinkCard } from '../components/PartsLinkCard';
+import { SiteCard } from '../components/SiteCard';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { Sheet } from '../components/Sheet';
 import { Icon } from '../lib/icons';
@@ -20,7 +20,7 @@ import { canInstall, canOffer, install, isIosSafari, isStandalone, onInstallChan
 
 export function Manage() {
   const nav = useNavigate();
-  const { L, lang, theme } = useSettings();
+  const { L, lang, theme, owner } = useSettings();
   const { businesses, activeBusiness, switchBusiness, addBusiness, setLang, setTheme, displayName, staffMembers, plan, trialDays, onTrial, role } = useData();
   const { signOut } = useAuth();
   const { flash } = useToast();
@@ -110,8 +110,15 @@ export function Manage() {
         { name: sw ? 'Vifaa, bei na kuingiza orodha' : 'Parts, prices & import', meta: '', icon: 'box', onClick: () => nav('/parts') },
         { name: sw ? 'Wasambazaji na kuagiza' : 'Suppliers & reorder', meta: '', icon: 'truck', onClick: () => nav('/suppliers') },
         { name: sw ? 'Wateja wa mkopo' : 'Credit customers', meta: '', icon: 'users', onClick: () => nav('/customers') },
+        { name: sw ? 'Oda za tovuti' : 'Website orders', meta: '', icon: 'cart', onClick: () => nav('/orders') },
         { name: sw ? 'Funga / hakiki siku' : 'Close / approve the day', meta: '', icon: 'check', onClick: () => nav('/close') },
         { name: sw ? 'Cash book' : 'Cash book', meta: '', icon: 'wallet', onClick: () => nav('/money') },
+      ],
+    }] : []),
+    ...(activeBusiness?.type === 'bar' ? [{
+      title: sw ? 'Tovuti' : 'Website',
+      items: [
+        { name: sw ? 'Oda za tovuti' : 'Website orders', meta: '', icon: 'cart', onClick: () => nav('/orders') },
       ],
     }] : []),
     ...(salon ? [{
@@ -143,7 +150,7 @@ export function Manage() {
 
       <div className="desk even">
       <div className="desk-main">
-      {partsShop && <PartsLinkCard />}
+      {owner && <SiteCard />}
       <div className="card tap" onClick={() => nav('/pricing')} style={{ padding: 16, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
         <div style={{ width: 38, height: 38, borderRadius: 12, background: onTrial ? 'var(--brandSoft)' : 'var(--okSoft)', color: onTrial ? 'var(--brand)' : 'var(--ok)', display: 'grid', placeItems: 'center' }}>
           <Icon name={onTrial ? 'spark' : 'check'} size={18} />

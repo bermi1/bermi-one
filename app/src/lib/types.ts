@@ -48,8 +48,15 @@ export interface Business {
 }
 
 export interface BusinessSettings {
-  /** Spare parts: the public price list at bermione.com/<slug>. */
-  catalog?: { public?: boolean; phone?: string; whatsapp?: string; note?: string };
+  /** The business's website at bermione.com/<slug> (every business type). */
+  catalog?: {
+    public?: boolean; phone?: string; whatsapp?: string; note?: string;
+    tagline?: string; about?: string; address?: string; logo?: string; cover?: string; color?: string;
+    /** Spare parts / bars: customers may ask for delivery. */
+    delivery?: boolean;
+    /** The shop's own Lipa Namba / till, shown after an order. */
+    lipa?: { network?: string; number?: string; name?: string };
+  };
   /** ISO weekday "1" (Mon) … "7" (Sun) → [open, close] as "HH:MM", or null when closed. */
   hours?: Record<string, [string, string] | null>;
   /** staff_member id → commission % for that barber (overrides each service's rate). */

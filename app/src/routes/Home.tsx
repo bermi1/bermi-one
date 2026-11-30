@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { NewOrdersBanner } from '../components/NewOrdersBanner';
 import { useNavigate } from 'react-router-dom';
 import { AppHeader } from '../components/AppHeader';
 import { Icon } from '../lib/icons';
@@ -89,6 +90,7 @@ export function Home() {
       <div className="desk">
       <div className="desk-main">
       {owner && activeBusiness && activeBusiness.type !== 'barber' && <HeldAlert businessId={activeBusiness.id} />}
+      {activeBusiness && activeBusiness.type === 'bar' && <NewOrdersBanner businessId={activeBusiness.id} />}
       <div style={{ marginTop: 14, borderRadius: 26, background: 'var(--grad)', padding: 22, boxShadow: '0 20px 44px rgba(47,91,255,.3)', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', width: 180, height: 180, borderRadius: '50%', background: 'rgba(255,255,255,.1)', top: -60, right: -50 }} />
         <div style={{ display: 'flex', gap: 24, position: 'relative' }}>
