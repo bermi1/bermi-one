@@ -58,6 +58,7 @@ const Services = lazy(() => loadScreen('services').then((m) => ({ default: m.Ser
 const Payouts = lazy(() => loadScreen('payouts').then((m) => ({ default: m.Payouts })));
 const SalonReports = lazy(() => loadScreen('salonReports').then((m) => ({ default: m.SalonReports })));
 const PartsToday = lazy(() => loadScreen('partsToday').then((m) => ({ default: m.PartsToday })));
+const StockIn = lazy(() => loadScreen('stockIn').then((m) => ({ default: m.StockIn })));
 const Sell = lazy(() => loadScreen('sell').then((m) => ({ default: m.Sell })));
 const Catalogue = lazy(() => loadScreen('catalogue').then((m) => ({ default: m.Catalogue })));
 const PartsClose = lazy(() => loadScreen('partsClose').then((m) => ({ default: m.PartsClose })));
@@ -69,7 +70,7 @@ const ShopSite = lazy(() => loadScreen('shopSite').then((m) => ({ default: m.Sho
 /** Every top-level path the app itself uses: never mistaken for a shop's public link. */
 const APP_PATHS = new Set(['home', 'stock', 'close', 'diff', 'approval', 'money', 'reports', 'ai', 'manage', 'business', 'staff', 'pricing', 'help',
   'bookings', 'clients', 'services', 'payouts', 'sell', 'parts', 'customers', 'suppliers', 'legal', 'book', 'q', 'r', 'hq', 'admin',
-  'onboarding', 'login', 'signup', 'set-password', 'reset', 'auth', 'api', 'assets', 'icons', 'www', 'app', 'catalogue', 'orders', 'site', 'shop', 'website']);
+  'onboarding', 'login', 'signup', 'set-password', 'reset', 'auth', 'api', 'assets', 'icons', 'www', 'app', 'catalogue', 'orders', 'site', 'shop', 'website', 'stock-in']);
 
 /**
  * What fills the gap while a screen is fetched.
@@ -332,11 +333,13 @@ function AppRoutes() {
           {partsShop ? (
             <>
               <Route path="/sell" element={<Sell />} />
-              <Route path="/parts" element={<Catalogue />} />
-              <Route path="/close" element={<PartsClose />} />
-              <Route path="/approval" element={<PartsClose />} />
-              <Route path="/customers" element={<Customers />} />
-              <Route path="/suppliers" element={<Suppliers />} />
+              <Route path="/stock-in" element={<StockIn />} />
+              {/* Staff sell and record stock in; everything else is the owner's. */}
+              <Route path="/parts" element={owner ? <Catalogue /> : <Navigate to="/home" replace />} />
+              <Route path="/close" element={owner ? <PartsClose /> : <Navigate to="/home" replace />} />
+              <Route path="/approval" element={owner ? <PartsClose /> : <Navigate to="/home" replace />} />
+              <Route path="/customers" element={owner ? <Customers /> : <Navigate to="/home" replace />} />
+              <Route path="/suppliers" element={owner ? <Suppliers /> : <Navigate to="/home" replace />} />
             </>
           ) : salon ? (
             <>
@@ -354,8 +357,8 @@ function AppRoutes() {
             </>
           )}
           <Route path="/orders" element={<Orders />} />
-          <Route path="/money" element={<Money />} />
-          <Route path="/reports" element={partsShop ? <PartsReports /> : salon ? <SalonReports /> : <Reports />} />
+          <Route path="/money" element={partsShop && !owner ? <Navigate to="/home" replace /> : <Money />} />
+          <Route path="/reports" element={partsShop ? (owner ? <PartsReports /> : <Navigate to="/home" replace />) : salon ? <SalonReports /> : <Reports />} />
           <Route path="/ai" element={<AI />} />
           <Route path="/manage" element={<Manage />} />
           <Route path="/business" element={<BusinessProfile />} />

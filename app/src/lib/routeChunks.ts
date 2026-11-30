@@ -32,6 +32,7 @@ export const CHUNKS = {
   salonReports: () => import('../routes/salon/SalonReports'),
   partsToday: () => import('../routes/parts/PartsToday'),
   sell: () => import('../routes/parts/Sell'),
+  stockIn: () => import('../routes/parts/StockIn'),
   catalogue: () => import('../routes/parts/Catalogue'),
   partsClose: () => import('../routes/parts/PartsClose'),
   customers: () => import('../routes/parts/Customers'),

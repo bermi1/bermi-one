@@ -36,13 +36,16 @@ export function Sidebar() {
           items: [
             { to: '/home', icon: 'home', label: sw ? 'Leo' : 'Today' },
             { to: '/sell', icon: 'cash', label: sw ? 'Uza' : 'Sell' },
-            { to: '/parts', icon: 'box', label: sw ? 'Vifaa' : 'Parts' },
-            { to: '/close', icon: 'check', label: sw ? 'Funga siku' : 'Close the day' },
-            ...(owner ? [{ to: '/approval', icon: 'lock', label: sw ? 'Hakiki siku' : 'Approve the day' }] : []),
-            { to: '/customers', icon: 'users', label: sw ? 'Wateja wa mkopo' : 'Credit customers' },
-            { to: '/suppliers', icon: 'truck', label: sw ? 'Wasambazaji' : 'Suppliers & stock' },
-            { to: '/money', icon: owner ? 'wallet' : 'receipt', label: owner ? L.money : L.myEntries },
-            ...(owner ? [{ to: '/reports', icon: 'chart', label: L.reports }] : []),
+            { to: '/stock-in', icon: 'truck', label: sw ? 'Mzigo umefika' : 'Stock in' },
+            ...(owner ? [
+              { to: '/parts', icon: 'box', label: sw ? 'Vifaa na bei' : 'Parts & prices' },
+              { to: '/close', icon: 'check', label: sw ? 'Funga wiki' : 'Weekly stock close' },
+              { to: '/customers', icon: 'users', label: sw ? 'Wateja wa mkopo' : 'Credit customers' },
+              { to: '/suppliers', icon: 'layers', label: sw ? 'Wasambazaji' : 'Suppliers' },
+              { to: '/orders', icon: 'cart', label: sw ? 'Oda za tovuti' : 'Website orders' },
+              { to: '/money', icon: 'wallet', label: L.money },
+              { to: '/reports', icon: 'chart', label: L.reports },
+            ] : []),
           ],
         },
         ...(owner ? [

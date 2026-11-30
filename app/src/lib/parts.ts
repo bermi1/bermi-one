@@ -93,3 +93,48 @@ function titleCat(s: string) {
   const inner = s.match(/\(([^)]+)\)/)?.[1];
   return tidy(inner ? `${inner}` : s);
 }
+
+/** Stock recorded as arriving (raises stock) or as bought / sent by the owner (for comparison). */
+export interface StockIn {
+  id: string; business_id: string; kind: 'arrived' | 'sent'; by_name: string | null; by_role: 'owner' | 'staff';
+  supplier_id: string | null; note: string | null; session_id: string | null; created_at: string;
+  lines: { product_id: string; name: string; model?: string | null; variant?: string | null; qty: number }[];
+}
+
+/** One part's line in a weekly close, kept for good when the week is closed. */
+export interface WeekRow {
+  id: string; name: string; cat: string | null; model: string | null; variant: string | null; price: number; cost: number;
+  opening: number; added: number; sold: number; expected: number; counted: number | null; diff: number | null;
+  arrived_staff: number; arrived_owner: number; sent: number;
+}
+export interface WeekTotals {
+  from: string | null; to: string; parts_counted: number; added_qty: number; added_value: number; sold_qty: number;
+  missing_qty: number; missing_value: number; over_qty: number; stock_qty: number; stock_cost: number; stock_price: number; sent_vs_arrived: number;
+}
+
+/** Per part this week: what the owner sent vs what arrived. Only parts where either happened. */
+export function stockInCompare(entries: StockIn[]) {
+  const m = new Map<string, { id: string; label: string; sent: number; arrivedStaff: number; arrivedOwner: number }>();
+  for (const e of entries) for (const l of e.lines) {
+    const r = m.get(l.product_id) || { id: l.product_id, label: partLabel(l), sent: 0, arrivedStaff: 0, arrivedOwner: 0 };
+    const q = Number(l.qty) || 0;
+    if (e.kind === 'sent') r.sent += q; else if (e.by_role === 'owner') r.arrivedOwner += q; else r.arrivedStaff += q;
+    m.set(l.product_id, r);
+  }
+  return [...m.values()].map((r) => ({ ...r, arrived: r.arrivedStaff + r.arrivedOwner, gap: r.arrivedStaff + r.arrivedOwner - r.sent }));
+}
+
+/** A picture for a product tile, from its category and name. */
+export function partIcon(cat: string | null | undefined, name: string, fallback = 'tool'): string {
+  const h = `${cat || ''} ${name}`.toLowerCase();
+  if (/oil|lubric|grease|mafuta/.test(h)) return 'droplet';
+  if (/beer|bia|lager|cider/.test(h)) return 'bottle';
+  if (/wine|whisk|vodka|gin|spirit|konyagi|rum|brandy/.test(h)) return 'glass';
+  if (/soda|water|maji|juice|soft|energy|coffee|tea/.test(h)) return 'cup';
+  if (/food|chakula|chips|nyama|kuku|grill|snack/.test(h)) return 'fork';
+  if (/tyre|tire|tube|wheel|rim|bearing/.test(h)) return 'refresh';
+  if (/light|bulb|balb|taa|battery|betri|betry|electr|wire|cdi|coil|starter|switch/.test(h)) return 'spark';
+  if (/brake|break|clutch|cable|chain|kit|sprocket/.test(h)) return 'link';
+  if (/bolt|nut|screw|washer/.test(h)) return 'grip';
+  return fallback;
+}

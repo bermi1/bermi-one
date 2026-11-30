@@ -9,6 +9,10 @@ import { useParts } from '../../state/PartsContext';
 import { leftOf, matchesPart, parsePartsSheet, partLabel, unitProfit, type ImportedPart } from '../../lib/parts';
 import { isExcelFile, parseTable } from '../../lib/csv';
 import type { Product } from '../../lib/types';
+import { useData } from '../../state/DataContext';
+
+type BulkRow = { name: string; variant: string; cost: string; price: string; qty: string };
+const emptyRow = (): BulkRow => ({ name: '', variant: '', cost: '', price: '', qty: '' });
 
 type Edit = { id: string | null; name: string; cat: string; model: string; variant: string; price: string; cost: string; min_price: string; low: string; sku: string };
 
@@ -18,6 +22,11 @@ export function Catalogue() {
   const { fmt, lang, owner } = useSettings();
   const { flash } = useToast();
   const { parts, saveProduct, importParts } = useParts();
+  const { activeBusiness, updateBusiness } = useData();
+  const [catF, setCatF] = useState('all');
+  const [newCat, setNewCat] = useState<string | null>(null);
+  const [bulk, setBulk] = useState<{ cat: string; model: string; rows: BulkRow[] } | null>(null);
+  const cats = useMemo(() => [...new Set([...(activeBusiness?.settings?.part_cats || []), ...parts.map((p) => p.cat || '').filter(Boolean)])], [parts, activeBusiness]);
   const sw = lang === 'sw';
   const [q, setQ] = useState('');
   const [model, setModel] = useState('all');
@@ -29,9 +38,10 @@ export function Catalogue() {
 
   const models = useMemo(() => [...new Set(parts.map((p) => p.model).filter(Boolean) as string[])].sort(), [parts]);
   const list = useMemo(() => parts
+    .filter((p) => catF === 'all' || p.cat === catF)
     .filter((p) => model === 'all' || (model === 'none' ? !p.model : p.model === model))
     .filter((p) => view === 'all' || (view === 'out' ? leftOf(p) <= 0 : leftOf(p) <= Number(p.low)))
-    .filter((p) => !q.trim() || matchesPart(p, q)), [parts, model, view, q]);
+    .filter((p) => !q.trim() || matchesPart(p, q)), [parts, catF, model, view, q]);
   const value = parts.reduce((s, p) => ({ cost: s.cost + Math.max(0, leftOf(p)) * Number(p.cost || 0), price: s.price + Math.max(0, leftOf(p)) * Number(p.price || 0) }), { cost: 0, price: 0 });
   const low = parts.filter((p) => leftOf(p) <= Number(p.low)).length;
 
@@ -78,6 +88,31 @@ export function Catalogue() {
     flash(sw ? `Vifaa ${r.added} vimeongezwa, ${r.updated} vimesasishwa` : `${r.added} parts added, ${r.updated} updated`);
   }
 
+  async function addCategory() {
+    const name = (newCat || '').trim();
+    if (!name || !activeBusiness) return;
+    if (cats.some((c) => c.toLowerCase() === name.toLowerCase())) { flash(sw ? 'Aina hiyo ipo tayari' : 'That category exists'); return; }
+    await updateBusiness({ settings: { ...(activeBusiness.settings || {}), part_cats: [...(activeBusiness.settings?.part_cats || []), name] } });
+    setNewCat(null); setCatF(name);
+    flash(sw ? 'Aina imeongezwa — sasa ongeza bidhaa' : 'Category added — now add its items');
+    setBulk({ cat: name, model: '', rows: [emptyRow(), emptyRow(), emptyRow()] });
+  }
+  async function saveBulk() {
+    if (!bulk) return;
+    const num = (v: string) => Number(v.replace(/[^0-9.]/g, '')) || 0;
+    const rows = bulk.rows.filter((r) => r.name.trim()).map((r) => ({
+      name: r.name.trim(), cat: bulk.cat.trim() || 'Spare parts', model: bulk.model.trim().toUpperCase() || null, variant: r.variant.trim().toUpperCase() || null,
+      opening: num(r.qty), cost: num(r.cost), price: num(r.price), low: Math.max(1, Math.round(num(r.qty) * 0.2)),
+    }));
+    if (!rows.length) { flash(sw ? 'Andika jina la bidhaa angalau moja' : 'Type at least one item name'); return; }
+    setBusy(true);
+    const r = await importParts(rows);
+    setBusy(false);
+    if (r.error) { flash(r.error); return; }
+    setBulk(null);
+    flash(sw ? `Bidhaa ${r.added} zimeongezwa${r.updated ? `, ${r.updated} zimesasishwa` : ''}` : `${r.added} items added${r.updated ? `, ${r.updated} updated` : ''}`);
+  }
+
   const chip = (on: boolean) => ({ flexShrink: 0, padding: '7px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, border: on ? '1px solid var(--brand)' : '1px solid var(--line)', background: on ? 'var(--brand)' : 'var(--card)', color: on ? 'var(--brandInk)' : 'var(--ink2)' }) as const;
 
   return (
@@ -92,13 +127,23 @@ export function Catalogue() {
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-        <button className="btn-ghost tap" style={{ flex: 1, padding: '11px 12px', fontSize: 13 }} onClick={() => nav('/suppliers')}>{sw ? 'Pokea mzigo' : 'Receive stock'}</button>
-        {owner && <button className="btn-ghost tap import-btn" style={{ flex: 1, padding: '11px 12px', fontSize: 13 }} onClick={() => file.current?.click()}>{sw ? 'Ingiza (Excel/CSV)' : 'Import (Excel/CSV)'}</button>}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8, marginBottom: 10 }}>
+        <button className="btn-primary tap bulk-add" style={{ padding: '11px 12px', fontSize: 13 }} onClick={() => setBulk({ cat: catF !== 'all' ? catF : cats[0] || 'Spare parts', model: model !== 'all' && model !== 'none' ? model : '', rows: [emptyRow(), emptyRow(), emptyRow()] })}><Icon name="plus" size={14} /> {sw ? 'Ongeza bidhaa' : 'Add items'}</button>
+        <button className="btn-ghost tap new-cat" style={{ padding: '11px 12px', fontSize: 13 }} onClick={() => setNewCat('')}>{sw ? 'Aina mpya' : 'New category'}</button>
+        <button className="btn-ghost tap" style={{ padding: '11px 12px', fontSize: 13 }} onClick={() => nav('/stock-in')}>{sw ? 'Mzigo umefika' : 'Stock in'}</button>
+        <button className="btn-ghost tap" style={{ padding: '11px 12px', fontSize: 13 }} onClick={() => nav('/suppliers')}>{sw ? 'Wasambazaji' : 'Suppliers'}</button>
+        <button className="btn-ghost tap" style={{ padding: '11px 12px', fontSize: 13 }} onClick={() => nav('/close')}>{sw ? 'Funga wiki' : 'Weekly close'}</button>
+        {owner && <button className="btn-ghost tap import-btn" style={{ padding: '11px 12px', fontSize: 13 }} onClick={() => file.current?.click()}>{sw ? 'Ingiza Excel' : 'Import Excel'}</button>}
         <input ref={file} type="file" accept=".xlsx,.xlsm,.csv,.txt" style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; if (f) void pick(f); e.target.value = ''; }} />
       </div>
 
       <input className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder={sw ? 'Tafuta kifaa…' : 'Search parts…'} style={{ marginBottom: 8 }} />
+      {cats.length > 0 && (
+        <div className="pos-tabs sb" style={{ paddingTop: 0, paddingBottom: 6 }}>
+          <button className="pos-tab tap" aria-pressed={catF === 'all'} onClick={() => setCatF('all')}>{sw ? 'Aina zote' : 'All categories'}</button>
+          {cats.map((c) => <button key={c} className="pos-tab tap cat-tab" aria-pressed={catF === c} onClick={() => setCatF(c)}>{c} <span style={{ opacity: 0.6 }}>{parts.filter((p) => p.cat === c).length}</span></button>)}
+        </div>
+      )}
       <div className="sb" style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 6 }}>
         <button className="tap" style={chip(view === 'all')} onClick={() => setView('all')}>{sw ? 'Vyote' : 'All'}</button>
         <button className="tap" style={chip(view === 'low')} onClick={() => setView('low')}>{sw ? 'Vimepungua' : 'Low'}</button>
@@ -139,7 +184,7 @@ export function Catalogue() {
               <input className="field" placeholder={sw ? 'Modeli (TVS / BM)' : 'Model (TVS / BM)'} value={edit.model} onChange={(e) => setEdit({ ...edit, model: e.target.value })} />
               <input className="field" placeholder={sw ? 'Saizi (125 / 150 / 1L)' : 'Size (125 / 150 / 1L)'} value={edit.variant} onChange={(e) => setEdit({ ...edit, variant: e.target.value })} />
             </div>
-            <input className="field" placeholder={sw ? 'Aina (mf. Spare parts, Vilainishi)' : 'Category (e.g. Spare parts, Lubricants)'} value={edit.cat} onChange={(e) => setEdit({ ...edit, cat: e.target.value })} />
+            <input className="field" list="part-cats" placeholder={sw ? 'Aina (mf. Spare parts, Vilainishi)' : 'Category (e.g. Spare parts, Lubricants)'} value={edit.cat} onChange={(e) => setEdit({ ...edit, cat: e.target.value })} />
             <div style={{ display: 'flex', gap: 8 }}>
               <label style={{ flex: 1, fontSize: 11.5, fontWeight: 600, color: 'var(--ink3)' }}>{sw ? 'Bei ya kununua' : 'Buying price'}<input className="field" inputMode="numeric" value={edit.cost} onChange={(e) => setEdit({ ...edit, cost: e.target.value })} /></label>
               <label style={{ flex: 1, fontSize: 11.5, fontWeight: 600, color: 'var(--ink3)' }}>{sw ? 'Bei ya kuuza' : 'Selling price'}<input className="field" inputMode="numeric" value={edit.price} onChange={(e) => setEdit({ ...edit, price: e.target.value })} /></label>
@@ -149,6 +194,50 @@ export function Catalogue() {
               <label style={{ flex: 1, fontSize: 11.5, fontWeight: 600, color: 'var(--ink3)' }}>{sw ? 'Kiwango cha chini' : 'Low stock level'}<input className="field" inputMode="numeric" value={edit.low} onChange={(e) => setEdit({ ...edit, low: e.target.value })} /></label>
             </div>
             <button className="btn-primary tap" data-disabled={!edit.name.trim()} onClick={() => void save()}>{sw ? 'Hifadhi' : 'Save'}</button>
+          </div>
+        )}
+      </Sheet>
+
+      <datalist id="part-cats">{cats.map((c) => <option key={c} value={c} />)}</datalist>
+
+      <Sheet open={newCat !== null} onClose={() => setNewCat(null)} title={sw ? 'Aina mpya' : 'New category'}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <input className="field new-cat-name" autoFocus placeholder={sw ? 'mf. Taa na umeme, Matairi, Vilainishi' : 'e.g. Lights & electrics, Tyres, Lubricants'} value={newCat || ''} onChange={(e) => setNewCat(e.target.value)} />
+          <button className="btn-primary tap new-cat-save" data-disabled={!(newCat || '').trim()} onClick={() => void addCategory()}>{sw ? 'Ongeza aina' : 'Add category'}</button>
+        </div>
+      </Sheet>
+
+      <Sheet open={!!bulk} onClose={() => setBulk(null)} title={sw ? 'Ongeza bidhaa' : 'Add items'} sub={sw ? 'Andika bidhaa nyingi kwa mara moja' : 'Type several items at once'}>
+        {bulk && (
+          <div className="bulk-sheet" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <label style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--ink3)' }}>{sw ? 'Aina' : 'Category'}
+                <input className="field bulk-cat" list="part-cats" value={bulk.cat} onChange={(e) => setBulk({ ...bulk, cat: e.target.value })} />
+              </label>
+              <label style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--ink3)' }}>{sw ? 'Modeli (si lazima)' : 'Model (optional)'}
+                <input className="field bulk-model" list="part-models" placeholder="TVS / BM" value={bulk.model} onChange={(e) => setBulk({ ...bulk, model: e.target.value })} />
+              </label>
+            </div>
+            <datalist id="part-models">{models.map((m) => <option key={m} value={m} />)}</datalist>
+            <div style={{ display: 'grid', gridTemplateColumns: '2fr 0.9fr 1fr 1fr 0.8fr', gap: 4, fontSize: 10.5, color: 'var(--ink3)', fontWeight: 500 }}>
+              <span>{sw ? 'Jina' : 'Name'}</span><span>{sw ? 'Saizi' : 'Size'}</span><span>{sw ? 'Kununua' : 'Cost'}</span><span>{sw ? 'Kuuza' : 'Price'}</span><span>{sw ? 'Idadi' : 'Qty'}</span>
+            </div>
+            {bulk.rows.map((r, i) => {
+              const setR = (patch: Partial<BulkRow>) => setBulk({ ...bulk, rows: bulk.rows.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+              const cell = { padding: '9px 8px', fontSize: 13 } as const;
+              return (
+                <div key={i} className="bulk-row" style={{ display: 'grid', gridTemplateColumns: '2fr 0.9fr 1fr 1fr 0.8fr', gap: 4 }}>
+                  <input className="field" style={cell} value={r.name} placeholder={sw ? 'mf. Brake pad' : 'e.g. Brake pad'} onChange={(e) => setR({ name: e.target.value })} />
+                  <input className="field" style={cell} value={r.variant} placeholder="125" onChange={(e) => setR({ variant: e.target.value })} />
+                  <input className="field" style={cell} inputMode="numeric" value={r.cost} onChange={(e) => setR({ cost: e.target.value })} />
+                  <input className="field" style={cell} inputMode="numeric" value={r.price} onChange={(e) => setR({ price: e.target.value })} />
+                  <input className="field" style={cell} inputMode="numeric" value={r.qty} onChange={(e) => setR({ qty: e.target.value })} />
+                </div>
+              );
+            })}
+            <button className="chip tap" style={{ alignSelf: 'flex-start' }} onClick={() => setBulk({ ...bulk, rows: [...bulk.rows, emptyRow(), emptyRow()] })}>+ {sw ? 'Mistari zaidi' : 'More rows'}</button>
+            <div style={{ fontSize: 11.5, color: 'var(--ink3)' }}>{sw ? 'Idadi = stock iliyopo sasa. Bidhaa iliyopo tayari inasasishwa bei tu.' : 'Qty = stock on hand now. An item that already exists only gets its prices updated.'}</div>
+            <button className="btn-primary tap bulk-save" data-disabled={busy} onClick={() => void saveBulk()}>{sw ? 'Hifadhi bidhaa' : 'Save items'}</button>
           </div>
         )}
       </Sheet>

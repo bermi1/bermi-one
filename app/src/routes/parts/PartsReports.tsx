@@ -10,6 +10,8 @@ import { leftOf, partLabel, type PartsSale } from '../../lib/parts';
 import { customerBalances } from './Customers';
 import { brandCover, brandCss, brandFooter, esc, openPrintable, printButton, printCss } from '../../lib/printKit';
 import type { StockSession } from '../../lib/types';
+import { Sheet } from '../../components/Sheet';
+import { WeekReport } from './WeekReport';
 
 const PRESETS: PresetId[] = ['today', 'last7', 'last30', 'thisMonth'];
 
@@ -18,7 +20,8 @@ export function PartsReports() {
   const { fmt, lang } = useSettings();
   const { flash } = useToast();
   const { activeBusiness } = useData();
-  const { parts, customers, creditSales, payments, suppliers, deliveries, supplierPayments } = useParts();
+  const { parts, customers, creditSales, payments, suppliers, deliveries, supplierPayments, closes } = useParts();
+  const [openClose, setOpenClose] = useState<StockSession | null>(null);
   const sw = lang === 'sw';
   const [preset, setPreset] = useState<PresetId>('last30');
   const [sales, setSales] = useState<PartsSale[] | null>(null);
@@ -124,6 +127,28 @@ ${brandFooter(name, `${range.from} – ${range.to}`, lang)}</body></html>`;
       <div style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
         {PRESETS.map((p) => <button key={p} className="chip tap" onClick={() => setPreset(p)} style={preset === p ? { background: 'var(--brand)', color: 'var(--brandInk)', borderColor: 'var(--brand)' } : {}}>{label[p]}</button>)}
       </div>
+      {closes.some((c) => c.counter_totals?.week) && (
+        <div className="card rep-weeks" style={{ padding: 14, marginBottom: 14 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}>{sw ? 'Kufunga kwa wiki' : 'Weekly closes'}</div>
+          {closes.filter((c) => c.counter_totals?.week).map((c) => {
+            const ct = c.counter_totals!; const w = ct.week!;
+            const salesW = Number(ct.cash) + Number(ct.mobile) + Number(ct.bank) + Number(ct.credit);
+            const d = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(sw ? 'sw-TZ' : 'en-GB', { day: 'numeric', month: 'short' }) : (sw ? 'mwanzo' : 'start'));
+            return (
+              <button key={c.id} className="tap week-close-row" onClick={() => setOpenClose(c)} style={{ display: 'flex', width: '100%', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: '1px solid var(--line)', textAlign: 'left' }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 600 }}>{d(w.from)} → {d(w.to)}</div>
+                  <div style={{ fontSize: 12, color: 'var(--ink3)' }}>{sw ? 'Mauzo' : 'Sales'} {fmt(salesW)} · {sw ? 'Faida' : 'Profit'} {fmt(Number(ct.profit))} · {sw ? 'Mzigo' : 'In'} {w.added_qty}</div>
+                </div>
+                <span style={{ fontSize: 12, fontWeight: 600, color: w.missing_qty ? 'var(--bad)' : 'var(--ok)' }}>{w.missing_qty ? `−${w.missing_qty} · ${fmt(w.missing_value)}` : '✓'}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <Sheet open={!!openClose} onClose={() => setOpenClose(null)} title={sw ? 'Ripoti ya wiki' : 'Weekly report'}>
+        {openClose && <WeekReport session={openClose} fmt={fmt} sw={sw} shopName={activeBusiness?.name} />}
+      </Sheet>
       {sales === null ? <div className="card" style={{ padding: 30, textAlign: 'center', color: 'var(--ink3)' }}>{sw ? 'Inapakia…' : 'Loading…'}</div> : (
         <>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 14 }}>

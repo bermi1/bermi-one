@@ -12,7 +12,7 @@ import { useData } from './DataContext';
 import { todayIso } from '../lib/calc';
 import { logAction } from '../ontology/actions';
 import type { ClosingItem, ClosingItemKind, Product, StockSession } from '../lib/types';
-import type { ImportedPart, PartsCustomer, PartsDelivery, PartsPayment, PartsSale, PartsSupplier, PayMethod, SupplierPayment } from '../lib/parts';
+import type { ImportedPart, PartsCustomer, PartsDelivery, PartsPayment, PartsSale, PartsSupplier, PayMethod, StockIn, SupplierPayment } from '../lib/parts';
 
 type Acct = 'cash' | 'mobile' | 'bank';
 export interface CartLine { product_id: string; qty: number; price: number }
@@ -30,6 +30,12 @@ interface PartsCtx {
   suppliers: PartsSupplier[];
   deliveries: PartsDelivery[];
   supplierPayments: SupplierPayment[];
+  /** Stock recorded since the last weekly close (arrivals and owner "sent"). */
+  stockIns: StockIn[];
+  /** Closed weeks, newest first, each with its kept report in counter_totals. */
+  closes: StockSession[];
+  /** The stock-in log tables exist (parts_weekly.sql has been run). */
+  weeklyReady: boolean;
   /** The day being counted / waiting for approval (earliest not verified). */
   day: StockSession | null;
   /** When the last verified day was approved: money moves after it belong to the open day. */
@@ -44,7 +50,10 @@ interface PartsCtx {
   saveCustomer: (c: Partial<PartsCustomer> & { name: string }) => Promise<string | null>;
   recordPayment: (customerId: string, amount: number, account: Acct) => Promise<string | null>;
   saveSupplier: (s: Partial<PartsSupplier> & { name: string }) => Promise<string | null>;
-  receive: (supplierId: string | null, lines: { product_id: string; qty: number; cost: number }[], paid: number, paidFrom: Acct) => Promise<string | null>;
+  receive: (supplierId: string | null, lines: { product_id: string; qty: number; cost: number }[], paid: number, paidFrom: Acct, arrived?: boolean) => Promise<string | null>;
+  addStockIn: (kind: 'arrived' | 'sent', lines: { product_id: string; qty: number }[], note?: string, supplierId?: string | null) => Promise<string | null>;
+  /** Owner: lock the week's sales, keep the report, open next week on the count. */
+  closeWeek: () => Promise<{ error?: string; session?: StockSession }>;
   paySupplier: (supplierId: string, amount: number, account: Acct) => Promise<string | null>;
   ensureDay: () => Promise<StockSession | null>;
   setCount: (productId: string, qty: number | null) => Promise<void>;
@@ -74,12 +83,15 @@ export function PartsProvider({ children }: { children: ReactNode }) {
   const [suppliers, setSuppliers] = useState<PartsSupplier[]>([]);
   const [deliveries, setDeliveries] = useState<PartsDelivery[]>([]);
   const [supplierPayments, setSupplierPayments] = useState<SupplierPayment[]>([]);
+  const [stockIns, setStockIns] = useState<StockIn[]>([]);
+  const [closes, setCloses] = useState<StockSession[]>([]);
+  const [weeklyReady, setWeeklyReady] = useState(false);
   const [day, setDay] = useState<StockSession | null>(null);
   const [lastCloseAt, setLastCloseAt] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     if (!bizId) return;
-    const [pr, os, cs, cu, pa, su, de, sp, dy, lv] = await Promise.all([
+    const [pr, os, cs, cu, pa, su, de, sp, dy, lv, si, cl] = await Promise.all([
       supabase.from('products').select('*').eq('business_id', bizId).order('cat').order('name'),
       supabase.from('parts_sales').select('*').eq('business_id', bizId).is('session_id', null).is('voided_at', null).order('sold_at', { ascending: false }).limit(1000),
       supabase.from('parts_sales').select('*').eq('business_id', bizId).eq('payment', 'credit').is('voided_at', null).order('sold_at', { ascending: false }).limit(2000),
@@ -90,6 +102,8 @@ export function PartsProvider({ children }: { children: ReactNode }) {
       supabase.from('parts_supplier_payments').select('*').eq('business_id', bizId).order('paid_at', { ascending: false }).limit(1000),
       supabase.from('stock_sessions').select('*').eq('business_id', bizId).neq('status', 'verified').order('session_date', { ascending: true }).limit(1),
       supabase.from('stock_sessions').select('approved_at').eq('business_id', bizId).eq('status', 'verified').order('approved_at', { ascending: false }).limit(1),
+      supabase.from('parts_stock_in').select('*').eq('business_id', bizId).is('session_id', null).order('created_at', { ascending: false }).limit(500),
+      supabase.from('stock_sessions').select('*').eq('business_id', bizId).eq('status', 'verified').order('approved_at', { ascending: false }).limit(26),
     ]);
     setParts((pr.data || []) as Product[]);
     setOpenSales((os.data || []) as PartsSale[]);
@@ -101,12 +115,15 @@ export function PartsProvider({ children }: { children: ReactNode }) {
     setSupplierPayments((sp.data || []) as SupplierPayment[]);
     setDay(((dy.data || []) as StockSession[])[0] || null);
     setLastCloseAt(((lv.data || []) as { approved_at: string | null }[])[0]?.approved_at || null);
+    setStockIns((si.data || []) as StockIn[]);
+    setWeeklyReady(!si.error);
+    setCloses((cl.data || []) as StockSession[]);
     setLoaded(true);
   }, [bizId]);
 
   useEffect(() => {
     setLoaded(false);
-    setParts([]); setOpenSales([]); setCreditSales([]); setCustomers([]); setPayments([]); setSuppliers([]); setDeliveries([]); setSupplierPayments([]); setDay(null);
+    setParts([]); setStockIns([]); setCloses([]); setOpenSales([]); setCreditSales([]); setCustomers([]); setPayments([]); setSuppliers([]); setDeliveries([]); setSupplierPayments([]); setDay(null);
     if (bizId) void reload();
   }, [bizId, reload]);
 
@@ -209,15 +226,24 @@ export function PartsProvider({ children }: { children: ReactNode }) {
     return null;
   }, [bizId, suppliers, actor, addLedgerLines, reload]);
 
-  const receive = useCallback<PartsCtx['receive']>(async (supplierId, lines, paid, paidFrom) => {
+  const receive = useCallback<PartsCtx['receive']>(async (supplierId, lines, paid, paidFrom, arrived = true) => {
     if (!bizId) return 'No business';
-    const { error } = await supabase.rpc('parts_receive', { p_biz: bizId, p_supplier: supplierId, p_lines: lines, p_paid: 0, p_by: actor });
+    const { error } = await supabase.rpc('parts_receive', { p_biz: bizId, p_supplier: supplierId, p_lines: lines, p_paid: 0, p_by: actor, ...(arrived ? {} : { p_arrived: false }) });
     if (error) return errText(error.message);
     if (paid > 0 && supplierId) return paySupplier(supplierId, paid, paidFrom);
     if (paid > 0) await addLedgerLines([{ kind: 'purchase', label: 'Stock bought', amount: -paid, account: paidFrom }]);
     await reload();
     return null;
   }, [bizId, actor, paySupplier, addLedgerLines, reload]);
+
+  const addStockIn = useCallback<PartsCtx['addStockIn']>(async (kind, lines, note, supplierId) => {
+    if (!bizId) return 'No business';
+    const { error } = await supabase.rpc('parts_stock_in_add', { p_biz: bizId, p_kind: kind, p_lines: lines, p_note: note || null, p_by: actor, p_supplier: supplierId || null });
+    if (error) return /parts_stock_in_add|function .* does not exist/i.test(error.message) ? 'RUN_SQL' : errText(error.message);
+    void logAction({ businessId: bizId, actionType: kind === 'arrived' ? 'stock.arrived' : 'stock.sent', summary: `${kind === 'arrived' ? 'Stock arrived' : 'Stock sent'}: ${lines.reduce((t, l) => t + l.qty, 0)} pcs`, payload: { lines }, actorName: actor });
+    await reload();
+    return null;
+  }, [bizId, actor, reload]);
 
   /* ---------------------------------------------------------- the day */
   const ensureDay = useCallback<PartsCtx['ensureDay']>(async () => {
@@ -273,6 +299,38 @@ export function PartsProvider({ children }: { children: ReactNode }) {
     return null;
   }, [ensureDay, actor, bizId, reload, refreshPending]);
 
+  /** The counted money of a closed period into the cash book, dated on the close. */
+  const postClose = useCallback(async (s: StockSession) => {
+    const label = new Date(`${s.session_date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const at = `${s.session_date}T12:00:00+03:00`;
+    const lines: Parameters<typeof addLedgerLines>[0] = [];
+    const counted: Record<Acct, number> = { cash: Number(s.cash || 0), mobile: Number(s.mobile || 0), bank: Number(s.bank_in || 0) };
+    for (const a of ['cash', 'mobile', 'bank'] as Acct[]) {
+      const net = counted[a] - dayMoney.in[a] + dayMoney.out[a];
+      if (net !== 0) lines.push({ kind: 'sale', label: `Counter sales to ${label} — ${a}`, amount: net, account: a });
+    }
+    const items = (s.closing_items || []).filter((i) => i.amount > 0);
+    const covered = items.reduce((t, i) => t + Number(i.amount), 0);
+    if (covered > 0) lines.push({ kind: 'sale', label: `Close ${label} — sales paid out or owed`, amount: covered, account: 'cash' });
+    for (const i of items) lines.push({ kind: i.kind, label: `${i.note || i.kind} (close ${label})`, amount: -Number(i.amount), account: 'cash', party: i.kind === 'debt' ? (i.note || null) : null });
+    if (lines.length) await addLedgerLines(lines, s.id, at);
+  }, [dayMoney, addLedgerLines]);
+
+  const closeWeek = useCallback<PartsCtx['closeWeek']>(async () => {
+    const s = await ensureDay();
+    if (!s || !bizId) return { error: 'No week' };
+    const { error } = await supabase.rpc('parts_close_week', { p_session: s.id, p_by: actor });
+    if (error) return { error: /parts_close_week|does not exist/i.test(error.message) ? 'RUN_SQL' : errText(error.message) };
+    const fresh = { ...s, ...(day?.id === s.id ? day : {}) } as StockSession;
+    await postClose({ ...fresh, session_date: todayIso() });
+    void logAction({ businessId: bizId, actionType: 'session.approve', objectId: s.id, summary: 'Closed the week (stock count, sales and profit)', payload: {}, actorName: actor });
+    const { data } = await supabase.from('stock_sessions').select('*').eq('id', s.id).maybeSingle();
+    await reload();
+    await refreshPending();
+    await refreshMoney();
+    return { session: (data || undefined) as StockSession | undefined };
+  }, [ensureDay, bizId, actor, day, postClose, reload, refreshPending, refreshMoney]);
+
   const verifyDay = useCallback<PartsCtx['verifyDay']>(async () => {
     if (!day || day.status !== 'submitted' || !bizId) return 'NOT_SUBMITTED';
     const { error } = await supabase.rpc('parts_verify', { p_session: day.id, p_by: actor });
@@ -310,8 +368,8 @@ export function PartsProvider({ children }: { children: ReactNode }) {
   }, [day, reload, refreshPending]);
 
   const value: PartsCtx = {
-    isParts, loaded, parts, openSales, creditSales, customers, payments, suppliers, deliveries, supplierPayments, day, lastCloseAt, dayMoney,
-    reload, sell, voidSale, importParts, saveProduct, saveCustomer, recordPayment, saveSupplier, receive, paySupplier,
+    isParts, loaded, parts, openSales, creditSales, customers, payments, suppliers, deliveries, supplierPayments, stockIns, closes, weeklyReady, day, lastCloseAt, dayMoney,
+    reload, sell, voidSale, importParts, saveProduct, saveCustomer, recordPayment, saveSupplier, receive, paySupplier, addStockIn, closeWeek,
     ensureDay, setCount, setDayMoney, addDayItem, removeDayItem, submitDay, verifyDay, returnDay,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -22,6 +22,7 @@ export function Suppliers() {
   const [lines, setLines] = useState<Line[]>([]);
   const [paid, setPaid] = useState('');
   const [paidFrom, setPaidFrom] = useState<Acct>('cash');
+  const [arrived, setArrived] = useState(false);
   const [busy, setBusy] = useState(false);
   const [newSup, setNewSup] = useState<{ name: string; phone: string } | null>(null);
   const [pay, setPay] = useState<{ id: string; name: string; owed: number; amount: string; account: Acct } | null>(null);
@@ -49,10 +50,10 @@ export function Suppliers() {
     const valid = lines.filter((l) => Number(l.qty) > 0).map((l) => ({ product_id: l.product_id, qty: Number(l.qty), cost: Number(l.cost) || 0 }));
     if (!valid.length) { flash(sw ? 'Weka idadi' : 'Enter quantities'); return; }
     setBusy(true);
-    const err = await receive(supplierId || null, valid, Number(paid) || 0, paidFrom);
+    const err = await receive(supplierId || null, valid, Number(paid) || 0, paidFrom, arrived);
     setBusy(false);
     if (err) { flash(err); return; }
-    flash(sw ? `Mzigo umepokelewa · ${fmt(total)}` : `Stock received · ${fmt(total)}`);
+    flash(arrived ? (sw ? `Mzigo umepokelewa · ${fmt(total)}` : `Stock received · ${fmt(total)}`) : (sw ? `Ununuzi umerekodiwa · ${fmt(total)} — wafanyakazi wathibitishe ukifika` : `Purchase recorded · ${fmt(total)} — staff confirm when it arrives`));
     setLines([]); setPaid('');
   }
   async function addSupplier() {
@@ -117,7 +118,11 @@ export function Suppliers() {
                   {supplierId && Number(paid) < total && <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--warn)', marginTop: 8 }}>{sw ? 'Deni kwa msambazaji' : 'Owed to supplier'}: {fmt(total - (Number(paid) || 0))}</div>}
                 </>
               )}
-              <button className="btn-primary tap recv-save" style={{ width: '100%', marginTop: 10 }} data-disabled={busy} onClick={() => void save()}>{sw ? 'Pokea mzigo' : 'Receive stock'}</button>
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginTop: 12, fontSize: 13, fontWeight: 500 }}>
+                <input type="checkbox" className="recv-arrived" checked={arrived} onChange={(e) => setArrived(e.target.checked)} style={{ width: 18, height: 18, marginTop: 1 }} />
+                <span>{sw ? 'Mzigo uko dukani tayari (ongeza stock sasa)' : 'Already at the shop (add to stock now)'}<br /><span style={{ fontSize: 11.5, color: 'var(--ink3)' }}>{sw ? 'Usipochagua: wafanyakazi wataurekodi ukifika, na kufunga wiki kutalinganisha.' : 'If not ticked: staff record it on arrival and the weekly close compares the two.'}</span></span>
+              </label>
+              <button className="btn-primary tap recv-save" style={{ width: '100%', marginTop: 10 }} data-disabled={busy} onClick={() => void save()}>{arrived ? (sw ? 'Pokea mzigo' : 'Receive stock') : (sw ? 'Rekodi ununuzi' : 'Record purchase')}</button>
             </div>
           )}
         </>

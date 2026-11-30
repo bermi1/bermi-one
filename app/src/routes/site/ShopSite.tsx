@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Icon, IconSprite } from '../../lib/icons';
+import { partIcon } from '../../lib/parts';
 import './site.css';
 
 /**
@@ -47,17 +48,7 @@ export function waNumber(raw: string | null | undefined, cc = '255') {
 
 function isSw() { try { return (localStorage.getItem('bermi:lang') || navigator.language || '').toLowerCase().startsWith('sw'); } catch { return false; } }
 function initials(s: string) { return s.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '•'; }
-function iconFor(type: string, cat: string | null, name: string) {
-  const h = `${cat || ''} ${name}`.toLowerCase();
-  if (/oil|lubric|grease|mafuta/.test(h)) return 'droplet';
-  if (/beer|bia|lager|cider/.test(h)) return 'bottle';
-  if (/wine|whisk|vodka|gin|spirit|konyagi|rum|brandy/.test(h)) return 'glass';
-  if (/soda|water|maji|juice|soft|energy|coffee|tea/.test(h)) return 'cup';
-  if (/food|chakula|chips|nyama|kuku|grill|snack/.test(h)) return 'fork';
-  if (/tyre|tire|tube|wheel|rim/.test(h)) return 'refresh';
-  if (/light|bulb|taa|battery|betri|electr|wire/.test(h)) return 'spark';
-  return type === 'bar' ? 'bottle' : 'tool';
-}
+function iconFor(type: string, cat: string | null, name: string) { return partIcon(cat, name, type === 'bar' ? 'bottle' : 'tool'); }
 function openNow(hours: Site['hours']) {
   if (!hours || !Object.keys(hours).length) return null;
   const now = new Date();

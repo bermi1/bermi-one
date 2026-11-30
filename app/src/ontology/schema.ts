@@ -163,6 +163,8 @@ export type ActionTypeName =
   | 'stock.addProduct'
   | 'stock.updateProduct'
   | 'stock.bulkImport'
+  | 'stock.arrived'
+  | 'stock.sent'
   | 'stock.transfer'
   | 'stock.transfer.undo'
   | 'stock.correct'
@@ -205,6 +207,8 @@ export const ACTION_TYPES: Record<ActionTypeName, ActionTypeDef> = {
   'stock.addProduct': { labelSw: 'Ongeza bidhaa mpya', label: 'Add product', objectType: 'Product' },
   'stock.updateProduct': { labelSw: 'Sasisha bidhaa', label: 'Update product', objectType: 'Product' },
   'stock.bulkImport': { labelSw: 'Ingiza bidhaa kwa wingi', label: 'Bulk import products', objectType: 'Product' },
+  'stock.arrived': { labelSw: 'Mzigo umefika', label: 'Stock arrived', objectType: 'Product' },
+  'stock.sent': { labelSw: 'Mzigo umetumwa', label: 'Stock sent', objectType: 'Product' },
   'stock.transfer': { labelSw: 'Hamisha bidhaa kwenda biashara nyingine', label: 'Transfer stock to another business', objectType: 'Product' },
   'stock.transfer.undo': { labelSw: 'Rudisha uhamisho wa bidhaa', label: 'Undo a stock transfer', objectType: 'Product' },
   'stock.correct': { labelSw: 'Rekebisha stock iliyoongezwa', label: 'Correct added stock', objectType: 'Product' },

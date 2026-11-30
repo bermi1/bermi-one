@@ -609,3 +609,67 @@ body{background:var(--bg)}
 @keyframes page-in{from{opacity:.85;transform:translateY(6px)}to{opacity:1;transform:none}}
 .page-in{animation:page-in .18s cubic-bezier(.2,.8,.2,1) both}
 .screen{animation:none}
+
+/* ---------- Spare parts POS and Stock in: product tiles ---------- */
+.pos-layout{display:block}
+.pos-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.pos-title{margin:0;font-size:28px;font-weight:700;letter-spacing:-.8px}
+.pos-today{font-size:13px;color:var(--ink2);font-weight:500;margin-top:2px}
+.pos-filters{position:sticky;top:0;z-index:20;background:var(--bg);margin:0 -18px;padding:6px 18px 8px}
+.pos-search{position:relative}
+.pos-search>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink3);pointer-events:none}
+.pos-search .field{width:100%;padding:13px 40px 13px 42px;border-radius:14px}
+.pos-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--ink3);background:var(--card2)}
+.pos-tabs,.pos-chips{display:flex;gap:6px;overflow-x:auto;padding-top:8px}
+.pos-tab{flex-shrink:0;padding:8px 14px;border-radius:12px;font-size:13px;font-weight:600;background:var(--card);color:var(--ink2);border:1px solid var(--line)}
+.pos-tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pos-chip{flex-shrink:0;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:500;background:var(--card);color:var(--ink2);border:1px solid var(--line)}
+.pos-chip[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.pos-sep{flex-shrink:0;width:1px;background:var(--line);margin:4px 2px}
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.pos-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px;border-radius:18px;background:var(--card);border:1.5px solid transparent;box-shadow:var(--sh);min-height:132px;transition:transform .1s,border-color .15s,background .15s}
+.pos-tile:active{transform:scale(.97)}
+.pos-tile[data-on]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 5%,var(--card))}
+.pos-tile[data-out]{opacity:.45;box-shadow:none}
+.pos-tile-top{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:8px}
+.pos-tile-ic{width:34px;height:34px;border-radius:11px;background:var(--brandSoft);color:var(--brand);display:grid;place-items:center}
+.pos-left{font-size:11px;font-weight:600;color:var(--ok);background:var(--okSoft);padding:3px 8px;border-radius:999px}
+.pos-left.low{color:var(--warn);background:var(--warnSoft)}
+.pos-left.out{color:var(--bad);background:var(--badSoft)}
+.pos-tile-name{font-size:14px;font-weight:600;line-height:1.25;letter-spacing:-.15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pos-tile-sub{font-size:12px;color:var(--ink3);font-weight:500}
+.pos-tile-price{margin-top:auto;padding-top:6px;font-size:15px;font-weight:700;letter-spacing:-.3px}
+.pos-qty{position:absolute;right:10px;bottom:10px;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:var(--brand);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;box-shadow:0 6px 14px rgba(47,91,255,.35)}
+.pos-cart{display:none}
+.pos-cart-head{font-size:15px;font-weight:700;padding:16px 16px 6px}
+.pos-cart-lines{padding:4px 16px;overflow-y:auto}
+.pos-cart-empty{display:grid;justify-items:center;gap:8px;padding:30px 10px;color:var(--ink3);font-size:13px;text-align:center}
+.pos-line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pos-line-name{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pos-line-sub{font-size:12px;color:var(--ink3);font-weight:500;display:flex;align-items:center;gap:2px}
+.pos-line-sub .cart-price{width:78px;padding:3px 6px;border-radius:7px;border:1px solid var(--line);background:var(--card2);font-size:12px!important;font-weight:600;text-align:right}
+.pos-line-total{font-size:13px;font-weight:600;min-width:74px;text-align:right}
+.pos-step{display:flex;align-items:center;gap:2px;background:var(--card2);border-radius:10px;padding:2px}
+.pos-step button{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--ink)}
+.pos-step b{min-width:20px;text-align:center;font-size:13.5px}
+.pos-cart-foot{padding:12px 16px 16px;border-top:1px solid var(--line)}
+.pos-pay{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pos-pay button{padding:10px 0;border-radius:11px;font-size:12.5px;font-weight:600;background:var(--card2);color:var(--ink2);border:1.5px solid transparent}
+.pos-pay button[aria-pressed="true"]{background:var(--brandSoft);color:var(--brand);border-color:var(--brand)}
+.pos-total{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 10px;font-size:13px;color:var(--ink2)}
+.pos-total b{font-size:24px;color:var(--ink);letter-spacing:-.6px}
+.pos-complete{width:100%;padding:16px;font-size:15.5px}
+.pos-clear-cart{display:block;margin:10px auto 0;font-size:12.5px;color:var(--ink3);font-weight:500}
+.pos-sheet .pos-cart-lines{padding:0;max-height:42vh}
+.pos-sheet .pos-cart-foot{padding:12px 0 0}
+.pos-bar{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:center;gap:12px;height:56px;padding:0 18px 0 10px;border-radius:18px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;box-shadow:0 16px 36px rgba(10,16,32,.35);animation:slideIn .2s ease}
+.pos-bar-count{min-width:36px;height:36px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
+@media (min-width:900px){
+  .pos.screen{max-width:none!important}
+  .pos-layout{display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start}
+  .pos-cart{display:flex;flex-direction:column;position:sticky;top:18px;max-height:calc(100dvh - 36px)}
+  .pos-cart .pos-cart-lines{flex:1;min-height:120px}
+  .pos-bar{display:none}
+  .pos-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+  .pos-filters{margin:0;padding:6px 0 8px}
+}

@@ -72,6 +72,8 @@ export interface BusinessSettings {
   staff_discount?: boolean;
   tz?: string;
   public_phone?: string;
+  /** Spare parts: categories the owner made (kept even before they have items). */
+  part_cats?: string[];
 }
 
 export interface Product {
@@ -215,7 +217,11 @@ export interface StockSession {
   counter_totals?: CounterTotals | null;
 }
 
-export interface CounterTotals { cash: number; mobile: number; bank: number; credit: number; profit: number; count: number; per: Record<string, number>; expected?: Record<string, number> }
+export interface CounterTotals {
+  cash: number; mobile: number; bank: number; credit: number; profit: number; count: number; per: Record<string, number>; expected?: Record<string, number>;
+  /** Spare parts weekly close: the kept report. */
+  rows?: import('./parts').WeekRow[]; week?: import('./parts').WeekTotals;
+}
 
 export const KIND_SIGN: Record<EntryKind, number> = {
   sale: 1, payment: 1, purchase: -1, expense: -1, withdrawal: -1, loss: 0, stock: 0, debt: 0, held: 0, settle: 0, repaid: 1, credit: 0, credit_paid: 1,

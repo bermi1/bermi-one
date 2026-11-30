@@ -1,197 +1,197 @@
 import { useMemo, useState } from 'react';
-import { ScreenHeader } from '../../components/ScreenHeader';
 import { Sheet } from '../../components/Sheet';
 import { Icon } from '../../lib/icons';
 import { useSettings } from '../../lib/useSettings';
 import { useToast } from '../../state/ToastContext';
 import { useParts, type CartLine } from '../../state/PartsContext';
-import { leftOf, matchesPart, partLabel, type PayMethod } from '../../lib/parts';
+import { leftOf, partLabel, type PayMethod } from '../../lib/parts';
+import { PartFilters, PartTile, usePartFilter } from './PartPicker';
 
 /**
- * The counter. Find the part (search, or tap TVS / BM / 125 / 150), tap to add,
- * choose how the customer pays, done. Stock goes down at once.
+ * The POS. Products as big tiles — search, or tap a category, bike model or
+ * size — tap to add, choose how the customer pays, done. Stock goes down at
+ * once. Prices are the owner's: staff cannot change them.
  */
 export function Sell() {
   const { fmt, lang, owner } = useSettings();
   const { flash } = useToast();
-  const { parts, customers, sell, openSales, saveCustomer } = useParts();
+  const { parts, customers, sell, openSales, saveCustomer, loaded } = useParts();
   const sw = lang === 'sw';
-  const [q, setQ] = useState('');
-  const [model, setModel] = useState<string>('all');
-  const [variant, setVariant] = useState<string>('all');
+  const t = (en: string, swa: string) => (sw ? swa : en);
+  const f = usePartFilter(parts, { pricedOnly: true });
   const [cart, setCart] = useState<CartLine[]>([]);
   const [pay, setPay] = useState<PayMethod>('cash');
   const [customerId, setCustomerId] = useState<string>('');
   const [busy, setBusy] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  const [limit, setLimit] = useState(60);
   const [done, setDone] = useState<{ total: number; lines: { label: string; qty: number; price: number }[]; pay: PayMethod; customer?: string } | null>(null);
   const [newCust, setNewCust] = useState<{ name: string; phone: string } | null>(null);
 
-  const models = useMemo(() => [...new Set(parts.map((p) => p.model).filter(Boolean) as string[])].sort(), [parts]);
-  const variants = useMemo(() => [...new Set(parts.filter((p) => model === 'all' || p.model === model).map((p) => p.variant).filter(Boolean) as string[])].sort(), [parts, model]);
-  const list = useMemo(() => parts
-    .filter((p) => Number(p.price) > 0)
-    .filter((p) => model === 'all' || (model === 'none' ? !p.model : p.model === model))
-    .filter((p) => variant === 'all' || p.variant === variant)
-    .filter((p) => !q.trim() || matchesPart(p, q))
-    .slice(0, 80), [parts, model, variant, q]);
   const byId = useMemo(() => new Map(parts.map((p) => [p.id, p])), [parts]);
+  const qtyOf = useMemo(() => new Map(cart.map((l) => [l.product_id, l.qty])), [cart]);
   const total = cart.reduce((s, l) => s + l.qty * l.price, 0);
+  const count = cart.reduce((s, l) => s + l.qty, 0);
   const todayTotal = openSales.reduce((s, x) => s + Number(x.total), 0);
+  const payLabel = (p: PayMethod) => ({ cash: 'Cash', mobile: 'M-Pesa', bank: 'Bank', credit: t('Credit', 'Mkopo') })[p];
 
   function add(id: string) {
     const p = byId.get(id);
     if (!p) return;
-    const inCart = cart.find((l) => l.product_id === id)?.qty || 0;
-    if (inCart + 1 > leftOf(p)) { flash(sw ? `Zimebaki ${leftOf(p)} tu` : `Only ${leftOf(p)} left`); return; }
+    const inCart = qtyOf.get(id) || 0;
+    if (inCart + 1 > leftOf(p)) { flash(t(`Only ${leftOf(p)} left`, `Zimebaki ${leftOf(p)} tu`)); return; }
     setCart((c) => (c.some((l) => l.product_id === id) ? c.map((l) => (l.product_id === id ? { ...l, qty: l.qty + 1 } : l)) : [...c, { product_id: id, qty: 1, price: Number(p.price) }]));
   }
   function setQty(id: string, qty: number) {
     const p = byId.get(id);
-    if (p && qty > leftOf(p)) { flash(sw ? `Zimebaki ${leftOf(p)} tu` : `Only ${leftOf(p)} left`); return; }
+    if (p && qty > leftOf(p)) { flash(t(`Only ${leftOf(p)} left`, `Zimebaki ${leftOf(p)} tu`)); return; }
     setCart((c) => (qty <= 0 ? c.filter((l) => l.product_id !== id) : c.map((l) => (l.product_id === id ? { ...l, qty } : l))));
   }
-  function setPrice(id: string, price: number) {
-    setCart((c) => c.map((l) => (l.product_id === id ? { ...l, price } : l)));
-  }
+  const setPrice = (id: string, price: number) => setCart((c) => c.map((l) => (l.product_id === id ? { ...l, price } : l)));
 
   async function complete() {
     if (!cart.length) return;
-    if (pay === 'credit' && !customerId) { flash(sw ? 'Chagua mteja wa mkopo' : 'Choose the credit customer'); return; }
+    if (pay === 'credit' && !customerId) { flash(t('Choose the credit customer', 'Chagua mteja wa mkopo')); return; }
     for (const l of cart) {
       const p = byId.get(l.product_id);
-      if (p?.min_price && l.price < Number(p.min_price)) { flash(sw ? `${p.name}: bei ya chini ni ${fmt(Number(p.min_price))}` : `${p.name}: lowest price is ${fmt(Number(p.min_price))}`); return; }
+      if (p?.min_price && l.price < Number(p.min_price)) { flash(t(`${p.name}: lowest price is ${fmt(Number(p.min_price))}`, `${p.name}: bei ya chini ni ${fmt(Number(p.min_price))}`)); return; }
     }
     setBusy(true);
     const res = await sell(cart, pay, pay === 'credit' ? customerId : null);
     setBusy(false);
     if (res.error) {
       const [code, name, n] = res.error.split(':');
-      flash(code === 'NOT_ENOUGH' ? (sw ? `${name}: zimebaki ${n}` : `${name}: only ${n} left`) : code === 'BELOW_MIN' ? (sw ? `${name}: bei ya chini ${fmt(Number(n))}` : `${name}: lowest price ${fmt(Number(n))}`) : res.error);
+      flash(code === 'NOT_ENOUGH' ? t(`${name}: only ${n} left`, `${name}: zimebaki ${n}`) : code === 'BELOW_MIN' ? t(`${name}: lowest price ${fmt(Number(n))}`, `${name}: bei ya chini ${fmt(Number(n))}`) : res.error);
       return;
     }
     setDone({ total, pay, customer: customers.find((c) => c.id === customerId)?.name, lines: cart.map((l) => ({ label: partLabel(byId.get(l.product_id)!), qty: l.qty, price: l.price })) });
-    setCart([]); setPay('cash'); setCustomerId('');
+    setCart([]); setPay('cash'); setCustomerId(''); setSheet(false);
   }
 
   function receiptText() {
     if (!done) return '';
     const rows = done.lines.map((l) => `• ${l.label} × ${l.qty} = ${fmt(l.qty * l.price)}`).join('\n');
-    return `${sw ? 'Risiti' : 'Receipt'}\n${rows}\n${sw ? 'Jumla' : 'Total'}: ${fmt(done.total)}\n${sw ? 'Malipo' : 'Paid by'}: ${payLabel(done.pay)}${done.customer ? ` (${done.customer})` : ''}\n${new Date().toLocaleString('en-GB')}`;
+    return `${t('Receipt', 'Risiti')}\n${rows}\n${t('Total', 'Jumla')}: ${fmt(done.total)}\n${t('Paid by', 'Malipo')}: ${payLabel(done.pay)}${done.customer ? ` (${done.customer})` : ''}\n${new Date().toLocaleString('en-GB')}`;
   }
-  const payLabel = (p: PayMethod) => ({ cash: 'Cash', mobile: 'M-Pesa', bank: 'Bank', credit: sw ? 'Mkopo' : 'Credit' })[p];
 
   async function addCustomer() {
     if (!newCust?.name.trim()) return;
     const err = await saveCustomer({ name: newCust.name, phone: newCust.phone });
     if (err) { flash(err); return; }
     setNewCust(null);
-    flash(sw ? 'Mteja ameongezwa — mchague sasa' : 'Customer added — pick them now');
+    flash(t('Customer added — pick them now', 'Mteja ameongezwa — mchague sasa'));
   }
 
-  const chip = (on: boolean) => ({ flexShrink: 0, padding: '7px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, border: on ? '1px solid var(--brand)' : '1px solid var(--line)', background: on ? 'var(--brand)' : 'var(--card)', color: on ? 'var(--brandInk)' : 'var(--ink2)' }) as const;
+  const cartBody = (
+    <>
+      <div className="pos-cart-lines">
+        {cart.length === 0 ? <div className="pos-cart-empty"><Icon name="cart" size={22} /><span>{t('Tap a product to add it', 'Gusa bidhaa kuiongeza')}</span></div>
+          : cart.map((l) => {
+            const p = byId.get(l.product_id)!;
+            return (
+              <div key={l.product_id} className="pos-line">
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div className="pos-line-name">{p.name}</div>
+                  <div className="pos-line-sub">{[p.model === 'BM' ? 'Boxer' : p.model, p.variant].filter(Boolean).join(' · ')}{p.model || p.variant ? ' · ' : ''}
+                    {owner ? <input className="cart-price" inputMode="numeric" value={l.price} onChange={(e) => setPrice(l.product_id, Number(e.target.value.replace(/[^0-9]/g, '')) || 0)} /> : fmt(l.price)}
+                  </div>
+                </div>
+                <div className="pos-step">
+                  <button className="tap" onClick={() => setQty(l.product_id, l.qty - 1)} aria-label="minus"><Icon name="minus" size={14} /></button>
+                  <b>{l.qty}</b>
+                  <button className="tap" onClick={() => setQty(l.product_id, l.qty + 1)} aria-label="plus"><Icon name="plus" size={14} /></button>
+                </div>
+                <div className="pos-line-total">{fmt(l.qty * l.price)}</div>
+              </div>
+            );
+          })}
+      </div>
+      <div className="pos-cart-foot">
+        <div className="pos-pay">
+          {(['cash', 'mobile', 'bank', 'credit'] as PayMethod[]).map((m) => (
+            <button key={m} className="tap" data-pay={m} aria-pressed={pay === m} onClick={() => setPay(m)}>{payLabel(m)}</button>
+          ))}
+        </div>
+        {pay === 'credit' && (
+          <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+            <select className="field credit-customer" value={customerId} onChange={(e) => setCustomerId(e.target.value)} style={{ flex: 1, padding: '10px 12px' }}>
+              <option value="">{t('Choose customer…', 'Chagua mteja…')}</option>
+              {customers.map((c) => <option key={c.id} value={c.id}>{c.name}{c.garage ? ` — ${c.garage}` : ''}</option>)}
+            </select>
+            <button className="chip tap" onClick={() => setNewCust({ name: '', phone: '' })}>+ {t('New', 'Mpya')}</button>
+          </div>
+        )}
+        <div className="pos-total"><span>{t('Total', 'Jumla')} · {count} {t(count === 1 ? 'item' : 'items', 'vitu')}</span><b>{fmt(total)}</b></div>
+        <button className="btn-primary tap sell-complete pos-complete" data-disabled={busy || cart.length === 0} onClick={() => void complete()}>
+          {busy ? '…' : t('Complete sale', 'Kamilisha mauzo')}
+        </button>
+        {cart.length > 0 && <button className="tap pos-clear-cart" onClick={() => setCart([])}>{t('Clear', 'Futa yote')}</button>}
+      </div>
+    </>
+  );
 
   return (
-    <div className="screen sb parts-sell" style={{ paddingBottom: cart.length ? 330 : 100 }}>
-      <ScreenHeader title={sw ? 'Uza' : 'Sell'} sub={sw ? `Leo: mauzo ${openSales.length} · ${fmt(todayTotal)}` : `Today: ${openSales.length} sales · ${fmt(todayTotal)}`} />
-
-      <input className="field sell-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={sw ? 'Tafuta kifaa… (mf. brake pad tvs)' : 'Search a part… (e.g. brake pad tvs)'} style={{ marginBottom: 10 }} />
-      <div className="sb" style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 6 }}>
-        <button className="tap" style={chip(model === 'all')} onClick={() => { setModel('all'); setVariant('all'); }}>{sw ? 'Zote' : 'All'}</button>
-        {models.map((m) => <button key={m} className="tap" data-model={m} style={chip(model === m)} onClick={() => { setModel(m); setVariant('all'); }}>{m === 'BM' ? 'Boxer (BM)' : m}</button>)}
-        <button className="tap" style={chip(model === 'none')} onClick={() => { setModel('none'); setVariant('all'); }}>{sw ? 'Za jumla' : 'Universal'}</button>
-      </div>
-      {variants.length > 0 && (
-        <div className="sb" style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 6 }}>
-          <button className="tap" style={chip(variant === 'all')} onClick={() => setVariant('all')}>{sw ? 'Saizi zote' : 'All sizes'}</button>
-          {variants.map((v) => <button key={v} className="tap" data-variant={v} style={chip(variant === v)} onClick={() => setVariant(v)}>{v}</button>)}
-        </div>
-      )}
-
-      <div className="card" style={{ padding: 4, marginTop: 6 }}>
-        {list.length === 0 ? (
-          <div style={{ padding: 24, textAlign: 'center', color: 'var(--ink3)', fontSize: 13 }}>{parts.length ? (sw ? 'Hakuna kifaa kinacholingana.' : 'No part matches.') : (sw ? 'Bado hakuna vifaa — ingiza orodha kwenye Vifaa.' : 'No parts yet — import your list in Parts.')}</div>
-        ) : list.map((p, i) => {
-          const left = leftOf(p);
-          const inCart = cart.find((l) => l.product_id === p.id)?.qty || 0;
-          return (
-            <button key={p.id} className="tap sell-row" data-part={partLabel(p)} disabled={left <= 0} onClick={() => add(p.id)}
-              style={{ display: 'flex', width: '100%', alignItems: 'center', gap: 10, padding: '11px 10px', textAlign: 'left', background: inCart ? 'var(--brandSoft)' : 'transparent', border: 0, borderTop: i ? '1px solid var(--line)' : 'none', borderRadius: 12, opacity: left <= 0 ? 0.45 : 1 }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 700 }}>{p.name}</div>
-                <div style={{ fontSize: 11.5, color: 'var(--ink3)', fontWeight: 600, marginTop: 2 }}>
-                  {[p.model === 'BM' ? 'Boxer' : p.model, p.variant].filter(Boolean).join(' · ') || (sw ? 'Zote' : 'All models')} · <span style={{ color: left <= 0 ? 'var(--bad)' : left <= Number(p.low) ? 'var(--warn)' : 'var(--ink3)' }}>{left <= 0 ? (sw ? 'Imeisha' : 'Out of stock') : sw ? `zimebaki ${left}` : `${left} left`}</span>
-                </div>
+    <div className="screen sb parts-sell pos" style={{ paddingBottom: cart.length ? 180 : 100 }}>
+      <div className="pos-layout">
+        <div className="pos-main">
+          <div className="pos-head">
+            <div>
+              <h1 className="pos-title">{t('Sell', 'Uza')}</h1>
+              <div className="pos-today">{t(`Today: ${openSales.length} sales · ${fmt(todayTotal)}`, `Leo: mauzo ${openSales.length} · ${fmt(todayTotal)}`)}</div>
+            </div>
+          </div>
+          <PartFilters f={f} sw={sw} />
+          {f.list.length === 0 ? (
+            <div className="card" style={{ padding: 26, textAlign: 'center', color: 'var(--ink3)', fontSize: 13.5 }}>
+              {!loaded ? '…' : parts.length ? t('No product matches.', 'Hakuna bidhaa inayolingana.') : t('No products yet — the owner adds them under Parts.', 'Bado hakuna bidhaa — mmiliki aziongeze kwenye Vifaa.')}
+            </div>
+          ) : (
+            <>
+              <div className="pos-grid">
+                {f.list.slice(0, limit).map((p) => <PartTile key={p.id} p={p} qty={qtyOf.get(p.id) || 0} onTap={() => add(p.id)} fmt={fmt} sw={sw} />)}
               </div>
-              <div style={{ fontSize: 13.5, fontWeight: 700 }}>{fmt(Number(p.price))}</div>
-              {inCart > 0 && <span style={{ minWidth: 22, height: 22, borderRadius: 11, background: 'var(--brand)', color: '#fff', fontSize: 11, fontWeight: 700, display: 'grid', placeItems: 'center' }}>{inCart}</span>}
-            </button>
-          );
-        })}
+              {f.list.length > limit && <button className="btn-ghost tap" style={{ display: 'block', margin: '12px auto 0', padding: '11px 18px' }} onClick={() => setLimit((l) => l + 90)}>{t('Show more', 'Onyesha zaidi')} ({f.list.length - limit})</button>}
+            </>
+          )}
+        </div>
+        <aside className="pos-cart card">
+          <div className="pos-cart-head">{t('Current sale', 'Mauzo haya')}</div>
+          {cartBody}
+        </aside>
       </div>
 
       {cart.length > 0 && (
-        <div className="sell-cart" style={{ position: 'fixed', left: 0, right: 0, bottom: 'calc(78px + env(safe-area-inset-bottom))', padding: '0 12px', zIndex: 30 }}>
-          <div className="card" style={{ padding: 14, maxWidth: 560, margin: '0 auto', boxShadow: '0 -10px 30px rgba(10,20,50,.18)' }}>
-            <div style={{ maxHeight: 150, overflowY: 'auto' }}>
-              {cart.map((l) => {
-                const p = byId.get(l.product_id)!;
-                return (
-                  <div key={l.product_id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 0' }}>
-                    <div style={{ flex: 1, minWidth: 0, fontSize: 12.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{partLabel(p)}</div>
-                    <button className="icon-btn tap" style={{ width: 28, height: 28 }} onClick={() => setQty(l.product_id, l.qty - 1)} aria-label="minus">−</button>
-                    <b style={{ minWidth: 18, textAlign: 'center' }}>{l.qty}</b>
-                    <button className="icon-btn tap" style={{ width: 28, height: 28 }} onClick={() => setQty(l.product_id, l.qty + 1)} aria-label="plus">+</button>
-                    <input className="cart-price" inputMode="numeric" value={l.price} disabled={!owner && !p.min_price}
-                      onChange={(e) => setPrice(l.product_id, Number(e.target.value.replace(/[^0-9]/g, '')) || 0)}
-                      style={{ width: 74, textAlign: 'right', padding: '5px 6px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--card2)', fontSize: 12, fontWeight: 600 }} />
-                  </div>
-                );
-              })}
-            </div>
-            <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
-              {(['cash', 'mobile', 'bank', 'credit'] as PayMethod[]).map((m) => (
-                <button key={m} className="tap" data-pay={m} onClick={() => setPay(m)}
-                  style={{ flex: 1, padding: '9px 0', borderRadius: 11, fontSize: 12, fontWeight: 700, border: `1.5px solid ${pay === m ? 'var(--brand)' : 'transparent'}`, background: pay === m ? 'var(--brandSoft)' : 'var(--card2)', color: pay === m ? 'var(--brand)' : 'var(--ink2)' }}>
-                  {payLabel(m)}
-                </button>
-              ))}
-            </div>
-            {pay === 'credit' && (
-              <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-                <select className="field credit-customer" value={customerId} onChange={(e) => setCustomerId(e.target.value)} style={{ flex: 1, padding: '10px 12px' }}>
-                  <option value="">{sw ? 'Chagua mteja…' : 'Choose customer…'}</option>
-                  {customers.map((c) => <option key={c.id} value={c.id}>{c.name}{c.garage ? ` — ${c.garage}` : ''}</option>)}
-                </select>
-                <button className="chip tap" onClick={() => setNewCust({ name: '', phone: '' })}>+ {sw ? 'Mpya' : 'New'}</button>
-              </div>
-            )}
-            <button className="btn-primary tap sell-complete" style={{ width: '100%', marginTop: 10 }} data-disabled={busy} onClick={() => void complete()}>
-              {sw ? 'Kamilisha mauzo' : 'Complete sale'} · {fmt(total)}
-            </button>
-          </div>
-        </div>
+        <button className="pos-bar tap" onClick={() => setSheet(true)}>
+          <span className="pos-bar-count">{count}</span>
+          <span style={{ flex: 1, textAlign: 'left' }}>{t('View sale', 'Ona mauzo')}</span>
+          <b>{fmt(total)}</b>
+        </button>
       )}
 
-      <Sheet open={!!done} onClose={() => setDone(null)} title={sw ? 'Mauzo yamekamilika' : 'Sale complete'}>
+      <Sheet open={sheet} onClose={() => setSheet(false)} title={t('Current sale', 'Mauzo haya')}>
+        <div className="pos-sheet">{cartBody}</div>
+      </Sheet>
+
+      <Sheet open={!!done} onClose={() => setDone(null)} title={t('Sale complete', 'Mauzo yamekamilika')}>
         {done && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ width: 48, height: 48, borderRadius: 16, background: 'var(--okSoft)', color: 'var(--ok)', display: 'grid', placeItems: 'center', margin: '0 auto' }}><Icon name="check" size={22} /></div>
-              <div className="sale-total" style={{ fontSize: 24, fontWeight: 700, marginTop: 8 }}>{fmt(done.total)}</div>
-              <div style={{ fontSize: 12.5, color: 'var(--ink3)', fontWeight: 600 }}>{payLabel(done.pay)}{done.customer ? ` · ${done.customer}` : ''}</div>
+              <div style={{ width: 52, height: 52, borderRadius: 18, background: 'var(--okSoft)', color: 'var(--ok)', display: 'grid', placeItems: 'center', margin: '0 auto' }}><Icon name="check" size={24} /></div>
+              <div className="sale-total" style={{ fontSize: 26, fontWeight: 700, marginTop: 8, letterSpacing: -0.5 }}>{fmt(done.total)}</div>
+              <div style={{ fontSize: 13, color: 'var(--ink3)', fontWeight: 500 }}>{payLabel(done.pay)}{done.customer ? ` · ${done.customer}` : ''}</div>
             </div>
-            <button className="btn-ghost tap" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(receiptText())}`, '_blank')}>{sw ? 'Tuma risiti WhatsApp' : 'Send receipt on WhatsApp'}</button>
-            <button className="btn-primary tap" onClick={() => setDone(null)}>{sw ? 'Mauzo mapya' : 'New sale'}</button>
+            <button className="btn-ghost tap" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(receiptText())}`, '_blank')}>{t('Send receipt on WhatsApp', 'Tuma risiti WhatsApp')}</button>
+            <button className="btn-primary tap" onClick={() => setDone(null)}>{t('New sale', 'Mauzo mapya')}</button>
           </div>
         )}
       </Sheet>
 
-      <Sheet open={!!newCust} onClose={() => setNewCust(null)} title={sw ? 'Mteja mpya wa mkopo' : 'New credit customer'}>
+      <Sheet open={!!newCust} onClose={() => setNewCust(null)} title={t('New credit customer', 'Mteja mpya wa mkopo')}>
         {newCust && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <input className="field" autoFocus placeholder={sw ? 'Jina (mf. Fundi Musa)' : 'Name (e.g. Fundi Musa)'} value={newCust.name} onChange={(e) => setNewCust({ ...newCust, name: e.target.value })} />
-            <input className="field" inputMode="tel" placeholder={sw ? 'Simu' : 'Phone'} value={newCust.phone} onChange={(e) => setNewCust({ ...newCust, phone: e.target.value })} />
-            <button className="btn-primary tap" data-disabled={!newCust.name.trim()} onClick={() => void addCustomer()}>{sw ? 'Hifadhi' : 'Save'}</button>
+            <input className="field" autoFocus placeholder={t('Name (e.g. Fundi Musa)', 'Jina (mf. Fundi Musa)')} value={newCust.name} onChange={(e) => setNewCust({ ...newCust, name: e.target.value })} />
+            <input className="field" inputMode="tel" placeholder={t('Phone', 'Simu')} value={newCust.phone} onChange={(e) => setNewCust({ ...newCust, phone: e.target.value })} />
+            <button className="btn-primary tap" data-disabled={!newCust.name.trim()} onClick={() => void addCustomer()}>{t('Save', 'Hifadhi')}</button>
           </div>
         )}
       </Sheet>

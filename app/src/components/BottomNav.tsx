@@ -17,10 +17,9 @@ export function BottomNav() {
     ? [
         { to: '/home', icon: 'home', label: sw ? 'Leo' : 'Today' },
         { to: '/sell', icon: 'cash', label: sw ? 'Uza' : 'Sell' },
-        { to: '/parts', icon: 'box', label: sw ? 'Vifaa' : 'Parts' },
         ...(owner
-          ? [{ to: '/reports', icon: 'chart', label: L.reports }, { to: '/manage', icon: 'grid', label: L.manage }]
-          : [{ to: '/close', icon: 'check', label: L.closeDay }, { to: '/customers', icon: 'users', label: sw ? 'Mikopo' : 'Credit' }]),
+          ? [{ to: '/parts', icon: 'box', label: sw ? 'Vifaa' : 'Parts' }, { to: '/reports', icon: 'chart', label: L.reports }, { to: '/manage', icon: 'grid', label: L.manage }]
+          : [{ to: '/stock-in', icon: 'truck', label: sw ? 'Mzigo' : 'Stock in' }]),
       ]
     : salon
     ? [
